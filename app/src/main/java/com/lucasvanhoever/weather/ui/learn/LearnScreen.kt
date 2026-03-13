@@ -33,6 +33,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -62,12 +63,16 @@ val learnArticles = listOf(
 )
 
 /**
- * Learn tab root. Shows a list of article cards, or a full-screen WebView
- * when an article is selected. Back navigation returns to the hub.
+ * Learn screen. Shows a list of article cards, or a full-screen WebView
+ * when an article is selected. Back from the hub returns to weather;
+ * back from an article returns to the hub.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LearnScreen(modifier: Modifier = Modifier) {
+fun LearnScreen(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     // Track which article is open (null = hub)
     var selectedArticleId by rememberSaveable { mutableStateOf<String?>(null) }
     val selectedArticle = learnArticles.firstOrNull { it.id == selectedArticleId }
@@ -102,11 +107,19 @@ fun LearnScreen(modifier: Modifier = Modifier) {
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp),
         ) {
-            Spacer(Modifier.height(16.dp))
-            Text(
-                text = "Learn",
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+            TopAppBar(
+                title = { Text("Learn") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = "Back to Weather",
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent,
+                ),
             )
             Text(
                 text = "Understand how your weather data works",

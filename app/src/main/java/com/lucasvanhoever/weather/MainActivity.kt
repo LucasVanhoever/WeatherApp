@@ -8,6 +8,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,11 +47,9 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -57,7 +58,6 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -97,45 +97,36 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             WeatherAppTheme {
-                AppWithBottomNav()
+                WeatherApp()
             }
         }
     }
 }
 
 /**
- * Top-level app layout with bottom navigation.
- * Switches between Weather and Learn tabs. Each tab retains its state
- * (scroll position, debug mode, selected article) when switching.
+ * Top-level app layout. Switches between Weather and Learn screens.
+ * The Learn screen is accessed via an icon button next to the search bar
+ * and scrolls with the content (not fixed).
  */
 @Composable
-fun AppWithBottomNav() {
-    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+fun WeatherApp() {
+    var showLearn by rememberSaveable { mutableStateOf(false) }
 
-    Scaffold(
+    Surface(
         modifier = Modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = {
-            NavigationBar {
-                NavigationBarItem(
-                    selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
-                    icon = { Icon(Icons.Rounded.Cloud, contentDescription = "Weather") },
-                    label = { Text("Weather") },
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
-                    icon = { Icon(Icons.AutoMirrored.Rounded.MenuBook, contentDescription = "Learn") },
-                    label = { Text("Learn") },
-                )
-            }
-        },
-    ) { innerPadding ->
-        // Show/hide tabs — both stay composed so they retain state
-        when (selectedTab) {
-            0 -> WeatherScreen(modifier = Modifier.padding(innerPadding))
-            1 -> LearnScreen(modifier = Modifier.padding(innerPadding))
+        color = MaterialTheme.colorScheme.background,
+    ) {
+        val insets = WindowInsets.systemBars
+        if (showLearn) {
+            LearnScreen(
+                onBack = { showLearn = false },
+                modifier = Modifier.windowInsetsPadding(insets),
+            )
+        } else {
+            WeatherScreen(
+                onNavigateToLearn = { showLearn = true },
+                modifier = Modifier.windowInsetsPadding(insets),
+            )
         }
     }
 }
@@ -145,6 +136,7 @@ fun AppWithBottomNav() {
 @Composable
 fun WeatherScreen(
     modifier: Modifier = Modifier,
+    onNavigateToLearn: () -> Unit = {},
     viewModel: WeatherViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -160,11 +152,27 @@ fun WeatherScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState()),
     ) {
-        SearchBar(
-            query = searchQuery,
-            onQueryChange = viewModel::onSearchQueryChanged,
-            onTap = viewModel::onSearchBarTapped,
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SearchBar(
+                query = searchQuery,
+                onQueryChange = viewModel::onSearchQueryChanged,
+                onTap = viewModel::onSearchBarTapped,
+                modifier = Modifier.weight(1f),
+            )
+            IconButton(
+                onClick = onNavigateToLearn,
+                modifier = Modifier.padding(end = 4.dp),
+            ) {
+                Icon(
+                    Icons.AutoMirrored.Rounded.MenuBook,
+                    contentDescription = "Learn",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
 
         if (isSearchActive && searchResults.isNotEmpty()) {
             SearchResults(
@@ -273,6 +281,7 @@ fun SearchBar(
     query: String,
     onQueryChange: (String) -> Unit,
     onTap: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     TextField(
         value = query,
@@ -298,8 +307,7 @@ fun SearchBar(
             unfocusedIndicatorColor = Color.Transparent,
             cursorColor = MaterialTheme.colorScheme.primary,
         ),
-        modifier = Modifier
-            .fillMaxWidth()
+        modifier = modifier
             .clickable { onTap() },
     )
 }

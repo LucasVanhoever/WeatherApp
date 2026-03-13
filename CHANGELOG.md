@@ -18,6 +18,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Unrounded averaged values** — Model Average mode produced long decimal values (e.g., UV index of 3.7142857142857144). All averaged values are now rounded appropriately (1 decimal for temps/wind, 2 for precipitation amounts, integers for percentages).
 - **Fake zeros for missing data** — Selecting a model that doesn't support a variable (e.g., ECMWF humidity, MET Norway precip probability) showed "0" instead of indicating missing data. UI now shows "No data" in detail grid cells and "—" in tables/inline values for null fields.
 
+### Removed
+- Bottom navigation bar — Learn is now accessed via a book icon next to the search bar that scrolls with content instead of being fixed on screen
+
 ### Changed
 - `CurrentConditions` — `humidity`, `windGusts`, `pressure`, `cloudCover`, `visibility`, `uvIndex`, `dewPoint` are now nullable (`Int?`/`Double?`).
 - `HourlyForecast` — `feelsLike`, `precipitationProbability`, `precipitation`, `windGusts` are now nullable.
