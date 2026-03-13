@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Type.kt — Education</title>
+<style>
+  :root{--bg-primary:#1a1a2e;--bg-secondary:#16213e;--bg-card:#1e2a45;--bg-code:#0f1923;--text-primary:#e0e0e0;--text-secondary:#a0a0b8;--text-muted:#6b7280;--accent:#4fc3f7;--accent-dim:#2a6f8f;--keyword:#c792ea;--string:#c3e88d;--comment:#6b7280;--type:#80cbc4;--number:#f78c6c;--function:#82aaff;--annotation:#ffcb6b;--border:#2a3a5c;--success:#c3e88d;--warning:#ffcb6b;--line-num:#4a5568}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg-primary);color:var(--text-primary);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.7;padding:2rem 1rem}
+  .container{max-width:900px;margin:0 auto}
+  h1{font-size:2rem;color:var(--accent);margin-bottom:0.25rem}
+  .file-path{color:var(--text-muted);font-size:0.85rem;font-family:monospace;margin-bottom:0.5rem}
+  .summary{color:var(--text-secondary);font-size:1.05rem;margin-bottom:2rem;border-bottom:2px solid var(--accent-dim);padding-bottom:1rem}
+  h2{font-size:1.4rem;color:var(--accent);margin:2rem 0 0.75rem}
+  p{margin-bottom:0.75rem}
+  a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+  code{font-family:'Cascadia Code','Fira Code','JetBrains Mono',Consolas,monospace;background:var(--bg-code);padding:0.15rem 0.4rem;border-radius:3px;font-size:0.88em}
+  .prereq{background:var(--bg-card);border-left:4px solid var(--accent);padding:1rem 1.25rem;border-radius:0 8px 8px 0;margin-bottom:2rem}
+  .prereq-title{font-weight:600;color:var(--accent);margin-bottom:0.3rem}
+  .source-block{position:relative;background:var(--bg-code);border:1px solid var(--border);border-radius:8px;margin:1.5rem 0;overflow:hidden}
+  .source-header{background:var(--bg-secondary);padding:0.5rem 1rem;font-size:0.85rem;color:var(--text-secondary);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+  .source-block pre{padding:1rem 1.25rem;overflow-x:auto;font-family:'Cascadia Code','Fira Code','JetBrains Mono',Consolas,monospace;font-size:0.85rem;line-height:1.7}
+  .copy-btn{background:var(--bg-card);color:var(--text-secondary);border:1px solid var(--border);border-radius:4px;padding:0.2rem 0.5rem;font-size:0.75rem;cursor:pointer}.copy-btn:hover{background:var(--accent-dim);color:#fff}
+  .kw{color:var(--keyword)}.str{color:var(--string)}.cmt{color:var(--comment);font-style:italic}.tp{color:var(--type)}.num{color:var(--number)}.fn{color:var(--function)}.ann{color:var(--annotation)}
+  .line-num{display:inline-block;width:2rem;text-align:right;padding-right:1rem;color:var(--line-num);user-select:none}
+  details{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;margin:1rem 0;overflow:hidden}
+  summary{padding:0.75rem 1.25rem;cursor:pointer;font-weight:600;color:var(--text-primary);user-select:none;list-style:none;display:flex;align-items:center;gap:0.5rem}
+  summary::before{content:'\25B6';font-size:0.7rem;color:var(--accent);transition:transform 0.2s}
+  details[open]>summary::before{transform:rotate(90deg)}
+  summary:hover{background:rgba(79,195,247,0.05)}
+  .detail-content{padding:0 1.25rem 1.25rem;border-top:1px solid var(--border)}
+  .code-block{position:relative;background:var(--bg-code);border:1px solid var(--border);border-radius:8px;margin:0.75rem 0;overflow:hidden}
+  .code-block pre{padding:0.75rem 1rem;overflow-x:auto;font-family:'Cascadia Code','Fira Code','JetBrains Mono',Consolas,monospace;font-size:0.85rem;line-height:1.6}
+  .callout{padding:1rem 1.25rem;border-radius:8px;margin:1rem 0}
+  .callout-c{background:rgba(255,203,107,0.08);border-left:4px solid var(--warning)}
+  .callout-c .callout-label{color:var(--warning);font-weight:600;margin-bottom:0.3rem}
+  .type-scale{width:100%;border-collapse:collapse;margin:1rem 0;font-size:0.9rem}
+  .type-scale th{background:var(--bg-secondary);color:var(--accent);padding:0.6rem 1rem;text-align:left;border-bottom:2px solid var(--border)}
+  .type-scale td{padding:0.6rem 1rem;border-bottom:1px solid var(--border);vertical-align:top}
+  .type-scale tr:hover td{background:rgba(79,195,247,0.03)}
+  .type-preview{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+  .connections{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:1rem 1.25rem;margin-top:2rem}
+  .connections h3{color:var(--accent);margin-bottom:0.5rem}
+  .connections li{margin-bottom:0.4rem;color:var(--text-secondary)}
+  @media(max-width:600px){body{padding:1rem 0.5rem}h1{font-size:1.5rem}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>Type.kt</h1>
+<div class="file-path">app/src/main/java/com/lucasvanhoever/weather/ui/theme/Type.kt</div>
+<p class="summary">Defines the typography scale — named text styles (sizes, weights, spacing) that all Compose text components reference.</p>
+
+<div class="prereq">
+  <div class="prereq-title">Prerequisites</div>
+  <a href="../../../../../../../../../kotlin-intro.html">Kotlin Intro</a> — specifically extension properties (the <code>.sp</code> syntax).
+</div>
+
+<h2>Full Source</h2>
+
+<div class="source-block">
+  <div class="source-header"><span>Type.kt</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><span class="line-num"> 1</span><span class="kw">package</span> com.lucasvanhoever.weather.ui.theme
+<span class="line-num"> 2</span>
+<span class="line-num"> 3</span><span class="kw">import</span> androidx.compose.material3.Typography
+<span class="line-num"> 4</span><span class="kw">import</span> androidx.compose.ui.text.TextStyle
+<span class="line-num"> 5</span><span class="kw">import</span> androidx.compose.ui.text.font.FontFamily
+<span class="line-num"> 6</span><span class="kw">import</span> androidx.compose.ui.text.font.FontWeight
+<span class="line-num"> 7</span><span class="kw">import</span> androidx.compose.ui.unit.sp
+<span class="line-num"> 8</span>
+<span class="line-num"> 9</span><span class="cmt">// Set of Material typography styles to start with</span>
+<span class="line-num">10</span><span class="kw">val</span> Typography = <span class="tp">Typography</span>(
+<span class="line-num">11</span>    bodyLarge = <span class="tp">TextStyle</span>(
+<span class="line-num">12</span>        fontFamily = <span class="tp">FontFamily</span>.Default,
+<span class="line-num">13</span>        fontWeight = <span class="tp">FontWeight</span>.Normal,
+<span class="line-num">14</span>        fontSize = <span class="num">16</span>.sp,
+<span class="line-num">15</span>        lineHeight = <span class="num">24</span>.sp,
+<span class="line-num">16</span>        letterSpacing = <span class="num">0.5</span>.sp
+<span class="line-num">17</span>    )
+<span class="line-num">18</span>)</pre>
+</div>
+
+<h2>Type Scale Preview</h2>
+
+<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:1.25rem;margin:1rem 0">
+  <div style="margin-bottom:1rem">
+    <span style="color:var(--text-muted);font-size:0.8rem">displayLarge</span><br>
+    <span class="type-preview" style="font-size:57px;line-height:64px">72&deg;</span>
+  </div>
+  <div style="margin-bottom:1rem">
+    <span style="color:var(--text-muted);font-size:0.8rem">headlineMedium</span><br>
+    <span class="type-preview" style="font-size:28px;line-height:36px">Current Weather</span>
+  </div>
+  <div style="margin-bottom:1rem">
+    <span style="color:var(--text-muted);font-size:0.8rem">titleLarge</span><br>
+    <span class="type-preview" style="font-size:22px;line-height:28px">Tornado Warning</span>
+  </div>
+  <div style="margin-bottom:1rem">
+    <span style="color:var(--text-muted);font-size:0.8rem">bodyLarge (customized)</span><br>
+    <span class="type-preview" style="font-size:16px;line-height:24px;letter-spacing:0.5px">Wind: 15 mph NW &bull; Humidity: 45%</span>
+  </div>
+  <div>
+    <span style="color:var(--text-muted);font-size:0.8rem">labelSmall</span><br>
+    <span class="type-preview" style="font-size:11px;line-height:16px;letter-spacing:0.5px">Last updated 2 min ago</span>
+  </div>
+</div>
+
+<h2>Concepts</h2>
+
+<details class="concept-section">
+<summary>The .sp Unit — Scalable Pixels</summary>
+<div class="detail-content">
+<div class="code-block"><pre>fontSize = <span class="num">16</span>.sp</pre></div>
+<p><code>.sp</code> stands for <strong>scalable pixels</strong>. It's a Kotlin extension property — Compose defines <code>val Int.sp: TextUnit</code> so you can write <code>16.sp</code> instead of <code>TextUnit.Sp(16)</code>.</p>
+<p><code>sp</code> respects the user's system font size accessibility setting. If someone sets "large text" on their phone, <code>sp</code> values scale up automatically.</p>
+<p>Contrast with <code>.dp</code> (density-independent pixels) used for layout — those scale with screen density but NOT with font size preference.</p>
+<div class="callout callout-c">
+  <div class="callout-label">C Equivalent</div>
+  The <code>.sp</code> syntax is an extension property. There's no C equivalent — it's like if you could write <code>16.milliseconds</code> and have the compiler create a <code>Duration</code> struct for you.
+</div>
+</div>
+</details>
+
+<details class="concept-section">
+<summary>Material 3 Type Roles</summary>
+<div class="detail-content">
+<table class="type-scale">
+  <tr><th>Role</th><th>Typical Use</th><th>Weather App Use</th></tr>
+  <tr><td><code>displayLarge/Medium/Small</code></td><td>Hero text, very large headlines</td><td>Current temperature (72&deg;)</td></tr>
+  <tr><td><code>headlineLarge/Medium/Small</code></td><td>Screen titles, section headers</td><td>"Today's Forecast"</td></tr>
+  <tr><td><code>titleLarge/Medium/Small</code></td><td>Card titles, dialog titles</td><td>Alert titles, location names</td></tr>
+  <tr><td><code>bodyLarge/Medium/Small</code></td><td>Content text, paragraphs</td><td>Wind, humidity, conditions</td></tr>
+  <tr><td><code>labelLarge/Medium/Small</code></td><td>Button text, captions</td><td>"Last updated", tab labels</td></tr>
+</table>
+<p>Access them in Compose:</p>
+<div class="code-block"><pre><span class="fn">Text</span>(
+    text = <span class="str">"72°"</span>,
+    style = <span class="tp">MaterialTheme</span>.typography.displayLarge,
+)</pre></div>
+</div>
+</details>
+
+<details class="concept-section">
+<summary>TextStyle — The Style Struct</summary>
+<div class="detail-content">
+<div class="code-block"><pre><span class="tp">TextStyle</span>(
+    fontFamily = <span class="tp">FontFamily</span>.Default,   <span class="cmt">// System font</span>
+    fontWeight = <span class="tp">FontWeight</span>.Normal,    <span class="cmt">// 400 weight</span>
+    fontSize = <span class="num">16</span>.sp,                  <span class="cmt">// Scalable pixels</span>
+    lineHeight = <span class="num">24</span>.sp,               <span class="cmt">// Vertical line spacing</span>
+    letterSpacing = <span class="num">0.5</span>.sp            <span class="cmt">// Horizontal char spacing</span>
+)</pre></div>
+<p>A data class bundling font properties. <code>FontFamily.Default</code> uses the system font (Roboto on most Android devices). We'll likely customize this later — a large, bold temperature display, smaller secondary data styles, etc.</p>
+</div>
+</details>
+
+<div class="connections">
+  <h3>Connections</h3>
+  <ul>
+    <li><strong>Used by:</strong> <a href="Theme.html">Theme.kt</a> — passes this <code>Typography</code> to <code>MaterialTheme</code></li>
+    <li><strong>Available everywhere</strong> via <code>MaterialTheme.typography.bodyLarge</code>, <code>.displayLarge</code>, etc.</li>
+  </ul>
+</div>
+
+</div>
+<script>function copyCode(btn){const code=btn.closest('.source-block').querySelector('pre').textContent;navigator.clipboard.writeText(code).then(()=>{btn.textContent='Copied!';setTimeout(()=>btn.textContent='Copy',1500)})}</script>
+</body>
+</html>

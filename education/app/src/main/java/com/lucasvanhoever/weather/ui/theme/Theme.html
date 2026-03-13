@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Theme.kt — Education</title>
+<style>
+  :root{--bg-primary:#1a1a2e;--bg-secondary:#16213e;--bg-card:#1e2a45;--bg-code:#0f1923;--bg-highlight:#1e3a5f;--text-primary:#e0e0e0;--text-secondary:#a0a0b8;--text-muted:#6b7280;--accent:#4fc3f7;--accent-dim:#2a6f8f;--keyword:#c792ea;--string:#c3e88d;--comment:#6b7280;--type:#80cbc4;--number:#f78c6c;--function:#82aaff;--annotation:#ffcb6b;--border:#2a3a5c;--success:#c3e88d;--warning:#ffcb6b;--line-num:#4a5568}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg-primary);color:var(--text-primary);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.7;padding:2rem 1rem}
+  .container{max-width:900px;margin:0 auto}
+  h1{font-size:2rem;color:var(--accent);margin-bottom:0.25rem}
+  .file-path{color:var(--text-muted);font-size:0.85rem;font-family:monospace;margin-bottom:0.5rem}
+  .summary{color:var(--text-secondary);font-size:1.05rem;margin-bottom:2rem;border-bottom:2px solid var(--accent-dim);padding-bottom:1rem}
+  h2{font-size:1.4rem;color:var(--accent);margin:2rem 0 0.75rem}
+  p{margin-bottom:0.75rem}
+  a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+  code{font-family:'Cascadia Code','Fira Code','JetBrains Mono',Consolas,monospace;background:var(--bg-code);padding:0.15rem 0.4rem;border-radius:3px;font-size:0.88em}
+  .prereq{background:var(--bg-card);border-left:4px solid var(--accent);padding:1rem 1.25rem;border-radius:0 8px 8px 0;margin-bottom:2rem}
+  .prereq-title{font-weight:600;color:var(--accent);margin-bottom:0.3rem}
+  .source-block{position:relative;background:var(--bg-code);border:1px solid var(--border);border-radius:8px;margin:1.5rem 0;overflow:hidden}
+  .source-header{background:var(--bg-secondary);padding:0.5rem 1rem;font-size:0.85rem;color:var(--text-secondary);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+  .source-block pre{padding:1rem 1.25rem;overflow-x:auto;font-family:'Cascadia Code','Fira Code','JetBrains Mono',Consolas,monospace;font-size:0.85rem;line-height:1.7}
+  .copy-btn{background:var(--bg-card);color:var(--text-secondary);border:1px solid var(--border);border-radius:4px;padding:0.2rem 0.5rem;font-size:0.75rem;cursor:pointer}.copy-btn:hover{background:var(--accent-dim);color:#fff}
+  .kw{color:var(--keyword)}.str{color:var(--string)}.cmt{color:var(--comment);font-style:italic}.tp{color:var(--type)}.num{color:var(--number)}.fn{color:var(--function)}.ann{color:var(--annotation)}
+  .line-num{display:inline-block;width:2rem;text-align:right;padding-right:1rem;color:var(--line-num);user-select:none}
+  details{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;margin:1rem 0;overflow:hidden}
+  summary{padding:0.75rem 1.25rem;cursor:pointer;font-weight:600;color:var(--text-primary);user-select:none;list-style:none;display:flex;align-items:center;gap:0.5rem}
+  summary::before{content:'\25B6';font-size:0.7rem;color:var(--accent);transition:transform 0.2s}
+  details[open]>summary::before{transform:rotate(90deg)}
+  summary:hover{background:rgba(79,195,247,0.05)}
+  .detail-content{padding:0 1.25rem 1.25rem;border-top:1px solid var(--border)}
+  .code-block{position:relative;background:var(--bg-code);border:1px solid var(--border);border-radius:8px;margin:0.75rem 0;overflow:hidden}
+  .code-block pre{padding:0.75rem 1rem;overflow-x:auto;font-family:'Cascadia Code','Fira Code','JetBrains Mono',Consolas,monospace;font-size:0.85rem;line-height:1.6}
+  .callout{padding:1rem 1.25rem;border-radius:8px;margin:1rem 0}
+  .callout-c{background:rgba(255,203,107,0.08);border-left:4px solid var(--warning)}
+  .callout-c .callout-label{color:var(--warning);font-weight:600;margin-bottom:0.3rem}
+  .callout-tip{background:rgba(195,232,141,0.08);border-left:4px solid var(--success)}
+  .callout-tip .callout-label{color:var(--success);font-weight:600;margin-bottom:0.3rem}
+  .connections{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:1rem 1.25rem;margin-top:2rem}
+  .connections h3{color:var(--accent);margin-bottom:0.5rem}
+  .connections li{margin-bottom:0.4rem;color:var(--text-secondary)}
+  .flow-diagram{background:var(--bg-code);border:1px solid var(--border);border-radius:8px;padding:1.5rem;margin:1rem 0;font-family:monospace;font-size:0.85rem;line-height:1.8;text-align:center;color:var(--text-secondary)}
+  .flow-box{display:inline-block;border:1px solid var(--accent-dim);border-radius:6px;padding:0.3rem 0.75rem;margin:0.25rem;color:var(--accent)}
+  .flow-arrow{color:var(--text-muted);margin:0 0.5rem}
+  @media(max-width:600px){body{padding:1rem 0.5rem}h1{font-size:1.5rem}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>Theme.kt</h1>
+<div class="file-path">app/src/main/java/com/lucasvanhoever/weather/ui/theme/Theme.kt</div>
+<p class="summary">The app's Material 3 theme — central config for colors, typography, and shapes. All Compose components inherit from this.</p>
+
+<div class="prereq">
+  <div class="prereq-title">Prerequisites</div>
+  <a href="../../../../../../../../../kotlin-intro.html">Kotlin Intro</a> (trailing lambdas, <code>when</code>, function types) &bull;
+  <a href="Color.html">Color.kt</a> (where the color values come from)
+</div>
+
+<h2>Full Source</h2>
+
+<div class="source-block">
+  <div class="source-header"><span>Theme.kt</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><span class="line-num"> 1</span><span class="kw">package</span> com.lucasvanhoever.weather.ui.theme
+<span class="line-num"> 2</span>
+<span class="line-num"> 3</span><span class="kw">import</span> android.app.Activity
+<span class="line-num"> 4</span><span class="kw">import</span> android.os.Build
+<span class="line-num"> 5</span><span class="kw">import</span> androidx.compose.foundation.isSystemInDarkTheme
+<span class="line-num"> 6</span><span class="kw">import</span> androidx.compose.material3.MaterialTheme
+<span class="line-num"> 7</span><span class="kw">import</span> androidx.compose.material3.darkColorScheme
+<span class="line-num"> 8</span><span class="kw">import</span> androidx.compose.material3.dynamicDarkColorScheme
+<span class="line-num"> 9</span><span class="kw">import</span> androidx.compose.material3.dynamicLightColorScheme
+<span class="line-num">10</span><span class="kw">import</span> androidx.compose.material3.lightColorScheme
+<span class="line-num">11</span><span class="kw">import</span> androidx.compose.runtime.Composable
+<span class="line-num">12</span><span class="kw">import</span> androidx.compose.ui.platform.LocalContext
+<span class="line-num">13</span>
+<span class="line-num">14</span><span class="kw">private val</span> DarkColorScheme = <span class="fn">darkColorScheme</span>(
+<span class="line-num">15</span>    primary = Purple80,
+<span class="line-num">16</span>    secondary = PurpleGrey80,
+<span class="line-num">17</span>    tertiary = Pink80
+<span class="line-num">18</span>)
+<span class="line-num">19</span>
+<span class="line-num">20</span><span class="kw">private val</span> LightColorScheme = <span class="fn">lightColorScheme</span>(
+<span class="line-num">21</span>    primary = Purple40,
+<span class="line-num">22</span>    secondary = PurpleGrey40,
+<span class="line-num">23</span>    tertiary = Pink40
+<span class="line-num">24</span>)
+<span class="line-num">25</span>
+<span class="line-num">26</span><span class="ann">@Composable</span>
+<span class="line-num">27</span><span class="kw">fun</span> <span class="fn">WeatherAppTheme</span>(
+<span class="line-num">28</span>    darkTheme: <span class="tp">Boolean</span> = <span class="fn">isSystemInDarkTheme</span>(),
+<span class="line-num">29</span>    dynamicColor: <span class="tp">Boolean</span> = <span class="kw">true</span>,
+<span class="line-num">30</span>    content: <span class="ann">@Composable</span> () -> <span class="tp">Unit</span>
+<span class="line-num">31</span>) {
+<span class="line-num">32</span>    <span class="kw">val</span> colorScheme = <span class="kw">when</span> {
+<span class="line-num">33</span>        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+<span class="line-num">34</span>            <span class="kw">val</span> context = LocalContext.current
+<span class="line-num">35</span>            <span class="kw">if</span> (darkTheme) <span class="fn">dynamicDarkColorScheme</span>(context) <span class="kw">else</span> <span class="fn">dynamicLightColorScheme</span>(context)
+<span class="line-num">36</span>        }
+<span class="line-num">37</span>        darkTheme -> DarkColorScheme
+<span class="line-num">38</span>        <span class="kw">else</span> -> LightColorScheme
+<span class="line-num">39</span>    }
+<span class="line-num">40</span>
+<span class="line-num">41</span>    <span class="fn">MaterialTheme</span>(
+<span class="line-num">42</span>        colorScheme = colorScheme,
+<span class="line-num">43</span>        typography = Typography,
+<span class="line-num">44</span>        content = content
+<span class="line-num">45</span>    )
+<span class="line-num">46</span>}</pre>
+</div>
+
+<h2>How Theme Selection Works</h2>
+
+<div class="flow-diagram">
+  <span class="flow-box">dynamicColor ON + Android 12+?</span><br>
+  <span class="flow-arrow">YES &rarr;</span> <span class="flow-box">Wallpaper-derived colors</span><br>
+  <span class="flow-arrow">NO &darr;</span><br>
+  <span class="flow-box">Dark theme?</span><br>
+  <span class="flow-arrow">YES &rarr;</span> <span class="flow-box">DarkColorScheme (Purple80, etc.)</span><br>
+  <span class="flow-arrow">NO &rarr;</span> <span class="flow-box">LightColorScheme (Purple40, etc.)</span>
+</div>
+
+<h2>Concepts</h2>
+
+<details class="concept-section">
+<summary>Color Schemes — darkColorScheme() / lightColorScheme()</summary>
+<div class="detail-content">
+<p>Material 3 factory functions that create a complete color scheme. You only override the colors you care about — everything else (background, surface, onPrimary, error, etc.) gets auto-calculated from your choices.</p>
+<div class="code-block"><pre><span class="kw">private val</span> DarkColorScheme = <span class="fn">darkColorScheme</span>(
+    primary = Purple80,      <span class="cmt">// Main accent color</span>
+    secondary = PurpleGrey80, <span class="cmt">// Supporting accent</span>
+    tertiary = Pink80         <span class="cmt">// Complementary accent</span>
+)</pre></div>
+<p><code>private val</code> = file-private immutable. These schemes are only accessed inside this file by the <code>WeatherAppTheme</code> function.</p>
+</div>
+</details>
+
+<details class="concept-section">
+<summary>content: @Composable () -> Unit — Function Type Parameters</summary>
+<div class="detail-content">
+<p>This is the most important pattern in Compose. Breaking down the type:</p>
+<ul>
+  <li><code>@Composable</code> — this lambda can contain Compose UI code</li>
+  <li><code>()</code> — takes no arguments</li>
+  <li><code>-> Unit</code> — returns nothing (like <code>void</code>)</li>
+</ul>
+<p>This is how "wrapper" Composables work — they take their children as a function parameter. When you write:</p>
+<div class="code-block"><pre><span class="fn">WeatherAppTheme</span> {
+    <span class="fn">Text</span>(<span class="str">"Hello"</span>)  <span class="cmt">// This block IS the content parameter</span>
+}</pre></div>
+<p>The <code>{ Text("Hello") }</code> block is a trailing lambda that gets passed as the <code>content</code> parameter.</p>
+<div class="callout callout-c">
+  <div class="callout-label">C Equivalent</div>
+  Like passing a function pointer: <code>void theme_wrapper(void (*content)(void))</code> — but the function body is written inline at the call site.
+</div>
+</div>
+</details>
+
+<details class="concept-section">
+<summary>Dynamic Color — Material You</summary>
+<div class="detail-content">
+<p>Android 12+ ("Material You") can derive app colors from the user's wallpaper. This code checks for that:</p>
+<div class="code-block"><pre>dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S</pre></div>
+<ul>
+  <li><code>Build.VERSION.SDK_INT</code> — the device's Android API level at runtime</li>
+  <li><code>Build.VERSION_CODES.S</code> — constant for Android 12 (API 31). <code>S</code> = codename "Snow Cone"</li>
+  <li>Since our min SDK is 36, this check will always be true — but it's good practice to keep it for the template's sake</li>
+</ul>
+</div>
+</details>
+
+<details class="concept-section">
+<summary>LocalContext.current — CompositionLocals</summary>
+<div class="detail-content">
+<p><code>LocalContext</code> is a <strong>CompositionLocal</strong> — Compose's mechanism for passing data down the UI tree without threading it through every function parameter. Think of it as implicit context that any Composable in the tree can access.</p>
+<p><code>LocalContext.current</code> gives you the Android <code>Context</code> — the system god-object that provides access to resources, system services, files, etc. You'll see it everywhere in Android code.</p>
+<div class="callout callout-tip">
+  <div class="callout-label">Why Not Just Pass It?</div>
+  Imagine threading <code>context</code> through every single Composable in the tree. CompositionLocals avoid that — the system provides it, and any descendant can grab it.
+</div>
+</div>
+</details>
+
+<details class="concept-section">
+<summary>MaterialTheme — The Provider</summary>
+<div class="detail-content">
+<p><code>MaterialTheme()</code> is the Compose function that actually applies the theme. It uses CompositionLocals internally to make colors, typography, and shapes available to every descendant Composable.</p>
+<p>After this call, any <code>Text()</code>, <code>Button()</code>, <code>Card()</code>, etc. inside <code>content</code> automatically uses the right colors and fonts. You can also access them manually:</p>
+<div class="code-block"><pre><span class="fn">Text</span>(
+    text = <span class="str">"72°"</span>,
+    color = <span class="tp">MaterialTheme</span>.colorScheme.primary,
+    style = <span class="tp">MaterialTheme</span>.typography.displayLarge,
+)</pre></div>
+</div>
+</details>
+
+<div class="connections">
+  <h3>Connections</h3>
+  <ul>
+    <li><strong>Uses:</strong> <a href="Color.html">Color.kt</a> for color values, <a href="Type.html">Type.kt</a> for typography</li>
+    <li><strong>Used by:</strong> <a href="../../MainActivity.html">MainActivity.kt</a> wraps all content in <code>WeatherAppTheme</code></li>
+    <li><strong>Every screen</strong> in the app will be wrapped in this theme</li>
+  </ul>
+</div>
+
+</div>
+<script>function copyCode(btn){const code=btn.closest('.source-block').querySelector('pre').textContent;navigator.clipboard.writeText(code).then(()=>{btn.textContent='Copied!';setTimeout(()=>btn.textContent='Copy',1500)})}</script>
+</body>
+</html>

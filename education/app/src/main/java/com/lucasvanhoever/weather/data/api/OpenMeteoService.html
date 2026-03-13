@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenMeteoService.kt — Education</title>
+<style>
+  :root {
+    --bg-primary: #1a1a2e;
+    --bg-secondary: #16213e;
+    --bg-card: #1e2a45;
+    --bg-code: #0f1923;
+    --bg-highlight: #1e3a5f;
+    --text-primary: #e0e0e0;
+    --text-secondary: #a0a0b8;
+    --text-muted: #6b7280;
+    --accent: #4fc3f7;
+    --accent-dim: #2a6f8f;
+    --keyword: #c792ea;
+    --string: #c3e88d;
+    --comment: #6b7280;
+    --type: #80cbc4;
+    --number: #f78c6c;
+    --function: #82aaff;
+    --annotation: #ffcb6b;
+    --border: #2a3a5c;
+    --success: #c3e88d;
+    --warning: #ffcb6b;
+    --line-num: #4a5568;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.7;
+    padding: 2rem 1rem;
+  }
+  .container { max-width: 960px; margin: 0 auto; }
+  h1 { font-size: 2rem; color: var(--accent); margin-bottom: 0.25rem; }
+  .file-path { color: var(--text-muted); font-size: 0.85rem; font-family: monospace; margin-bottom: 0.5rem; }
+  .summary { color: var(--text-secondary); font-size: 1.05rem; margin-bottom: 2rem; border-bottom: 2px solid var(--accent-dim); padding-bottom: 1rem; }
+  h2 { font-size: 1.4rem; color: var(--accent); margin: 2rem 0 0.75rem; }
+  p { margin-bottom: 0.75rem; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { font-family: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'Consolas', monospace; background: var(--bg-code); padding: 0.15rem 0.4rem; border-radius: 3px; font-size: 0.88em; }
+  ul, ol { margin: 0.5rem 0 0.75rem 1.5rem; }
+  li { margin-bottom: 0.35rem; }
+
+  .prereq { background: var(--bg-card); border-left: 4px solid var(--accent); padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; margin-bottom: 2rem; }
+  .prereq-title { font-weight: 600; color: var(--accent); margin-bottom: 0.3rem; }
+
+  /* Source code display */
+  .source-block { position: relative; background: var(--bg-code); border: 1px solid var(--border); border-radius: 8px; margin: 1.5rem 0; overflow: hidden; }
+  .source-header { background: var(--bg-secondary); padding: 0.5rem 1rem; font-size: 0.85rem; color: var(--text-secondary); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+  .source-block pre { padding: 1rem 0; overflow-x: auto; font-family: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'Consolas', monospace; font-size: 0.85rem; line-height: 1.7; counter-reset: line; }
+  .source-line { display: block; padding: 0 1rem 0 0; cursor: default; }
+  .source-line:hover { background: rgba(79, 195, 247, 0.05); }
+  .source-line.highlighted { background: var(--bg-highlight); border-left: 3px solid var(--accent); }
+  .line-num { display: inline-block; width: 3rem; text-align: right; padding-right: 1rem; color: var(--line-num); user-select: none; }
+  .line-content { padding-left: 0.5rem; }
+
+  .annotation-marker {
+    display: inline-block;
+    background: var(--accent-dim);
+    color: #fff;
+    font-size: 0.65rem;
+    padding: 0 0.35rem;
+    border-radius: 3px;
+    margin-left: 0.5rem;
+    cursor: pointer;
+    vertical-align: middle;
+  }
+  .annotation-marker:hover { background: var(--accent); }
+
+  .annotation-panel {
+    display: none;
+    background: var(--bg-card);
+    border-left: 3px solid var(--accent);
+    margin: 0 1rem 0.25rem 4.5rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0 6px 6px 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+  .annotation-panel.visible { display: block; }
+  .annotation-panel strong { color: var(--accent); }
+
+  .copy-btn { background: var(--bg-card); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 4px; padding: 0.2rem 0.5rem; font-size: 0.75rem; cursor: pointer; }
+  .copy-btn:hover { background: var(--accent-dim); color: #fff; }
+
+  details { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; margin: 1rem 0; overflow: hidden; }
+  summary { padding: 0.75rem 1.25rem; cursor: pointer; font-weight: 600; color: var(--text-primary); user-select: none; list-style: none; display: flex; align-items: center; gap: 0.5rem; }
+  summary::before { content: '\25B6'; font-size: 0.7rem; color: var(--accent); transition: transform 0.2s; }
+  details[open] > summary::before { transform: rotate(90deg); }
+  summary:hover { background: rgba(79, 195, 247, 0.05); }
+  .detail-content { padding: 0 1.25rem 1.25rem; border-top: 1px solid var(--border); }
+
+  .code-block { position: relative; background: var(--bg-code); border: 1px solid var(--border); border-radius: 8px; margin: 0.75rem 0; overflow: hidden; }
+  .code-block pre { padding: 0.75rem 1rem; overflow-x: auto; font-family: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'Consolas', monospace; font-size: 0.85rem; line-height: 1.6; }
+
+  .kw { color: var(--keyword); }
+  .str { color: var(--string); }
+  .cmt { color: var(--comment); font-style: italic; }
+  .tp { color: var(--type); }
+  .num { color: var(--number); }
+  .fn { color: var(--function); }
+  .ann { color: var(--annotation); }
+
+  .alien-ref { position: fixed; top: 1rem; right: 1rem; max-width: 280px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem; font-size: 0.8rem; z-index: 100; max-height: 90vh; overflow-y: auto; }
+  .alien-ref h3 { color: var(--accent); font-size: 0.85rem; margin-bottom: 0.5rem; }
+  .alien-ref-toggle { position: fixed; top: 1rem; right: 1rem; background: var(--accent-dim); color: #fff; border: none; border-radius: 6px; padding: 0.4rem 0.8rem; cursor: pointer; z-index: 101; font-size: 0.8rem; }
+  .alien-entry { margin-bottom: 0.4rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--border); }
+  .alien-entry:last-child { border: none; margin: 0; padding: 0; }
+  .alien-code { color: var(--keyword); font-family: monospace; }
+  .alien-desc { color: var(--text-secondary); }
+
+  .connections { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.25rem; margin-top: 2rem; }
+  .connections h3 { color: var(--accent); margin-bottom: 0.5rem; }
+  .connections li { margin-bottom: 0.4rem; color: var(--text-secondary); }
+
+  .search-box { width: 100%; padding: 0.6rem 1rem; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 0.95rem; margin-bottom: 1.5rem; outline: none; }
+  .search-box:focus { border-color: var(--accent); }
+  .search-box::placeholder { color: var(--text-muted); }
+  .hidden { display: none !important; }
+
+  .url-example { background: var(--bg-code); border: 1px solid var(--border); border-radius: 6px; padding: 0.75rem 1rem; margin: 0.75rem 0; font-family: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'Consolas', monospace; font-size: 0.82rem; overflow-x: auto; word-break: break-all; }
+  .url-base { color: var(--text-muted); }
+  .url-path { color: var(--function); }
+  .url-param-key { color: var(--annotation); }
+  .url-param-val { color: var(--string); }
+  .url-sep { color: var(--text-muted); }
+
+  .embedded-compare { background: var(--bg-secondary); border-left: 3px solid var(--warning); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0; margin: 0.75rem 0; }
+  .embedded-compare strong { color: var(--warning); }
+
+  @media (max-width: 768px) {
+    .alien-ref { display: none; }
+    .alien-ref-toggle { display: block; }
+    body { padding: 1rem 0.5rem; }
+    .container { max-width: 100%; }
+  }
+  @media (min-width: 769px) {
+    .alien-ref-toggle { display: none; }
+    /* alien panel floats over margin, container stays centered */
+  }
+</style>
+</head>
+<body>
+
+<button class="alien-ref-toggle" onclick="toggleAlienRef()">Syntax Reference</button>
+
+<div class="alien-ref" id="alienRef">
+  <h3>Alien Syntax Quick Ref</h3>
+  <div class="alien-entry"><span class="alien-code">interface Foo { }</span><br><span class="alien-desc">Like a C header with only function prototypes -- no implementation</span></div>
+  <div class="alien-entry"><span class="alien-code">suspend fun</span><br><span class="alien-desc">Async function that can pause without blocking the thread</span></div>
+  <div class="alien-entry"><span class="alien-code">@GET("path")</span><br><span class="alien-desc">Retrofit annotation: this function makes an HTTP GET to that path</span></div>
+  <div class="alien-entry"><span class="alien-code">@Path("name")</span><br><span class="alien-desc">Substitutes a function param into the URL path (like {name})</span></div>
+  <div class="alien-entry"><span class="alien-code">@Query("key")</span><br><span class="alien-desc">Adds ?key=value as a URL query parameter</span></div>
+  <div class="alien-entry"><span class="alien-code">param: Type = "default"</span><br><span class="alien-desc">Default parameter value -- caller can omit it</span></div>
+  <div class="alien-entry"><span class="alien-code">): ReturnType</span><br><span class="alien-desc">Return type declared after the parameter list</span></div>
+</div>
+
+<div class="container">
+
+<h1>OpenMeteoService.kt</h1>
+<div class="file-path">app/src/main/java/com/lucasvanhoever/weather/data/api/OpenMeteoService.kt</div>
+<p class="summary">Retrofit HTTP interface -- declares the Open-Meteo API endpoints that Retrofit implements at runtime. You write the function signatures with annotations; Retrofit generates all the HTTP networking code.</p>
+
+<div class="prereq">
+  <div class="prereq-title">Prerequisites</div>
+  Read <a href="../../../../../../../../../kotlin-intro.html">Kotlin Intro</a> first -- especially function declarations, types, and default parameters.
+</div>
+
+<h2>Full Source</h2>
+
+<div class="source-block">
+  <div class="source-header">
+    <span>OpenMeteoService.kt</span>
+    <button class="copy-btn" onclick="copySource()">Copy</button>
+  </div>
+  <pre id="sourceCode"><span class="source-line" id="L1"><span class="line-num"> 1</span><span class="line-content"><span class="kw">package</span> com.lucasvanhoever.weather.data.api</span></span>
+<span class="source-line" id="L2"><span class="line-num"> 2</span><span class="line-content"></span></span>
+<span class="source-line" id="L3"><span class="line-num"> 3</span><span class="line-content"><span class="kw">import</span> retrofit2.http.GET</span></span>
+<span class="source-line" id="L4"><span class="line-num"> 4</span><span class="line-content"><span class="kw">import</span> retrofit2.http.Path</span></span>
+<span class="source-line" id="L5"><span class="line-num"> 5</span><span class="line-content"><span class="kw">import</span> retrofit2.http.Query</span></span>
+<span class="source-line" id="L6"><span class="line-num"> 6</span><span class="line-content"></span></span>
+<span class="source-line highlighted" id="L7"><span class="line-num"> 7</span><span class="line-content"><span class="kw">interface</span> <span class="tp">OpenMeteoService</span> {<span class="annotation-marker" onclick="toggleAnnotation('ann-interface')">?</span></span></span>
+<span class="source-line" id="L8"><span class="line-num"> 8</span><span class="line-content"></span></span>
+<span class="source-line" id="L9"><span class="line-num"> 9</span><span class="line-content">    <span class="cmt">/**</span></span></span>
+<span class="source-line" id="L10"><span class="line-num">10</span><span class="line-content"><span class="cmt">     * Fetches forecast data from any Open-Meteo model endpoint.</span></span></span>
+<span class="source-line" id="L11"><span class="line-num">11</span><span class="line-content"><span class="cmt">     * The [endpoint] parameter selects the model:</span></span></span>
+<span class="source-line" id="L12"><span class="line-num">12</span><span class="line-content"><span class="cmt">     *   "forecast" -> best-match blend (default)</span></span></span>
+<span class="source-line" id="L13"><span class="line-num">13</span><span class="line-content"><span class="cmt">     *   "gfs"      -> NOAA GFS</span></span></span>
+<span class="source-line" id="L14"><span class="line-num">14</span><span class="line-content"><span class="cmt">     *   "ecmwf"    -> European ECMWF</span></span></span>
+<span class="source-line" id="L15"><span class="line-num">15</span><span class="line-content"><span class="cmt">     *   "dwd-icon" -> German ICON</span></span></span>
+<span class="source-line" id="L16"><span class="line-num">16</span><span class="line-content"><span class="cmt">     *   etc.</span></span></span>
+<span class="source-line" id="L17"><span class="line-num">17</span><span class="line-content"><span class="cmt">     * All endpoints use the same query params and response format.</span></span></span>
+<span class="source-line" id="L18"><span class="line-num">18</span><span class="line-content"><span class="cmt">     */</span></span></span>
+<span class="source-line highlighted" id="L19"><span class="line-num">19</span><span class="line-content">    <span class="ann">@GET</span>(<span class="str">"v1/{endpoint}"</span>)<span class="annotation-marker" onclick="toggleAnnotation('ann-get')">?</span></span></span></pre>
+
+  <div class="annotation-panel" id="ann-interface">
+    <strong>interface OpenMeteoService</strong><br>
+    A Kotlin <code>interface</code> is like a C header file that contains only function prototypes -- no implementation code. Retrofit takes this interface at runtime and generates a concrete class that implements every function with real HTTP calls. You never write the networking code yourself.
+  </div>
+
+  <div class="annotation-panel" id="ann-get">
+    <strong>@GET("v1/{endpoint}")</strong><br>
+    This annotation tells Retrofit: "when someone calls this function, make an HTTP GET request to path <code>v1/{endpoint}</code> relative to the base URL." The <code>{endpoint}</code> part is a placeholder that gets replaced by the <code>@Path</code> parameter. So if <code>endpoint = "forecast"</code>, the request goes to <code>https://api.open-meteo.com/v1/forecast</code>.
+  </div>
+
+  <pre><span class="source-line highlighted" id="L20"><span class="line-num">20</span><span class="line-content">    <span class="kw">suspend fun</span> <span class="fn">getForecast</span>(<span class="annotation-marker" onclick="toggleAnnotation('ann-suspend')">?</span></span></span></pre>
+
+  <div class="annotation-panel" id="ann-suspend">
+    <strong>suspend fun getForecast</strong><br>
+    <code>suspend</code> means this function can pause execution while waiting for the HTTP response, without blocking the thread. The calling coroutine yields the CPU until the response arrives. Think of it like an async DMA transfer -- you start it, the CPU does other work, and you get notified when the data is ready.
+  </div>
+
+  <pre><span class="source-line highlighted" id="L21"><span class="line-num">21</span><span class="line-content">        <span class="ann">@Path</span>(<span class="str">"endpoint"</span>, encoded = <span class="kw">true</span>) endpoint: <span class="tp">String</span> = <span class="str">"forecast"</span>,<span class="annotation-marker" onclick="toggleAnnotation('ann-path')">?</span></span></span></pre>
+
+  <div class="annotation-panel" id="ann-path">
+    <strong>@Path("endpoint", encoded = true)</strong><br>
+    Substitutes this parameter's value into the <code>{endpoint}</code> placeholder in the URL path. <code>encoded = true</code> means "don't URL-encode this value" -- important if the path contains characters like hyphens (e.g., <code>dwd-icon</code>). The default value <code>"forecast"</code> means callers get the best-match blend model if they don't specify one.
+  </div>
+
+  <pre><span class="source-line highlighted" id="L22"><span class="line-num">22</span><span class="line-content">        <span class="ann">@Query</span>(<span class="str">"latitude"</span>) latitude: <span class="tp">Double</span>,<span class="annotation-marker" onclick="toggleAnnotation('ann-query')">?</span></span></span>
+<span class="source-line" id="L23"><span class="line-num">23</span><span class="line-content">        <span class="ann">@Query</span>(<span class="str">"longitude"</span>) longitude: <span class="tp">Double</span>,</span></span>
+<span class="source-line" id="L24"><span class="line-num">24</span><span class="line-content">        <span class="ann">@Query</span>(<span class="str">"current"</span>) current: <span class="tp">String</span> = <span class="str">"temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,surface_pressure,cloud_cover,visibility,uv_index,dew_point_2m"</span>,</span></span>
+<span class="source-line" id="L25"><span class="line-num">25</span><span class="line-content">        <span class="ann">@Query</span>(<span class="str">"hourly"</span>) hourly: <span class="tp">String</span> = <span class="str">"temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_direction_10m"</span>,</span></span>
+<span class="source-line" id="L26"><span class="line-num">26</span><span class="line-content">        <span class="ann">@Query</span>(<span class="str">"daily"</span>) daily: <span class="tp">String</span> = <span class="str">"temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,precipitation_sum,precipitation_probability_max,weather_code,sunrise,sunset,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,uv_index_max"</span>,</span></span>
+<span class="source-line" id="L27"><span class="line-num">27</span><span class="line-content">        <span class="ann">@Query</span>(<span class="str">"temperature_unit"</span>) temperatureUnit: <span class="tp">String</span> = <span class="str">"fahrenheit"</span>,</span></span>
+<span class="source-line" id="L28"><span class="line-num">28</span><span class="line-content">        <span class="ann">@Query</span>(<span class="str">"wind_speed_unit"</span>) windSpeedUnit: <span class="tp">String</span> = <span class="str">"mph"</span>,</span></span>
+<span class="source-line" id="L29"><span class="line-num">29</span><span class="line-content">        <span class="ann">@Query</span>(<span class="str">"precipitation_unit"</span>) precipitationUnit: <span class="tp">String</span> = <span class="str">"inch"</span>,</span></span>
+<span class="source-line" id="L30"><span class="line-num">30</span><span class="line-content">        <span class="ann">@Query</span>(<span class="str">"timezone"</span>) timezone: <span class="tp">String</span> = <span class="str">"auto"</span>,</span></span>
+<span class="source-line" id="L31"><span class="line-num">31</span><span class="line-content">        <span class="ann">@Query</span>(<span class="str">"past_days"</span>) pastDays: <span class="tp">Int</span> = <span class="num">1</span>,</span></span>
+<span class="source-line" id="L32"><span class="line-num">32</span><span class="line-content">        <span class="ann">@Query</span>(<span class="str">"forecast_days"</span>) forecastDays: <span class="tp">Int</span> = <span class="num">10</span>,</span></span>
+<span class="source-line" id="L33"><span class="line-num">33</span><span class="line-content">        <span class="ann">@Query</span>(<span class="str">"forecast_hours"</span>) forecastHours: <span class="tp">Int</span> = <span class="num">48</span>,</span></span>
+<span class="source-line highlighted" id="L34"><span class="line-num">34</span><span class="line-content">    ): <span class="tp">OpenMeteoResponse</span><span class="annotation-marker" onclick="toggleAnnotation('ann-return')">?</span></span></span></pre>
+
+  <div class="annotation-panel" id="ann-query">
+    <strong>@Query("latitude") latitude: Double</strong><br>
+    Each <code>@Query</code> annotation adds a URL query parameter. <code>@Query("latitude") latitude: Double</code> means: when building the URL, append <code>?latitude=40.71</code> (or whatever the Double value is). No default value here -- latitude and longitude are required. The caller must always provide them.
+  </div>
+
+  <div class="annotation-panel" id="ann-return">
+    <strong>): OpenMeteoResponse</strong><br>
+    The return type. Retrofit + Gson (a JSON deserializer) automatically converts the HTTP response body from JSON into an <code>OpenMeteoResponse</code> data class. You declare the type, the framework does the parsing. The DTO (Data Transfer Object) fields must match the JSON key names.
+  </div>
+
+  <pre><span class="source-line" id="L35"><span class="line-num">35</span><span class="line-content"></span></span>
+<span class="source-line" id="L36"><span class="line-num">36</span><span class="line-content">    <span class="cmt">/**</span></span></span>
+<span class="source-line" id="L37"><span class="line-num">37</span><span class="line-content"><span class="cmt">     * Lightweight fetch for confidence calculation -- only daily data, no current/hourly.</span></span></span>
+<span class="source-line" id="L38"><span class="line-num">38</span><span class="line-content"><span class="cmt">     * Reduces bandwidth when querying multiple models in parallel.</span></span></span>
+<span class="source-line" id="L39"><span class="line-num">39</span><span class="line-content"><span class="cmt">     */</span></span></span>
+<span class="source-line highlighted" id="L40"><span class="line-num">40</span><span class="line-content">    <span class="ann">@GET</span>(<span class="str">"v1/{endpoint}"</span>)<span class="annotation-marker" onclick="toggleAnnotation('ann-dailyonly')">?</span></span></span>
+<span class="source-line" id="L41"><span class="line-num">41</span><span class="line-content">    <span class="kw">suspend fun</span> <span class="fn">getDailyOnly</span>(</span></span>
+<span class="source-line" id="L42"><span class="line-num">42</span><span class="line-content">        <span class="ann">@Path</span>(<span class="str">"endpoint"</span>, encoded = <span class="kw">true</span>) endpoint: <span class="tp">String</span>,</span></span>
+<span class="source-line" id="L43"><span class="line-num">43</span><span class="line-content">        <span class="ann">@Query</span>(<span class="str">"latitude"</span>) latitude: <span class="tp">Double</span>,</span></span>
+<span class="source-line" id="L44"><span class="line-num">44</span><span class="line-content">        <span class="ann">@Query</span>(<span class="str">"longitude"</span>) longitude: <span class="tp">Double</span>,</span></span>
+<span class="source-line" id="L45"><span class="line-num">45</span><span class="line-content">        <span class="ann">@Query</span>(<span class="str">"daily"</span>) daily: <span class="tp">String</span> = <span class="str">"temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code"</span>,</span></span>
+<span class="source-line" id="L46"><span class="line-num">46</span><span class="line-content">        <span class="ann">@Query</span>(<span class="str">"temperature_unit"</span>) temperatureUnit: <span class="tp">String</span> = <span class="str">"fahrenheit"</span>,</span></span>
+<span class="source-line" id="L47"><span class="line-num">47</span><span class="line-content">        <span class="ann">@Query</span>(<span class="str">"wind_speed_unit"</span>) windSpeedUnit: <span class="tp">String</span> = <span class="str">"mph"</span>,</span></span>
+<span class="source-line" id="L48"><span class="line-num">48</span><span class="line-content">        <span class="ann">@Query</span>(<span class="str">"precipitation_unit"</span>) precipitationUnit: <span class="tp">String</span> = <span class="str">"inch"</span>,</span></span>
+<span class="source-line" id="L49"><span class="line-num">49</span><span class="line-content">        <span class="ann">@Query</span>(<span class="str">"timezone"</span>) timezone: <span class="tp">String</span> = <span class="str">"auto"</span>,</span></span>
+<span class="source-line" id="L50"><span class="line-num">50</span><span class="line-content">        <span class="ann">@Query</span>(<span class="str">"forecast_days"</span>) forecastDays: <span class="tp">Int</span> = <span class="num">10</span>,</span></span>
+<span class="source-line" id="L51"><span class="line-num">51</span><span class="line-content">    ): <span class="tp">OpenMeteoResponse</span></span></span>
+<span class="source-line" id="L52"><span class="line-num">52</span><span class="line-content">}</span></span></pre>
+
+  <div class="annotation-panel" id="ann-dailyonly">
+    <strong>getDailyOnly -- lightweight confidence endpoint</strong><br>
+    Same <code>@GET("v1/{endpoint}")</code> URL pattern, but notice what's missing: no <code>current</code> parameter, no <code>hourly</code> parameter, no <code>past_days</code>, no <code>forecast_hours</code>. When those query params aren't sent, Open-Meteo skips those sections entirely. Result: smaller JSON response, faster parse, less bandwidth. This matters because we call this function 3 times in parallel (one per model) for confidence scoring.
+  </div>
+</div>
+
+<h2>Deep Dive</h2>
+
+<input type="text" class="search-box" id="searchBox" placeholder="Search concepts...">
+
+<details class="concept-section" open data-keywords="retrofit declarative http interface annotation networking api client">
+<summary>Retrofit and Declarative HTTP</summary>
+<div class="detail-content">
+<p>Retrofit is an HTTP client library from Square. Its core idea is <strong>declarative networking</strong>: instead of writing code to open sockets, build URLs, send requests, and parse responses, you declare what the API looks like using an interface with annotations, and Retrofit generates all the implementation code at runtime.</p>
+
+<p>Here is what you would have to do <em>without</em> Retrofit (pseudocode):</p>
+<div class="code-block">
+<pre><span class="cmt">// Without Retrofit -- manual HTTP (don't actually do this)</span>
+<span class="kw">fun</span> <span class="fn">getForecast</span>(lat: <span class="tp">Double</span>, lon: <span class="tp">Double</span>): <span class="tp">OpenMeteoResponse</span> {
+    <span class="kw">val</span> url = <span class="str">"https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&..."</span>
+    <span class="kw">val</span> connection = URL(url).openConnection() <span class="kw">as</span> <span class="tp">HttpURLConnection</span>
+    connection.requestMethod = <span class="str">"GET"</span>
+    <span class="kw">val</span> json = connection.inputStream.bufferedReader().readText()
+    <span class="kw">return</span> Gson().fromJson(json, <span class="tp">OpenMeteoResponse</span>::<span class="kw">class</span>.java)
+}</pre>
+</div>
+
+<p>Here is what you write with Retrofit:</p>
+<div class="code-block">
+<pre><span class="ann">@GET</span>(<span class="str">"v1/forecast"</span>)
+<span class="kw">suspend fun</span> <span class="fn">getForecast</span>(
+    <span class="ann">@Query</span>(<span class="str">"latitude"</span>) lat: <span class="tp">Double</span>,
+    <span class="ann">@Query</span>(<span class="str">"longitude"</span>) lon: <span class="tp">Double</span>,
+): <span class="tp">OpenMeteoResponse</span></pre>
+</div>
+
+<p>That is it. No URL building, no connection management, no JSON parsing code. Retrofit reads the annotations and generates a class that does all of that.</p>
+
+<div class="embedded-compare">
+<strong>Embedded analogy:</strong> Imagine you could define an I2C peripheral by writing just a header file with register addresses as annotations on function prototypes -- and the framework auto-generated all the read/write/ack/nack logic. That is what Retrofit does for HTTP.
+</div>
+
+<p>The three annotations used in this file:</p>
+<ul>
+  <li><code>@GET("path")</code> -- HTTP GET method, with the URL path relative to the base URL</li>
+  <li><code>@Path("name")</code> -- substitutes a function parameter into a <code>{name}</code> placeholder in the URL path</li>
+  <li><code>@Query("key")</code> -- appends <code>?key=value</code> as a URL query parameter</li>
+</ul>
+</div>
+</details>
+
+<details class="concept-section" data-keywords="path dynamic endpoint url parameterize model encoded">
+<summary>Dynamic Endpoints with @Path</summary>
+<div class="detail-content">
+<p>Open-Meteo hosts multiple forecast models at different URL paths, but they all share the same query parameters and response format:</p>
+<ul>
+  <li><code>/v1/forecast</code> -- best-match blend (Open-Meteo picks the best model for the location)</li>
+  <li><code>/v1/gfs</code> -- NOAA GFS (US government model)</li>
+  <li><code>/v1/ecmwf</code> -- European Centre model</li>
+  <li><code>/v1/dwd-icon</code> -- German weather service model</li>
+</ul>
+
+<p>Without <code>@Path</code>, you would need a separate function for each model -- 8+ nearly identical functions. Instead, we parameterize the URL:</p>
+<div class="code-block">
+<pre><span class="ann">@GET</span>(<span class="str">"v1/{endpoint}"</span>)   <span class="cmt">// {endpoint} is a placeholder</span>
+<span class="kw">suspend fun</span> <span class="fn">getForecast</span>(
+    <span class="ann">@Path</span>(<span class="str">"endpoint"</span>, encoded = <span class="kw">true</span>) endpoint: <span class="tp">String</span> = <span class="str">"forecast"</span>,
+    <span class="cmt">// ...</span>
+)</pre>
+</div>
+
+<p>When called with <code>endpoint = "gfs"</code>, the URL becomes <code>/v1/gfs?latitude=...</code>. When called with <code>endpoint = "dwd-icon"</code>, it becomes <code>/v1/dwd-icon?latitude=...</code>.</p>
+
+<p>The <code>encoded = true</code> flag tells Retrofit: "this string is already URL-safe, don't encode it." By default, Retrofit would URL-encode special characters (turning <code>/</code> into <code>%2F</code>, for example). Since our endpoint paths are clean strings, <code>encoded = true</code> just means "pass it through as-is."</p>
+
+<div class="embedded-compare">
+<strong>Embedded analogy:</strong> This is like using a variable register address instead of hardcoded addresses. Instead of <code>read_temp_register()</code>, <code>read_humidity_register()</code>, <code>read_pressure_register()</code>, you write <code>read_register(addr)</code> and pass the address as a parameter. Same bus protocol, different target.
+</div>
+</div>
+</details>
+
+<details class="concept-section" data-keywords="query parameter url build assemble default latitude longitude current hourly daily">
+<summary>@Query Parameters -- Building the URL</summary>
+<div class="detail-content">
+<p>Each <code>@Query</code> annotation adds a query parameter to the URL. Retrofit collects all the <code>@Query</code> parameters and assembles the full URL automatically:</p>
+
+<div class="code-block">
+<pre><span class="ann">@Query</span>(<span class="str">"latitude"</span>) latitude: <span class="tp">Double</span>,        <span class="cmt">// -> ?latitude=40.71</span>
+<span class="ann">@Query</span>(<span class="str">"longitude"</span>) longitude: <span class="tp">Double</span>,      <span class="cmt">// -> &longitude=-74.01</span>
+<span class="ann">@Query</span>(<span class="str">"temperature_unit"</span>) tempUnit: <span class="tp">String</span> = <span class="str">"fahrenheit"</span>,  <span class="cmt">// -> &temperature_unit=fahrenheit</span></pre>
+</div>
+
+<p>Notice the annotation string (<code>"latitude"</code>) is the URL parameter name, while the Kotlin parameter name (<code>latitude</code>) is what your code uses. They often match, but they do not have to -- <code>temperatureUnit</code> in Kotlin maps to <code>temperature_unit</code> in the URL.</p>
+
+<p>Here is what the final assembled URL looks like for a typical call to <code>getForecast(latitude = 40.71, longitude = -74.01)</code>:</p>
+
+<div class="url-example">
+<span class="url-base">https://api.open-meteo.com/</span><span class="url-path">v1/forecast</span><span class="url-sep">?</span><span class="url-param-key">latitude</span><span class="url-sep">=</span><span class="url-param-val">40.71</span><span class="url-sep">&</span><span class="url-param-key">longitude</span><span class="url-sep">=</span><span class="url-param-val">-74.01</span><span class="url-sep">&</span><span class="url-param-key">current</span><span class="url-sep">=</span><span class="url-param-val">temperature_2m,relative_humidity_2m,...</span><span class="url-sep">&</span><span class="url-param-key">hourly</span><span class="url-sep">=</span><span class="url-param-val">temperature_2m,apparent_temperature,...</span><span class="url-sep">&</span><span class="url-param-key">daily</span><span class="url-sep">=</span><span class="url-param-val">temperature_2m_max,temperature_2m_min,...</span><span class="url-sep">&</span><span class="url-param-key">temperature_unit</span><span class="url-sep">=</span><span class="url-param-val">fahrenheit</span><span class="url-sep">&</span><span class="url-param-key">wind_speed_unit</span><span class="url-sep">=</span><span class="url-param-val">mph</span><span class="url-sep">&</span><span class="url-param-key">precipitation_unit</span><span class="url-sep">=</span><span class="url-param-val">inch</span><span class="url-sep">&</span><span class="url-param-key">timezone</span><span class="url-sep">=</span><span class="url-param-val">auto</span><span class="url-sep">&</span><span class="url-param-key">past_days</span><span class="url-sep">=</span><span class="url-param-val">1</span><span class="url-sep">&</span><span class="url-param-key">forecast_days</span><span class="url-sep">=</span><span class="url-param-val">10</span><span class="url-sep">&</span><span class="url-param-key">forecast_hours</span><span class="url-sep">=</span><span class="url-param-val">48</span>
+</div>
+
+<p>The <code>current</code>, <code>hourly</code>, and <code>daily</code> parameters are comma-separated lists of weather variables. Open-Meteo only returns the variables you ask for -- this keeps responses small and lets you request exactly what you need.</p>
+</div>
+</details>
+
+<details class="concept-section" data-keywords="default parameter value optional override kotlin function signature">
+<summary>Default Parameter Values in Interface</summary>
+<div class="detail-content">
+<p>Kotlin lets you declare default values for function parameters. This is a huge ergonomic win -- one function handles many use cases:</p>
+
+<div class="code-block">
+<pre><span class="cmt">// Call with just lat/lon -- get all defaults (standard forecast)</span>
+service.<span class="fn">getForecast</span>(latitude = <span class="num">40.71</span>, longitude = <span class="num">-74.01</span>)
+
+<span class="cmt">// Call with a different model -- override just the endpoint</span>
+service.<span class="fn">getForecast</span>(endpoint = <span class="str">"gfs"</span>, latitude = <span class="num">40.71</span>, longitude = <span class="num">-74.01</span>)
+
+<span class="cmt">// Call with no current data (some models don't support it)</span>
+service.<span class="fn">getForecast</span>(
+    endpoint = <span class="str">"ecmwf"</span>,
+    latitude = <span class="num">40.71</span>,
+    longitude = <span class="num">-74.01</span>,
+    current = <span class="str">""</span>,  <span class="cmt">// override: skip current conditions</span>
+)
+
+<span class="cmt">// Call with no historical data</span>
+service.<span class="fn">getForecast</span>(
+    latitude = <span class="num">40.71</span>,
+    longitude = <span class="num">-74.01</span>,
+    pastDays = <span class="num">0</span>,  <span class="cmt">// override: no yesterday's data</span>
+)</pre>
+</div>
+
+<p>The defaults in this interface encode the app's standard weather request. Most callers never need to override them. But when a specific use case needs different parameters (different model, different time range, fewer fields), you just pass the ones you want to change.</p>
+
+<p>Notice that <code>latitude</code> and <code>longitude</code> have <strong>no defaults</strong> -- they are required. You cannot make a weather request without a location. The compiler enforces this; you will get an error if you try to call <code>getForecast()</code> without providing them.</p>
+
+<div class="embedded-compare">
+<strong>Embedded analogy:</strong> In C, optional parameters are typically handled with either (a) multiple function signatures, (b) a config struct with sensible defaults, or (c) variadic arguments with magic sentinel values. Kotlin's default params are cleaner -- they are type-safe, named, and the compiler resolves them at the call site.
+</div>
+</div>
+</details>
+
+<details class="concept-section" data-keywords="getDailyOnly lightweight confidence bandwidth parallel model">
+<summary>getDailyOnly -- Lightweight Confidence Endpoint</summary>
+<div class="detail-content">
+<p><code>getDailyOnly</code> is a second function hitting the same API but requesting far less data. Compare what the two functions request:</p>
+
+<table style="width: 100%; border-collapse: collapse; margin: 0.75rem 0;">
+<tr style="border-bottom: 1px solid var(--border);">
+  <th style="text-align: left; padding: 0.5rem; color: var(--accent);">Field</th>
+  <th style="text-align: center; padding: 0.5rem; color: var(--accent);">getForecast</th>
+  <th style="text-align: center; padding: 0.5rem; color: var(--accent);">getDailyOnly</th>
+</tr>
+<tr style="border-bottom: 1px solid var(--border);">
+  <td style="padding: 0.5rem;">current conditions</td>
+  <td style="text-align: center; padding: 0.5rem; color: var(--success);">13 variables</td>
+  <td style="text-align: center; padding: 0.5rem; color: var(--comment);">none</td>
+</tr>
+<tr style="border-bottom: 1px solid var(--border);">
+  <td style="padding: 0.5rem;">hourly forecast</td>
+  <td style="text-align: center; padding: 0.5rem; color: var(--success);">7 variables x 48hrs</td>
+  <td style="text-align: center; padding: 0.5rem; color: var(--comment);">none</td>
+</tr>
+<tr style="border-bottom: 1px solid var(--border);">
+  <td style="padding: 0.5rem;">daily forecast</td>
+  <td style="text-align: center; padding: 0.5rem; color: var(--success);">13 variables x 10 days</td>
+  <td style="text-align: center; padding: 0.5rem; color: var(--success);">4 variables x 10 days</td>
+</tr>
+<tr style="border-bottom: 1px solid var(--border);">
+  <td style="padding: 0.5rem;">past days</td>
+  <td style="text-align: center; padding: 0.5rem; color: var(--success);">1 day</td>
+  <td style="text-align: center; padding: 0.5rem; color: var(--comment);">none</td>
+</tr>
+</table>
+
+<p>Why does this matter? For the forecast confidence feature, we query 3 different models (GFS, ECMWF, ICON) in parallel and compare their predictions. If all three agree on tomorrow's high, confidence is high. If they diverge, confidence is low.</p>
+
+<p>For this comparison, we only need daily highs, lows, precip probability, and weather code. Requesting full hourly data for 3 extra models would be wasteful -- more bandwidth, more JSON to parse, more battery drain. The <code>getDailyOnly</code> endpoint keeps each of those 3 parallel requests lightweight.</p>
+
+<p>Also notice that <code>endpoint</code> has <strong>no default value</strong> here -- the caller must always specify which model to query. This makes sense: you never call <code>getDailyOnly</code> without knowing which model you want.</p>
+</div>
+</details>
+
+<details class="concept-section" data-keywords="suspend coroutine async thread block main ui">
+<summary>suspend fun -- Coroutine Integration</summary>
+<div class="detail-content">
+<p>The <code>suspend</code> keyword is how Kotlin handles asynchronous operations. A <code>suspend fun</code> can pause its execution at any point and resume later, <strong>without blocking the thread it's running on</strong>.</p>
+
+<p>Here is why this matters for an Android app:</p>
+<ul>
+  <li>The main thread (UI thread) draws the screen at 60fps. If you block it for 500ms waiting for an HTTP response, the app freezes and Android shows "App Not Responding"</li>
+  <li>With <code>suspend</code>, the function starts the HTTP request, then <em>suspends</em> -- giving the thread back to the UI. When the response arrives, the function <em>resumes</em> and returns the result</li>
+  <li>Retrofit has built-in coroutine support: when it sees a <code>suspend fun</code> return type, it automatically does the network call on a background thread and resumes on the calling coroutine's dispatcher</li>
+</ul>
+
+<div class="embedded-compare">
+<strong>Embedded analogy:</strong> Think of it like a non-blocking DMA transfer. You configure the DMA controller (start the HTTP request), then return from your ISR to let the CPU do other work (yield the thread). When the DMA complete interrupt fires (response arrives), your handler picks up where it left off. The key difference: in Kotlin, the compiler transforms your sequential-looking code into this state machine automatically. You write code that <em>reads</em> like blocking code but <em>behaves</em> like async code.
+</div>
+
+<div class="code-block">
+<pre><span class="cmt">// This looks blocking, but it's not -- suspend handles it</span>
+<span class="kw">val</span> response = service.<span class="fn">getForecast</span>(lat, lon)  <span class="cmt">// suspends here, thread is free</span>
+updateUi(response)  <span class="cmt">// resumes here when response arrives</span></pre>
+</div>
+
+<p><strong>Rule:</strong> <code>suspend</code> functions can only be called from other <code>suspend</code> functions or from a coroutine scope (like <code>viewModelScope.launch { }</code>). The compiler enforces this -- you cannot accidentally call a suspend function from the main thread without a coroutine.</p>
+</div>
+</details>
+
+<details class="concept-section" data-keywords="return type response dto json deserialize gson data class">
+<summary>Return Type: OpenMeteoResponse</summary>
+<div class="detail-content">
+<p>Both functions return <code>OpenMeteoResponse</code> -- a data class (or hierarchy of data classes) that mirrors the JSON structure of the Open-Meteo API response.</p>
+
+<p>The deserialization chain works like this:</p>
+<ol>
+  <li>Retrofit makes the HTTP GET request</li>
+  <li>The server returns a JSON body (a big text string like <code>{"latitude": 40.71, "current": {"temperature_2m": 72.5, ...}, ...}</code>)</li>
+  <li>Retrofit passes the JSON string to Gson (a JSON parser library)</li>
+  <li>Gson maps JSON keys to Kotlin property names and constructs an <code>OpenMeteoResponse</code> object</li>
+  <li>Your code receives a fully typed Kotlin object -- no string parsing, no manual JSON traversal</li>
+</ol>
+
+<div class="code-block">
+<pre><span class="cmt">// What the server sends (JSON):</span>
+{
+  <span class="str">"latitude"</span>: <span class="num">40.71</span>,
+  <span class="str">"longitude"</span>: <span class="num">-74.01</span>,
+  <span class="str">"current"</span>: {
+    <span class="str">"temperature_2m"</span>: <span class="num">72.5</span>,
+    <span class="str">"wind_speed_10m"</span>: <span class="num">8.3</span>
+  }
+}
+
+<span class="cmt">// What your code sees (typed Kotlin object):</span>
+response.latitude        <span class="cmt">// Double: 40.71</span>
+response.current.temperature2m  <span class="cmt">// Double: 72.5</span>
+response.current.windSpeed10m   <span class="cmt">// Double: 8.3</span></pre>
+</div>
+
+<p>If the JSON has a field that isn't in your data class, Gson ignores it. If your data class has a field that isn't in the JSON, it gets a default value (null for nullable types, 0 for numbers, etc.). This is forgiving but can hide bugs -- if you misspell a field name, you get nulls instead of errors.</p>
+
+<div class="embedded-compare">
+<strong>Embedded analogy:</strong> This is like defining a struct that maps to a register block, then using DMA to fill it in one shot. Instead of reading registers one by one and assigning fields manually, the framework reads the entire response and populates your struct. The struct layout (data class field names) must match the register map (JSON keys).
+</div>
+</div>
+</details>
+
+<details class="concept-section" data-keywords="open-meteo api url structure model free rate limit units">
+<summary>Open-Meteo API Structure</summary>
+<div class="detail-content">
+<p>Open-Meteo is a free, open-source weather API. No API key needed, no account required, generous rate limits for personal use. Here is how the API is organized:</p>
+
+<p><strong>URL pattern:</strong></p>
+<div class="url-example">
+<span class="url-base">https://api.open-meteo.com/</span><span class="url-path">v1/{model}</span><span class="url-sep">?</span><span class="url-param-key">latitude</span><span class="url-sep">=</span><span class="url-param-val">{lat}</span><span class="url-sep">&</span><span class="url-param-key">longitude</span><span class="url-sep">=</span><span class="url-param-val">{lon}</span><span class="url-sep">&</span><span class="url-param-key">{data_params}</span><span class="url-sep">&</span><span class="url-param-key">{unit_params}</span>
+</div>
+
+<p><strong>Models available:</strong></p>
+<ul>
+  <li><code>forecast</code> -- Open-Meteo's best-match blend. It picks the highest-resolution model for your location automatically. Good default.</li>
+  <li><code>gfs</code> -- NOAA GFS. The US workhorse model. Global coverage, 0.25-degree resolution, runs 4x daily.</li>
+  <li><code>ecmwf</code> -- European model. Often considered the best global model. Better at medium-range (5-10 day) forecasts.</li>
+  <li><code>dwd-icon</code> -- German DWD ICON. High resolution in Europe. Good for short-range.</li>
+  <li>Many more: <code>jma</code> (Japan), <code>gem</code> (Canada), <code>meteofrance</code>, etc.</li>
+</ul>
+
+<p><strong>Key design insight:</strong> All models share the same query parameter format and response structure. That is why one Retrofit interface with a <code>@Path</code> parameter can serve all of them. The API was designed this way -- different models are just different URL paths.</p>
+
+<p><strong>Unit parameters:</strong> <code>temperature_unit</code>, <code>wind_speed_unit</code>, <code>precipitation_unit</code> let you request data in your preferred units. The server does the conversion -- you don't need to convert Celsius to Fahrenheit in your app. This app defaults to US customary units (Fahrenheit, mph, inches).</p>
+
+<p><strong>Timezone:</strong> <code>timezone=auto</code> tells Open-Meteo to detect the timezone from the coordinates and return timestamps in local time. Without this, you'd get UTC and have to convert yourself.</p>
+</div>
+</details>
+
+<div class="connections">
+  <h3>Connections</h3>
+  <ul>
+    <li><strong>Called by:</strong> <code>WeatherRepository</code> -- creates a Retrofit instance of this interface and calls its methods</li>
+    <li><strong>Return type:</strong> <code>OpenMeteoResponse</code> -- the data class hierarchy that maps to the JSON response</li>
+    <li><strong>Endpoint strings from:</strong> <code>ForecastModel</code> -- an enum/sealed class that provides the endpoint path for each model</li>
+    <li><strong>Implemented by:</strong> Retrofit's dynamic proxy at runtime -- you never write a class that implements this interface</li>
+    <li><strong>Built in:</strong> <code>WeatherRepository</code> calls <code>Retrofit.Builder().create(OpenMeteoService::class.java)</code> to generate the implementation</li>
+  </ul>
+</div>
+
+</div>
+
+<script>
+function toggleAnnotation(id) {
+  const panel = document.getElementById(id);
+  panel.classList.toggle('visible');
+}
+
+function copySource() {
+  const lines = document.querySelectorAll('#sourceCode .line-content');
+  const text = Array.from(lines).map(l => l.textContent).join('\n');
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 1500);
+  });
+}
+
+function toggleAlienRef() {
+  const ref = document.getElementById('alienRef');
+  ref.classList.toggle('hidden');
+}
+
+document.getElementById('searchBox').addEventListener('input', function(e) {
+  const query = e.target.value.toLowerCase();
+  document.querySelectorAll('.concept-section').forEach(section => {
+    const keywords = section.dataset.keywords || '';
+    const text = section.textContent.toLowerCase();
+    section.classList.toggle('hidden', query && !keywords.includes(query) && !text.includes(query));
+  });
+});
+</script>
+
+</body>
+</html>

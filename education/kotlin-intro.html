@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kotlin for Embedded Engineers</title>
+<style>
+  :root {
+    --bg-primary: #1a1a2e;
+    --bg-secondary: #16213e;
+    --bg-card: #1e2a45;
+    --bg-code: #0f1923;
+    --text-primary: #e0e0e0;
+    --text-secondary: #a0a0b8;
+    --text-muted: #6b7280;
+    --accent: #4fc3f7;
+    --accent-dim: #2a6f8f;
+    --keyword: #c792ea;
+    --string: #c3e88d;
+    --comment: #6b7280;
+    --type: #80cbc4;
+    --number: #f78c6c;
+    --function: #82aaff;
+    --annotation: #ffcb6b;
+    --border: #2a3a5c;
+    --success: #c3e88d;
+    --warning: #ffcb6b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.7;
+    padding: 2rem 1rem;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-size: 2rem;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+    border-bottom: 2px solid var(--accent-dim);
+    padding-bottom: 0.5rem;
+  }
+
+  .subtitle {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    margin-bottom: 2rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    color: var(--accent);
+    margin: 2.5rem 0 1rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  h3 {
+    font-size: 1.15rem;
+    color: #e0e0e0;
+    margin: 1.5rem 0 0.75rem;
+  }
+
+  p { margin-bottom: 1rem; }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .prereq {
+    background: var(--bg-card);
+    border-left: 4px solid var(--accent);
+    padding: 1rem 1.25rem;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 2rem;
+  }
+
+  .prereq-title {
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 0.3rem;
+  }
+
+  .code-block {
+    position: relative;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin: 1rem 0 1.5rem;
+    overflow: hidden;
+  }
+
+  .code-block pre {
+    padding: 1rem 1.25rem;
+    overflow-x: auto;
+    font-family: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'Consolas', monospace;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .copy-btn {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .copy-btn:hover { background: var(--accent-dim); color: #fff; }
+
+  .kw { color: var(--keyword); }
+  .str { color: var(--string); }
+  .cmt { color: var(--comment); font-style: italic; }
+  .tp { color: var(--type); }
+  .num { color: var(--number); }
+  .fn { color: var(--function); }
+  .ann { color: var(--annotation); }
+
+  details {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin: 1rem 0;
+    overflow: hidden;
+  }
+
+  summary {
+    padding: 0.75rem 1.25rem;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--text-primary);
+    user-select: none;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  summary::before {
+    content: '\25B6';
+    font-size: 0.7rem;
+    color: var(--accent);
+    transition: transform 0.2s;
+  }
+
+  details[open] > summary::before { transform: rotate(90deg); }
+
+  summary:hover { background: rgba(79, 195, 247, 0.05); }
+
+  .detail-content {
+    padding: 0 1.25rem 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 0.9rem;
+  }
+
+  .comparison-table th {
+    background: var(--bg-secondary);
+    color: var(--accent);
+    padding: 0.6rem 1rem;
+    text-align: left;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .comparison-table td {
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  .comparison-table tr:hover td { background: rgba(79, 195, 247, 0.03); }
+
+  code {
+    font-family: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'Consolas', monospace;
+    background: var(--bg-code);
+    padding: 0.15rem 0.4rem;
+    border-radius: 3px;
+    font-size: 0.88em;
+  }
+
+  .callout {
+    padding: 1rem 1.25rem;
+    border-radius: 8px;
+    margin: 1rem 0;
+  }
+
+  .callout-c {
+    background: rgba(255, 203, 107, 0.08);
+    border-left: 4px solid var(--warning);
+  }
+
+  .callout-c .callout-label {
+    color: var(--warning);
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+  }
+
+  .callout-tip {
+    background: rgba(195, 232, 141, 0.08);
+    border-left: 4px solid var(--success);
+  }
+
+  .callout-tip .callout-label {
+    color: var(--success);
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+  }
+
+  .search-box {
+    width: 100%;
+    padding: 0.6rem 1rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    margin-bottom: 1.5rem;
+    outline: none;
+  }
+
+  .search-box:focus { border-color: var(--accent); }
+  .search-box::placeholder { color: var(--text-muted); }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 600px) {
+    body { padding: 1rem 0.5rem; }
+    h1 { font-size: 1.5rem; }
+    .code-block pre { font-size: 0.8rem; padding: 0.75rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>Kotlin for Embedded Engineers</h1>
+<p class="subtitle">Everything a C/FPGA developer needs to read Kotlin without constant Googling.</p>
+
+<div class="prereq">
+  <div class="prereq-title">Who This Is For</div>
+  You know C, types, memory, threading, build systems. You've never touched Kotlin, Android, or Compose. This page covers the language-level stuff that shows up in every file. Individual file education pages cover Android/Compose APIs as they come up.
+</div>
+
+<input type="text" class="search-box" id="searchBox" placeholder="Search concepts... (e.g. 'null', 'lambda', 'sealed')">
+
+<h2>The Basics</h2>
+
+<details class="concept-section" data-keywords="val var variable immutable mutable const">
+<summary>Variables: val vs var</summary>
+<div class="detail-content">
+<div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><span class="kw">val</span> x = 5      <span class="cmt">// immutable — like const int x = 5; — cannot reassign</span>
+<span class="kw">var</span> y = 10     <span class="cmt">// mutable — like int y = 10; — can reassign</span></pre>
+</div>
+<p>Kotlin strongly prefers <code>val</code>. If you see <code>var</code>, there's usually a specific reason (the value genuinely needs to change). Default to <code>val</code> and only use <code>var</code> when the compiler complains.</p>
+<div class="callout callout-c">
+  <div class="callout-label">C Equivalent</div>
+  <code>val</code> ≈ <code>const int</code>&nbsp;&nbsp;|&nbsp;&nbsp;<code>var</code> ≈ <code>int</code>
+</div>
+</div>
+</details>
+
+<details class="concept-section" data-keywords="type inference auto">
+<summary>Type Inference</summary>
+<div class="detail-content">
+<div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><span class="kw">val</span> name = <span class="str">"Lucas"</span>          <span class="cmt">// Kotlin infers String</span>
+<span class="kw">val</span> temp: <span class="tp">Double</span> = 72.5     <span class="cmt">// Explicit type annotation</span></pre>
+</div>
+<p>You almost never write the type on the left side — the compiler figures it out. You'll mainly see explicit types in function signatures and when the inferred type would be ambiguous.</p>
+</div>
+</details>
+
+<details class="concept-section" data-keywords="null nullable safety question mark elvis operator safe call">
+<summary>Null Safety (The Big One)</summary>
+<div class="detail-content">
+<p>In C, any pointer can be null. In Kotlin, <strong>nothing can be null unless you explicitly allow it</strong>. This is enforced at compile time.</p>
+<div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><span class="kw">val</span> name: <span class="tp">String</span> = <span class="str">"Lucas"</span>      <span class="cmt">// Cannot be null. Ever. Compiler enforces this.</span>
+<span class="kw">val</span> name: <span class="tp">String?</span> = <span class="kw">null</span>        <span class="cmt">// The ? means "this might be null"</span></pre>
+</div>
+<p>The <code>?</code> suffix is everywhere. It means "nullable." To use a nullable value, you must handle the null case:</p>
+<div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><span class="kw">val</span> length = name?.length       <span class="cmt">// Safe call: if name is null, length is null (not a crash)</span>
+<span class="kw">val</span> length = name?.length ?: 0  <span class="cmt">// Elvis operator: default to 0 if null</span>
+<span class="kw">val</span> length = name!!.length      <span class="cmt">// Force unwrap — crashes if null. AVOID THIS.</span></pre>
+</div>
+<div class="callout callout-c">
+  <div class="callout-label">C Equivalent</div>
+  <code>?.</code> is like <code>name == NULL ? NULL : name->length</code> but the compiler forces you to do it.<br>
+  <code>?:</code> is like <code>name != NULL ? name->length : 0</code><br>
+  <code>!!</code> is like dereferencing without a null check — it will segfault (throw NPE).
+</div>
+</div>
+</details>
+
+<details class="concept-section" data-keywords="function fun return parameter default">
+<summary>Functions</summary>
+<div class="detail-content">
+<div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><span class="kw">fun</span> <span class="fn">add</span>(a: <span class="tp">Int</span>, b: <span class="tp">Int</span>): <span class="tp">Int</span> {
+    <span class="kw">return</span> a + b
+}
+
+<span class="cmt">// Single-expression function — very common in Kotlin</span>
+<span class="kw">fun</span> <span class="fn">add</span>(a: <span class="tp">Int</span>, b: <span class="tp">Int</span>): <span class="tp">Int</span> = a + b
+
+<span class="cmt">// Default parameters — no need for function overloading</span>
+<span class="kw">fun</span> <span class="fn">greet</span>(name: <span class="tp">String</span> = <span class="str">"World"</span>) = <span class="str">"Hello $name"</span></pre>
+</div>
+<p>Parameters: <code>name: Type</code>. Return type after parens with <code>:</code>. Single-expression functions use <code>=</code> instead of a block body.</p>
+</div>
+</details>
+
+<details class="concept-section" data-keywords="string template interpolation dollar">
+<summary>String Templates</summary>
+<div class="detail-content">
+<div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><span class="kw">val</span> temp = <span class="num">72</span>
+<span class="kw">val</span> message = <span class="str">"It's $temp degrees"</span>              <span class="cmt">// "It's 72 degrees"</span>
+<span class="kw">val</span> message = <span class="str">"It's ${temp + 5} degrees"</span>         <span class="cmt">// "It's 77 degrees"</span></pre>
+</div>
+<p><code>$</code> inside strings is Kotlin's string interpolation. Use <code>${}</code> for expressions. Way cleaner than <code>sprintf</code>.</p>
+</div>
+</details>
+
+<h2>Things That Look Weird at First</h2>
+
+<details class="concept-section" data-keywords="trailing lambda lambda curly brace function parameter callback">
+<summary>Trailing Lambdas (The #1 Alien Syntax)</summary>
+<div class="detail-content">
+<p>When the last parameter of a function is a lambda (function), you can move it outside the parentheses:</p>
+<div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><span class="cmt">// These are identical:</span>
+button.<span class="fn">setOnClickListener</span>({ <span class="fn">doSomething</span>() })
+button.<span class="fn">setOnClickListener</span> { <span class="fn">doSomething</span>() }</pre>
+</div>
+<p>In Compose, this is <strong>everywhere</strong>:</p>
+<div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><span class="fn">Scaffold</span>(modifier = <span class="tp">Modifier</span>.<span class="fn">fillMaxSize</span>()) { innerPadding ->
+    <span class="fn">Text</span>(<span class="str">"Hello"</span>)
+}</pre>
+</div>
+<p>The <code>{ innerPadding -> ... }</code> is the <code>content</code> parameter of <code>Scaffold</code>. <code>innerPadding</code> is the lambda's parameter (like a function argument). If you see <code>{ }</code> after a function call, it's a trailing lambda.</p>
+<div class="callout callout-c">
+  <div class="callout-label">C Equivalent</div>
+  Think of it as passing a function pointer as the last argument, but with the function body written inline at the call site. Like a block/closure in C extensions.
+</div>
+</div>
+</details>
+
+<details class="concept-section" data-keywords="named parameter argument label">
+<summary>Named Parameters</summary>
+<div class="detail-content">
+<div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><span class="fn">Greeting</span>(
+    name = <span class="str">"Android"</span>,
+    modifier = <span class="tp">Modifier</span>.<span class="fn">padding</span>(innerPadding),
+)</pre>
+</div>
+<p>You can name parameters at the call site. Not just style — it's essential for readability when functions have many parameters, which is common in Compose.</p>
+</div>
+</details>
+
+<details class="concept-section" data-keywords="when switch case match branch">
+<summary>when (Kotlin's switch)</summary>
+<div class="detail-content">
+<div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><span class="kw">val</span> description = <span class="kw">when</span> {
+    temp > <span class="num">90</span> -> <span class="str">"Hot"</span>
+    temp > <span class="num">70</span> -> <span class="str">"Nice"</span>
+    temp > <span class="num">50</span> -> <span class="str">"Cool"</span>
+    <span class="kw">else</span> -> <span class="str">"Cold"</span>
+}</pre>
+</div>
+<p><code>when</code> is like <code>switch</code> but it's an expression (returns a value), doesn't need <code>break</code>, and supports arbitrary conditions — not just equality checks.</p>
+</div>
+</details>
+
+<details class="concept-section" data-keywords="data class struct equals hashcode copy">
+<summary>Data Classes</summary>
+<div class="detail-content">
+<div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><span class="kw">data class</span> <span class="tp">Weather</span>(
+    <span class="kw">val</span> temp: <span class="tp">Double</span>,
+    <span class="kw">val</span> humidity: <span class="tp">Int</span>,
+    <span class="kw">val</span> condition: <span class="tp">String</span>,
+)</pre>
+</div>
+<p>One declaration gives you: constructor, <code>equals()</code>, <code>hashCode()</code>, <code>toString()</code>, and <code>copy()</code> — all auto-generated. This is your struct equivalent, but with batteries included. The trailing comma is intentional (cleaner git diffs).</p>
+<div class="callout callout-c">
+  <div class="callout-label">C Equivalent</div>
+  Like a <code>typedef struct</code> but the compiler auto-generates comparison operators and a print function for you.
+</div>
+</div>
+</details>
+
+<details class="concept-section" data-keywords="sealed class interface enum tagged union state">
+<summary>Sealed Classes / Interfaces</summary>
+<div class="detail-content">
+<div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><span class="kw">sealed interface</span> <span class="tp">UiState</span> {
+    <span class="kw">data object</span> <span class="tp">Loading</span> : <span class="tp">UiState</span>
+    <span class="kw">data class</span> <span class="tp">Success</span>(<span class="kw">val</span> weather: <span class="tp">Weather</span>) : <span class="tp">UiState</span>
+    <span class="kw">data class</span> <span class="tp">Error</span>(<span class="kw">val</span> message: <span class="tp">String</span>) : <span class="tp">UiState</span>
+}</pre>
+</div>
+<p>A tagged union. A <code>UiState</code> is <em>exactly one of</em> <code>Loading</code>, <code>Success</code>, or <code>Error</code>. The compiler enforces exhaustive handling in <code>when</code> blocks — miss a case and it won't compile.</p>
+<div class="callout callout-c">
+  <div class="callout-label">C Equivalent</div>
+  Like an enum + union combo: <code>enum state_type { LOADING, SUCCESS, ERROR };</code> combined with a <code>union</code> for the associated data, but type-safe and the compiler checks you handle every variant.
+</div>
+</div>
+</details>
+
+<details class="concept-section" data-keywords="extension function method add">
+<summary>Extension Functions</summary>
+<div class="detail-content">
+<div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><span class="kw">fun</span> <span class="tp">Double</span>.<span class="fn">toFahrenheit</span>(): <span class="tp">Double</span> = <span class="kw">this</span> * 9.0 / 5.0 + 32.0
+
+<span class="cmt">// Now you can call:</span>
+<span class="kw">val</span> f = <span class="num">20.0</span>.<span class="fn">toFahrenheit</span>()  <span class="cmt">// 68.0</span></pre>
+</div>
+<p>Add methods to existing classes without modifying them. <code>this</code> refers to the instance. Extremely common for utility functions in Kotlin/Android.</p>
+</div>
+</details>
+
+<details class="concept-section" data-keywords="let apply also run with scope function it this">
+<summary>Scope Functions: let, apply, also, run, with</summary>
+<div class="detail-content">
+<div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><span class="cmt">// let — transform a value, especially with nullables</span>
+<span class="kw">val</span> length = name?.<span class="fn">let</span> { it.length } ?: <span class="num">0</span>
+<span class="cmt">// "it" is the default parameter name for single-param lambdas</span>
+
+<span class="cmt">// apply — configure an object and return it</span>
+<span class="kw">val</span> paint = <span class="tp">Paint</span>().<span class="fn">apply</span> {
+    color = <span class="tp">Color</span>.RED       <span class="cmt">// "this" refers to the Paint object</span>
+    strokeWidth = <span class="num">5f</span>
+}
+
+<span class="cmt">// also — do something with an object without changing the return</span>
+<span class="kw">val</span> result = <span class="fn">fetchData</span>().<span class="fn">also</span> { <span class="tp">Log</span>.<span class="fn">d</span>(<span class="str">"TAG"</span>, <span class="str">"Got: $it"</span>) }</pre>
+</div>
+<table class="comparison-table">
+  <tr><th>Function</th><th>Context Object</th><th>Returns</th><th>Use Case</th></tr>
+  <tr><td><code>let</code></td><td><code>it</code></td><td>Lambda result</td><td>Transform, null checks</td></tr>
+  <tr><td><code>apply</code></td><td><code>this</code></td><td>The object</td><td>Configure an object</td></tr>
+  <tr><td><code>also</code></td><td><code>it</code></td><td>The object</td><td>Side effects (logging)</td></tr>
+  <tr><td><code>run</code></td><td><code>this</code></td><td>Lambda result</td><td>Compute from an object</td></tr>
+  <tr><td><code>with</code></td><td><code>this</code></td><td>Lambda result</td><td>Group calls on an object</td></tr>
+</table>
+<div class="callout callout-tip">
+  <div class="callout-label">Don't Memorize</div>
+  You'll internalize these by reading code. The table is here for reference when you encounter one and need a quick lookup.
+</div>
+</div>
+</details>
+
+<h2>Android Concepts</h2>
+
+<details class="concept-section" data-keywords="activity screen entry point main">
+<summary>Activity</summary>
+<div class="detail-content">
+<p>An <code>Activity</code> is roughly a "screen" in Android's older model. Your app has one <code>MainActivity</code> that hosts all the Compose UI. Think of it as <code>main()</code> — it's the entry point Android calls when your app launches.</p>
+<p>In a Compose app, the Activity is minimal — it just calls <code>setContent { }</code> and delegates everything to Composable functions.</p>
+</div>
+</details>
+
+<details class="concept-section" data-keywords="lifecycle oncreate ondestroy rotate kill recreate">
+<summary>Lifecycle</summary>
+<div class="detail-content">
+<p>Android can <strong>kill and recreate</strong> your Activity at any time — screen rotation, low memory, user switching apps. This is why you never store important state as regular variables in an Activity.</p>
+<p>Instead use:</p>
+<ul>
+  <li><code>ViewModel</code> — survives rotation (not process death)</li>
+  <li><code>savedInstanceState</code> / <code>rememberSaveable</code> — survives process death</li>
+  <li><code>Room</code> database — survives everything</li>
+</ul>
+</div>
+</details>
+
+<details class="concept-section" data-keywords="bundle savedinstancestate state save restore">
+<summary>Bundle &amp; savedInstanceState</summary>
+<div class="detail-content">
+<p><code>onCreate(savedInstanceState: Bundle?)</code> — the <code>Bundle</code> is a key-value store Android provides to restore state after Activity recreation. It's nullable because it's <code>null</code> on first launch (no saved state yet).</p>
+</div>
+</details>
+
+<h2>Compose Concepts</h2>
+
+<details class="concept-section" data-keywords="compose declarative ui react recomposition">
+<summary>What Compose Actually Is</summary>
+<div class="detail-content">
+<p><strong>Old Android UI:</strong> Write XML layouts, find views by ID, imperatively mutate them. Like manipulating a DOM.</p>
+<p><strong>Compose:</strong> Write functions that <em>describe</em> what the UI should look like for a given state. When state changes, Compose re-runs those functions ("recomposition") and updates only what changed.</p>
+<div class="callout callout-c">
+  <div class="callout-label">Embedded Analogy</div>
+  Old way: manually writing to display registers. Compose way: you describe the frame buffer contents as a function of state, and a display controller figures out which pixels to update.
+</div>
+</div>
+</details>
+
+<details class="concept-section" data-keywords="composable annotation function component ui">
+<summary>@Composable</summary>
+<div class="detail-content">
+<div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><span class="ann">@Composable</span>
+<span class="kw">fun</span> <span class="fn">Greeting</span>(name: <span class="tp">String</span>) {
+    <span class="fn">Text</span>(<span class="str">"Hello $name!"</span>)    <span class="cmt">// Text is also a @Composable function</span>
+}</pre>
+</div>
+<p>A function annotated with <code>@Composable</code> is a UI component. These functions don't return values — they <em>emit</em> UI elements into the Compose tree. They can only be called from other <code>@Composable</code> functions.</p>
+<p><strong>Convention:</strong> Composable functions use <code>PascalCase</code> (like classes) because they conceptually represent UI components.</p>
+</div>
+</details>
+
+<details class="concept-section" data-keywords="modifier padding size click chain style layout">
+<summary>Modifier</summary>
+<div class="detail-content">
+<div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><span class="tp">Modifier</span>
+    .<span class="fn">fillMaxSize</span>()
+    .<span class="fn">padding</span>(<span class="num">16</span>.dp)
+    .<span class="fn">clickable</span> { <span class="fn">doSomething</span>() }</pre>
+</div>
+<p><code>Modifier</code> is how you style and configure Compose elements. They chain with the dot operator. <strong>Order matters:</strong> <code>.padding(16.dp).background(Color.Red)</code> puts the background inside the padding. Reverse them and the background extends to the edges.</p>
+</div>
+</details>
+
+<details class="concept-section" data-keywords="preview android studio design">
+<summary>@Preview</summary>
+<div class="detail-content">
+<div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><span class="ann">@Preview</span>(showBackground = <span class="kw">true</span>)
+<span class="ann">@Composable</span>
+<span class="kw">fun</span> <span class="fn">GreetingPreview</span>() {
+    <span class="fn">WeatherAppTheme</span> {
+        <span class="fn">Greeting</span>(<span class="str">"Android"</span>)
+    }
+}</pre>
+</div>
+<p>Lets Android Studio render your Composable without running the app. Stripped from release builds. Convention: suffix with <code>Preview</code>, wrap in theme.</p>
+</div>
+</details>
+
+<h2>Build System</h2>
+
+<details class="concept-section" data-keywords="gradle build make cmake toml version catalog">
+<summary>Gradle &amp; Version Catalog</summary>
+<div class="detail-content">
+<p>Gradle is the build system (like Make). Kotlin DSL (<code>.gradle.kts</code>) uses Kotlin syntax. The version catalog (<code>libs.versions.toml</code>) centralizes dependency versions — defined once, referenced everywhere.</p>
+<div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><span class="cmt"># In libs.versions.toml</span>
+[versions]
+coreKtx = "1.10.1"
+
+[libraries]
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }</pre>
+</div>
+<div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><span class="cmt">// In build.gradle.kts — reference by alias</span>
+<span class="fn">implementation</span>(libs.androidx.core.ktx)</pre>
+</div>
+<div class="callout callout-c">
+  <div class="callout-label">Embedded Analogy</div>
+  Think of <code>libs.versions.toml</code> as your top-level CMakeLists.txt where you set all dependency versions, and each module's <code>build.gradle.kts</code> as a subdirectory's CMakeLists.txt that references those variables.
+</div>
+</div>
+</details>
+
+</div>
+
+<script>
+function copyCode(btn) {
+  const code = btn.parentElement.querySelector('pre').textContent;
+  navigator.clipboard.writeText(code).then(() => {
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 1500);
+  });
+}
+
+document.getElementById('searchBox').addEventListener('input', function(e) {
+  const query = e.target.value.toLowerCase();
+  document.querySelectorAll('.concept-section').forEach(section => {
+    const keywords = section.dataset.keywords || '';
+    const text = section.textContent.toLowerCase();
+    const match = !query || keywords.includes(query) || text.includes(query);
+    section.classList.toggle('hidden', !match);
+  });
+});
+</script>
+
+</body>
+</html>

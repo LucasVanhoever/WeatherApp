@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather App — Education Hub</title>
+<style>
+  :root{--bg-primary:#1a1a2e;--bg-secondary:#16213e;--bg-card:#1e2a45;--bg-code:#0f1923;--text-primary:#e0e0e0;--text-secondary:#a0a0b8;--text-muted:#6b7280;--accent:#4fc3f7;--accent-dim:#2a6f8f;--border:#2a3a5c;--success:#c3e88d;--warning:#ffcb6b;--keyword:#c792ea}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg-primary);color:var(--text-primary);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.7;padding:2rem 1rem}
+  .container{max-width:960px;margin:0 auto}
+  h1{font-size:2.2rem;color:var(--accent);margin-bottom:0.25rem}
+  .subtitle{color:var(--text-secondary);font-size:1.1rem;margin-bottom:2rem;border-bottom:2px solid var(--accent-dim);padding-bottom:1rem}
+  h2{font-size:1.3rem;color:var(--accent);margin:2rem 0 1rem;padding-bottom:0.3rem;border-bottom:1px solid var(--border)}
+  a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+  code{font-family:'Cascadia Code','Fira Code','JetBrains Mono',Consolas,monospace;background:var(--bg-code);padding:0.15rem 0.4rem;border-radius:3px;font-size:0.88em}
+
+  .search-box{width:100%;padding:0.75rem 1.25rem;background:var(--bg-secondary);border:1px solid var(--border);border-radius:10px;color:var(--text-primary);font-size:1rem;margin-bottom:2rem;outline:none}
+  .search-box:focus{border-color:var(--accent)}
+  .search-box::placeholder{color:var(--text-muted)}
+
+  .start-here{background:linear-gradient(135deg,var(--bg-card),var(--bg-secondary));border:2px solid var(--accent-dim);border-radius:12px;padding:1.5rem;margin-bottom:2rem}
+  .start-here h3{color:var(--accent);margin-bottom:0.75rem;font-size:1.1rem}
+  .start-link{display:block;padding:0.5rem 0;font-size:1rem}
+  .start-link .desc{color:var(--text-secondary);font-size:0.85rem;margin-left:0.5rem}
+
+  .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;margin-bottom:1rem}
+  .card{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:1rem 1.25rem;transition:border-color 0.2s,transform 0.2s}
+  .card:hover{border-color:var(--accent-dim);transform:translateY(-2px)}
+  .card-title{font-weight:600;font-size:1rem;margin-bottom:0.3rem}
+  .card-title a{color:var(--text-primary)}
+  .card-title a:hover{color:var(--accent)}
+  .card-path{font-family:monospace;font-size:0.75rem;color:var(--text-muted);margin-bottom:0.5rem}
+  .card-desc{font-size:0.85rem;color:var(--text-secondary);margin-bottom:0.5rem}
+  .card-concepts{display:flex;flex-wrap:wrap;gap:0.35rem}
+  .concept-tag{background:var(--bg-primary);border:1px solid var(--border);border-radius:4px;padding:0.1rem 0.4rem;font-size:0.7rem;color:var(--keyword)}
+
+  .hidden{display:none !important}
+  @media(max-width:600px){body{padding:1rem 0.5rem}h1{font-size:1.6rem}.card-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>Weather App Education</h1>
+<p class="subtitle">Interactive code education for every file. Open any page, learn the file.</p>
+
+<input type="text" class="search-box" id="searchBox" placeholder="Search files and concepts... (e.g. 'theme', 'activity', 'color')">
+
+<div class="start-here">
+  <h3>Start Here</h3>
+  <a class="start-link" href="kotlin-intro.html">
+    Kotlin for Embedded Engineers
+    <span class="desc">— Language fundamentals mapped to C concepts</span>
+  </a>
+  <a class="start-link" href="app/src/main/java/com/lucasvanhoever/weather/MainActivity.html">
+    MainActivity.kt
+    <span class="desc">— The app entry point, first contact with Compose</span>
+  </a>
+</div>
+
+<h2>App Source</h2>
+<div class="card-grid">
+
+  <div class="card" data-keywords="activity entry point setcontent compose scaffold oncreate">
+    <div class="card-title"><a href="app/src/main/java/com/lucasvanhoever/weather/MainActivity.html">MainActivity.kt</a></div>
+    <div class="card-path">app/.../weather/</div>
+    <div class="card-desc">App entry point. Sets up Compose UI tree with theme and scaffold.</div>
+    <div class="card-concepts">
+      <span class="concept-tag">ComponentActivity</span>
+      <span class="concept-tag">setContent</span>
+      <span class="concept-tag">Scaffold</span>
+      <span class="concept-tag">@Composable</span>
+      <span class="concept-tag">@Preview</span>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="viewmodel mvvm stateflow sealed interface state machine coroutine debounce search reactive flow preferences">
+    <div class="card-title"><a href="app/src/main/java/com/lucasvanhoever/weather/ui/main/WeatherViewModel.html">WeatherViewModel.kt</a></div>
+    <div class="card-path">app/.../ui/main/</div>
+    <div class="card-desc">State management hub. MVVM ViewModel with reactive StateFlow, debounced search, sealed UI state.</div>
+    <div class="card-concepts">
+      <span class="concept-tag">AndroidViewModel</span>
+      <span class="concept-tag">StateFlow</span>
+      <span class="concept-tag">sealed interface</span>
+      <span class="concept-tag">debounce</span>
+      <span class="concept-tag">viewModelScope</span>
+      <span class="concept-tag">collectLatest</span>
+    </div>
+  </div>
+
+</div>
+
+<h2>Theme</h2>
+<div class="card-grid">
+
+  <div class="card" data-keywords="color palette hex swatch purple pink material">
+    <div class="card-title"><a href="app/src/main/java/com/lucasvanhoever/weather/ui/theme/Color.html">Color.kt</a></div>
+    <div class="card-path">app/.../ui/theme/</div>
+    <div class="card-desc">Color palette constants. Hex colors with visual swatches.</div>
+    <div class="card-concepts">
+      <span class="concept-tag">top-level val</span>
+      <span class="concept-tag">Color(0xFF...)</span>
+      <span class="concept-tag">tonal palette</span>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="theme material dark light dynamic color scheme compositionlocal">
+    <div class="card-title"><a href="app/src/main/java/com/lucasvanhoever/weather/ui/theme/Theme.html">Theme.kt</a></div>
+    <div class="card-path">app/.../ui/theme/</div>
+    <div class="card-desc">Material 3 theme configuration. Dark/light/dynamic color selection.</div>
+    <div class="card-concepts">
+      <span class="concept-tag">MaterialTheme</span>
+      <span class="concept-tag">darkColorScheme</span>
+      <span class="concept-tag">CompositionLocal</span>
+      <span class="concept-tag">@Composable () -> Unit</span>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="typography font text style scale sp scalable pixels">
+    <div class="card-title"><a href="app/src/main/java/com/lucasvanhoever/weather/ui/theme/Type.html">Type.kt</a></div>
+    <div class="card-path">app/.../ui/theme/</div>
+    <div class="card-desc">Typography scale. Text styles with live size preview.</div>
+    <div class="card-concepts">
+      <span class="concept-tag">.sp unit</span>
+      <span class="concept-tag">TextStyle</span>
+      <span class="concept-tag">type roles</span>
+      <span class="concept-tag">extension properties</span>
+    </div>
+  </div>
+
+</div>
+
+<h2>Data Layer</h2>
+<div class="card-grid">
+
+  <div class="card" data-keywords="dto data transfer object json gson serialized name open-meteo api response nullable weather current hourly daily temperature wind">
+    <div class="card-title"><a href="app/src/main/java/com/lucasvanhoever/weather/data/api/OpenMeteoResponse.html">OpenMeteoResponse.kt</a></div>
+    <div class="card-path">app/.../data/api/</div>
+    <div class="card-desc">DTOs for Open-Meteo API JSON response. Gson deserialization, null safety traps, and the boundary layer pattern.</div>
+    <div class="card-concepts">
+      <span class="concept-tag">data class</span>
+      <span class="concept-tag">@SerializedName</span>
+      <span class="concept-tag">Gson null trap</span>
+      <span class="concept-tag">List&lt;Double?&gt;?</span>
+      <span class="concept-tag">DTO pattern</span>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="enum forecast model weather gfs ecmwf icon nwp api endpoint companion object">
+    <div class="card-title"><a href="app/src/main/java/com/lucasvanhoever/weather/data/model/ForecastModel.html">ForecastModel.kt</a></div>
+    <div class="card-path">app/.../data/model/</div>
+    <div class="card-desc">Enum of weather forecast models (GFS, ECMWF, ICON, etc.) with API endpoints and capability flags.</div>
+    <div class="card-concepts">
+      <span class="concept-tag">enum class</span>
+      <span class="concept-tag">companion object</span>
+      <span class="concept-tag">default params</span>
+      <span class="concept-tag">Elvis ?:</span>
+      <span class="concept-tag">NWP models</span>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="datastore preferences persist storage key-value flow suspend coroutine location settings">
+    <div class="card-title"><a href="app/src/main/java/com/lucasvanhoever/weather/data/local/PreferencesStore.html">PreferencesStore.kt</a></div>
+    <div class="card-path">app/.../data/local/</div>
+    <div class="card-desc">Persistent key-value storage for user preferences. DataStore, Flows, suspend writes.</div>
+    <div class="card-concepts">
+      <span class="concept-tag">DataStore</span>
+      <span class="concept-tag">Flow&lt;T&gt;</span>
+      <span class="concept-tag">suspend fun</span>
+      <span class="concept-tag">by delegation</span>
+      <span class="concept-tag">extension property</span>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="retrofit http api get query path interface suspend declarative endpoint open-meteo">
+    <div class="card-title"><a href="app/src/main/java/com/lucasvanhoever/weather/data/api/OpenMeteoService.html">OpenMeteoService.kt</a></div>
+    <div class="card-path">app/.../data/api/</div>
+    <div class="card-desc">Retrofit HTTP interface. Declarative API endpoints with dynamic paths and query params.</div>
+    <div class="card-concepts">
+      <span class="concept-tag">Retrofit</span>
+      <span class="concept-tag">@GET</span>
+      <span class="concept-tag">@Path</span>
+      <span class="concept-tag">@Query</span>
+      <span class="concept-tag">suspend fun</span>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="repository coroutine async parallel confidence multi-model fetch map null-safe wmo weather code">
+    <div class="card-title"><a href="app/src/main/java/com/lucasvanhoever/weather/data/repository/WeatherRepository.html">WeatherRepository.kt</a></div>
+    <div class="card-path">app/.../data/repository/</div>
+    <div class="card-desc">The brain — parallel multi-model fetching, confidence calculation, DTO-to-domain mapping.</div>
+    <div class="card-concepts">
+      <span class="concept-tag">Repository pattern</span>
+      <span class="concept-tag">coroutineScope</span>
+      <span class="concept-tag">async/await</span>
+      <span class="concept-tag">confidence algorithm</span>
+      <span class="concept-tag">null-safe mapping</span>
+    </div>
+  </div>
+
+</div>
+
+<h2>Build &amp; Config</h2>
+<div class="card-grid">
+
+  <div class="card" data-keywords="gradle build dependencies plugins compile sdk version">
+    <div class="card-title"><a href="app/build.gradle.kts.html">app/build.gradle.kts</a></div>
+    <div class="card-path">app/</div>
+    <div class="card-desc">Module build config. SDK versions, dependencies, Compose setup.</div>
+    <div class="card-concepts">
+      <span class="concept-tag">plugins</span>
+      <span class="concept-tag">compileSdk</span>
+      <span class="concept-tag">dependencies</span>
+      <span class="concept-tag">version catalog</span>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="toml version catalog library dependency management">
+    <div class="card-title"><a href="gradle/libs.versions.toml.html">libs.versions.toml</a></div>
+    <div class="card-path">gradle/</div>
+    <div class="card-desc">Central dependency catalog. All versions in one place.</div>
+    <div class="card-concepts">
+      <span class="concept-tag">TOML</span>
+      <span class="concept-tag">BOM</span>
+      <span class="concept-tag">version.ref</span>
+      <span class="concept-tag">libs accessor</span>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="manifest xml activity intent permission android">
+    <div class="card-title"><a href="app/src/main/AndroidManifest.xml.html">AndroidManifest.xml</a></div>
+    <div class="card-path">app/src/main/</div>
+    <div class="card-desc">App identity for the OS. Activity registration, permissions, intent filters.</div>
+    <div class="card-concepts">
+      <span class="concept-tag">activity</span>
+      <span class="concept-tag">intent-filter</span>
+      <span class="concept-tag">LAUNCHER</span>
+      <span class="concept-tag">permissions</span>
+    </div>
+  </div>
+
+</div>
+
+<h2>Reference</h2>
+<div class="card-grid">
+  <div class="card" data-keywords="kotlin language intro basics null lambda sealed data class extension">
+    <div class="card-title"><a href="kotlin-intro.html">Kotlin for Embedded Engineers</a></div>
+    <div class="card-path">education/</div>
+    <div class="card-desc">Complete Kotlin primer with C comparisons. Start here.</div>
+    <div class="card-concepts">
+      <span class="concept-tag">val/var</span>
+      <span class="concept-tag">null safety</span>
+      <span class="concept-tag">trailing lambdas</span>
+      <span class="concept-tag">data classes</span>
+      <span class="concept-tag">sealed classes</span>
+      <span class="concept-tag">scope functions</span>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="weather model nwp gfs ecmwf icon gem jma arpege met norway forecast numerical prediction ensemble confidence accuracy">
+    <div class="card-title"><a href="weather-models.html">Weather Forecast Models</a></div>
+    <div class="card-path">education/</div>
+    <div class="card-desc">What GFS, ECMWF, ICON, GEM, JMA, ARPEGE, and MET Norway actually are — who runs them, how they work, and which to trust.</div>
+    <div class="card-concepts">
+      <span class="concept-tag">NWP basics</span>
+      <span class="concept-tag">model accuracy</span>
+      <span class="concept-tag">regional strengths</span>
+      <span class="concept-tag">ensemble theory</span>
+      <span class="concept-tag">confidence system</span>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+document.getElementById('searchBox').addEventListener('input', function(e) {
+  const query = e.target.value.toLowerCase();
+  document.querySelectorAll('.card').forEach(card => {
+    const keywords = card.dataset.keywords || '';
+    const text = card.textContent.toLowerCase();
+    card.classList.toggle('hidden', query && !keywords.includes(query) && !text.includes(query));
+  });
+});
+</script>
+
+</body>
+</html>

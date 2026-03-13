@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WeatherRepository.kt — Education</title>
+<style>
+:root{--bg:#1a1a2e;--bg2:#16213e;--bg-card:#1e2a45;--bg-code:#0f1923;--text:#e0e0e0;--text2:#a0a0b8;--muted:#6b7280;--accent:#4fc3f7;--accent-dim:#2a6f8f;--border:#2a3a5c;--kw:#c792ea;--str:#c3e88d;--type:#89ddff;--num:#f78c6c;--comment:#546e7a;--fn:#82aaff}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.7;padding:2rem 1rem}
+.container{max-width:960px;margin:0 auto}
+h1{font-size:2rem;color:var(--accent);margin-bottom:0.25rem}
+.subtitle{color:var(--text2);font-size:1.05rem;margin-bottom:1.5rem;border-bottom:2px solid var(--accent-dim);padding-bottom:0.75rem}
+h2{font-size:1.4rem;color:var(--accent);margin:2rem 0 0.75rem}
+h3{font-size:1.15rem;color:var(--kw);margin:1.25rem 0 0.5rem}
+p{margin:0.5rem 0}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+code{font-family:'Cascadia Code','Fira Code','JetBrains Mono',Consolas,monospace;background:var(--bg-code);padding:0.15rem 0.4rem;border-radius:3px;font-size:0.88em}
+pre{background:var(--bg-code);border:1px solid var(--border);border-radius:8px;padding:1rem;overflow-x:auto;font-size:0.85rem;line-height:1.5;margin:1rem 0;position:relative}
+pre code{background:none;padding:0}
+
+.prereq{background:var(--bg2);border:1px solid var(--accent-dim);border-radius:8px;padding:1rem 1.25rem;margin-bottom:1.5rem;font-size:0.9rem}
+.prereq strong{color:var(--accent)}
+
+details{background:var(--bg2);border:1px solid var(--border);border-radius:8px;margin:1rem 0;overflow:hidden}
+details[open]{border-color:var(--accent-dim)}
+summary{padding:1rem 1.25rem;cursor:pointer;font-weight:600;font-size:1.05rem;color:var(--accent);user-select:none;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:'▸ ';color:var(--accent-dim);transition:transform 0.2s}
+details[open] summary::before{content:'▾ '}
+summary:hover{background:var(--bg-card)}
+.section-body{padding:0 1.25rem 1.25rem}
+
+.c-compare{background:var(--bg-card);border-left:3px solid var(--num);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:0.75rem 0;font-size:0.9rem}
+.c-compare strong{color:var(--num)}
+
+.diagram{background:var(--bg-code);border:1px solid var(--border);border-radius:8px;padding:1rem;font-family:monospace;font-size:0.85rem;white-space:pre;overflow-x:auto;margin:0.75rem 0;color:var(--text2)}
+
+.copy-btn{position:absolute;top:0.5rem;right:0.5rem;background:var(--bg2);border:1px solid var(--border);color:var(--text2);padding:0.25rem 0.6rem;border-radius:4px;cursor:pointer;font-size:0.75rem}
+.copy-btn:hover{background:var(--accent-dim);color:var(--text)}
+
+.search-box{width:100%;padding:0.6rem 1rem;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:0.95rem;margin-bottom:1.5rem;outline:none}
+.search-box:focus{border-color:var(--accent)}
+.search-box::placeholder{color:var(--muted)}
+
+.alien-ref{position:fixed;bottom:1rem;right:1rem;z-index:100}
+.alien-toggle{background:var(--accent);color:var(--bg);border:none;padding:0.5rem 1rem;border-radius:20px;cursor:pointer;font-weight:600;font-size:0.85rem;box-shadow:0 2px 8px rgba(0,0,0,0.3)}
+.alien-toggle:hover{background:var(--kw)}
+.alien-panel{display:none;position:fixed;bottom:3.5rem;right:1rem;background:var(--bg2);border:1px solid var(--accent-dim);border-radius:10px;padding:1rem 1.25rem;max-height:60vh;overflow-y:auto;width:340px;box-shadow:0 4px 16px rgba(0,0,0,0.4);z-index:101}
+.alien-panel.open{display:block}
+.alien-panel h3{color:var(--accent);margin-bottom:0.5rem;font-size:1rem}
+.alien-entry{margin:0.5rem 0;font-size:0.85rem}
+.alien-entry code{color:var(--kw)}
+.alien-entry span{color:var(--text2)}
+
+.conn{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0.75rem;margin:1rem 0}
+.conn a{display:block;background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:0.6rem 0.75rem;font-size:0.85rem;transition:border-color 0.2s}
+.conn a:hover{border-color:var(--accent);text-decoration:none}
+.conn .desc{display:block;font-size:0.75rem;color:var(--text2);margin-top:0.2rem}
+
+/* Syntax highlighting classes */
+.kw{color:var(--kw)}.str{color:var(--str)}.type{color:var(--type)}.num{color:var(--num)}.cmt{color:var(--comment);font-style:italic}.fn{color:var(--fn)}.ln{color:var(--muted);user-select:none;display:inline-block;width:3.5em;text-align:right;padding-right:1em;border-right:1px solid var(--border);margin-right:0.75em}
+
+@media(max-width:600px){body{padding:1rem 0.5rem}h1{font-size:1.5rem}.alien-panel{width:calc(100vw - 2rem);right:0.5rem}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>WeatherRepository.kt</h1>
+<p class="subtitle">The brain of weather data fetching — multi-model parallel fetching, confidence calculation, and null-safe DTO mapping</p>
+
+<div class="prereq">
+  <strong>Prerequisites:</strong> <a href="../../../../../../../../../kotlin-intro.html">Kotlin for Embedded Engineers</a> — you'll need null safety, lambdas, and basic Kotlin syntax.
+  Also helpful: <a href="../api/OpenMeteoResponse.html">OpenMeteoResponse.kt</a> (DTOs), <a href="../model/ForecastModel.html">ForecastModel.kt</a> (model enum).
+</div>
+
+<input type="text" class="search-box" id="searchBox" placeholder="Search concepts... (e.g. 'coroutine', 'confidence', 'null')">
+
+<!-- ===================== SOURCE CODE ===================== -->
+<h2>Source Code</h2>
+<div style="position:relative">
+<button class="copy-btn" onclick="copySource()">Copy</button>
+<pre><code id="sourceCode"><span class="kw">package</span> com.lucasvanhoever.weather.data.repository
+
+<span class="kw">import</span> com.lucasvanhoever.weather.data.api.CurrentWeatherDto
+<span class="kw">import</span> com.lucasvanhoever.weather.data.api.DailyWeatherDto
+<span class="kw">import</span> com.lucasvanhoever.weather.data.api.HourlyWeatherDto
+<span class="kw">import</span> com.lucasvanhoever.weather.data.api.OpenMeteoResponse
+<span class="kw">import</span> com.lucasvanhoever.weather.data.api.OpenMeteoService
+<span class="kw">import</span> com.lucasvanhoever.weather.data.model.CurrentConditions
+<span class="kw">import</span> com.lucasvanhoever.weather.data.model.DailyForecast
+<span class="kw">import</span> com.lucasvanhoever.weather.data.model.DayConfidence
+<span class="kw">import</span> com.lucasvanhoever.weather.data.model.ForecastModel
+<span class="kw">import</span> com.lucasvanhoever.weather.data.model.HourlyForecast
+<span class="kw">import</span> com.lucasvanhoever.weather.data.model.WeatherData
+<span class="kw">import</span> kotlinx.coroutines.async
+<span class="kw">import</span> kotlinx.coroutines.awaitAll
+<span class="kw">import</span> kotlinx.coroutines.coroutineScope
+<span class="kw">import</span> retrofit2.Retrofit
+<span class="kw">import</span> retrofit2.converter.gson.GsonConverterFactory
+<span class="kw">import</span> kotlin.math.max
+<span class="kw">import</span> kotlin.math.min
+<span class="kw">import</span> kotlin.math.roundToInt
+
+<span class="kw">class</span> <span class="type">WeatherRepository</span> {
+
+    <span class="kw">private val</span> service: <span class="type">OpenMeteoService</span> = <span class="type">Retrofit</span>.<span class="fn">Builder</span>()
+        .<span class="fn">baseUrl</span>(<span class="str">"https://api.open-meteo.com/"</span>)
+        .<span class="fn">addConverterFactory</span>(<span class="type">GsonConverterFactory</span>.<span class="fn">create</span>())
+        .<span class="fn">build</span>()
+        .<span class="fn">create</span>(<span class="type">OpenMeteoService</span>::<span class="kw">class</span>.java)
+
+    <span class="cmt">/**
+     * Fetches weather from the selected model and calculates confidence
+     * by querying GFS, ECMWF, and ICON in parallel.
+     */</span>
+    <span class="kw">suspend fun</span> <span class="fn">getWeather</span>(
+        latitude: <span class="type">Double</span>,
+        longitude: <span class="type">Double</span>,
+        model: <span class="type">ForecastModel</span> = <span class="type">ForecastModel</span>.BEST_MATCH,
+    ): <span class="type">WeatherData</span> = <span class="fn">coroutineScope</span> {
+        <span class="cmt">// Fire primary forecast + confidence models in parallel</span>
+        <span class="kw">val</span> primaryDeferred = <span class="fn">async</span> {
+            <span class="fn">fetchForModel</span>(model, latitude, longitude)
+        }
+
+        <span class="cmt">// Query confidence models (skip any that match the primary)</span>
+        <span class="kw">val</span> confidenceModels = <span class="type">ForecastModel</span>.CONFIDENCE_MODELS.<span class="fn">filter</span> { it != model }
+        <span class="kw">val</span> confidenceDeferreds = confidenceModels.<span class="fn">map</span> { confidenceModel -&gt;
+            <span class="fn">async</span> {
+                <span class="kw">try</span> {
+                    confidenceModel <span class="kw">to</span> service.<span class="fn">getDailyOnly</span>(
+                        endpoint = confidenceModel.endpoint,
+                        latitude = latitude,
+                        longitude = longitude,
+                    )
+                } <span class="kw">catch</span> (_: <span class="type">Exception</span>) {
+                    <span class="kw">null</span>
+                }
+            }
+        }
+
+        <span class="kw">val</span> primaryResponse = primaryDeferred.<span class="fn">await</span>()
+        <span class="kw">val</span> weatherData = <span class="fn">mapToWeatherData</span>(primaryResponse, model)
+
+        <span class="cmt">// Include primary model's daily data in confidence calculation</span>
+        <span class="kw">val</span> allDailyResponses = <span class="fn">mutableListOf</span>(model <span class="kw">to</span> primaryResponse)
+        confidenceDeferreds.<span class="fn">awaitAll</span>().<span class="fn">filterNotNull</span>().<span class="fn">forEach</span> { allDailyResponses.<span class="fn">add</span>(it) }
+
+        <span class="cmt">// Need at least 2 models to calculate meaningful confidence</span>
+        <span class="kw">val</span> confidence = <span class="kw">if</span> (allDailyResponses.size &gt;= <span class="num">2</span>) {
+            <span class="fn">calculateConfidence</span>(allDailyResponses)
+        } <span class="kw">else</span> {
+            <span class="kw">null</span>
+        }
+
+        weatherData.<span class="fn">copy</span>(dailyConfidence = confidence)
+    }
+
+    <span class="cmt">/**
+     * Fetches from a model endpoint, adapting request params.
+     */</span>
+    <span class="kw">private suspend fun</span> <span class="fn">fetchForModel</span>(
+        model: <span class="type">ForecastModel</span>,
+        latitude: <span class="type">Double</span>,
+        longitude: <span class="type">Double</span>,
+    ): <span class="type">OpenMeteoResponse</span> {
+        <span class="kw">return when</span> {
+            model == <span class="type">ForecastModel</span>.MET_NORWAY -&gt; {
+                service.<span class="fn">getForecast</span>(
+                    endpoint = model.endpoint,
+                    latitude = latitude, longitude = longitude,
+                    current = <span class="str">"temperature_2m,weather_code,wind_speed_10m,wind_direction_10m"</span>,
+                    hourly = <span class="str">"temperature_2m,weather_code,wind_speed_10m,wind_direction_10m"</span>,
+                    daily = <span class="str">"temperature_2m_max,temperature_2m_min,weather_code"</span>,
+                    pastDays = <span class="num">0</span>, forecastDays = <span class="num">10</span>,
+                )
+            }
+            !model.supportsCurrent -&gt; {
+                service.<span class="fn">getForecast</span>(
+                    endpoint = model.endpoint,
+                    latitude = latitude, longitude = longitude,
+                    current = <span class="str">""</span>,
+                    pastDays = <span class="kw">if</span> (model.supportsPastDays) <span class="num">1</span> <span class="kw">else</span> <span class="num">0</span>,
+                )
+            }
+            !model.supportsPastDays -&gt; {
+                service.<span class="fn">getForecast</span>(
+                    endpoint = model.endpoint,
+                    latitude = latitude, longitude = longitude,
+                    pastDays = <span class="num">0</span>,
+                )
+            }
+            <span class="kw">else</span> -&gt; {
+                service.<span class="fn">getForecast</span>(
+                    endpoint = model.endpoint,
+                    latitude = latitude, longitude = longitude,
+                )
+            }
+        }
+    }
+
+    <span class="cmt">// ... calculateConfidence, mapToWeatherData, helper functions ...</span>
+    <span class="cmt">// (See full annotated source in sections below)</span>
+}</code></pre>
+</div>
+
+<!-- ===================== CONCEPT SECTIONS ===================== -->
+
+<details open data-section="repository">
+<summary>Repository Pattern — The Data HAL</summary>
+<div class="section-body">
+
+<p>The <strong>Repository pattern</strong> puts a clean interface between your UI logic and your data sources. The ViewModel calls <code>repository.getWeather(lat, lon, model)</code> and gets back a <code>WeatherData</code> object. It has <em>zero knowledge</em> of HTTP, JSON, Retrofit, API quirks, or which endpoints to call.</p>
+
+<p>This matters because data sources change. Today it's Open-Meteo's REST API. Tomorrow you might add caching, a local database, or a different weather provider. Only the repository needs to change — the ViewModel doesn't care.</p>
+
+<div class="c-compare">
+<strong>Embedded analogy:</strong> This is exactly like a <strong>Hardware Abstraction Layer (HAL)</strong>. Your application code calls <code>readTemperature()</code> and doesn't care if the sensor is on I2C, SPI, or UART. The HAL handles the protocol details. WeatherRepository is the HAL for weather data — it abstracts HTTP/JSON into clean Kotlin domain objects.
+</div>
+
+<p>The class creates its Retrofit service once (line 25-29) and reuses it for all requests. This is the "configure the peripheral once, use the handle forever" pattern.</p>
+
+</div>
+</details>
+
+<details data-section="retrofit">
+<summary>Retrofit Setup — The Builder Pattern</summary>
+<div class="section-body">
+
+<p>Lines 25-29 create the HTTP client using the <strong>Builder pattern</strong>:</p>
+
+<pre><code><span class="kw">private val</span> service: <span class="type">OpenMeteoService</span> = <span class="type">Retrofit</span>.<span class="fn">Builder</span>()
+    .<span class="fn">baseUrl</span>(<span class="str">"https://api.open-meteo.com/"</span>)       <span class="cmt">// Root URL for all requests</span>
+    .<span class="fn">addConverterFactory</span>(<span class="type">GsonConverterFactory</span>.<span class="fn">create</span>()) <span class="cmt">// JSON → Kotlin objects</span>
+    .<span class="fn">build</span>()                                        <span class="cmt">// Create the Retrofit instance</span>
+    .<span class="fn">create</span>(<span class="type">OpenMeteoService</span>::<span class="kw">class</span>.java)            <span class="cmt">// Generate interface implementation</span></code></pre>
+
+<p>Each step configures one aspect:</p>
+<ul>
+  <li><code>baseUrl</code> — all endpoint paths are relative to this. So <code>@GET("v1/{endpoint}")</code> becomes <code>https://api.open-meteo.com/v1/forecast</code></li>
+  <li><code>GsonConverterFactory</code> — tells Retrofit to use Gson to parse JSON response bodies into <code>OpenMeteoResponse</code> data classes automatically</li>
+  <li><code>.create(OpenMeteoService::class.java)</code> — the magic. Retrofit reads the annotations on your interface (<code>@GET</code>, <code>@Query</code>, <code>@Path</code>) and generates a real implementation at runtime. You never write HTTP code.</li>
+</ul>
+
+<div class="c-compare">
+<strong>Embedded analogy:</strong> This is like configuring a peripheral: set the baud rate (<code>baseUrl</code>), wire up the parser (<code>GsonConverterFactory</code>), initialize (<code>build</code>), and get a handle (<code>create</code>). After this, you just call methods on the handle and data flows.
+</div>
+
+<p><code>::class.java</code> is how you get a Java <code>Class</code> object from a Kotlin class. Retrofit is a Java library, so it needs the Java reflection type. Think of <code>::</code> as "reference to" — <code>OpenMeteoService::class</code> is a reference to the class itself, and <code>.java</code> converts it from Kotlin's <code>KClass</code> to Java's <code>Class</code>.</p>
+
+</div>
+</details>
+
+<details data-section="coroutines">
+<summary>Parallel Multi-Model Fetching — coroutineScope + async</summary>
+<div class="section-body">
+
+<p>This is the most complex and powerful part of the file. The <code>getWeather()</code> function fires <strong>4 HTTP requests in parallel</strong> — one for the user's selected model, plus 3 for confidence calculation — then combines the results.</p>
+
+<h3>What are Coroutines?</h3>
+<p>Coroutines are <strong>lightweight threads</strong>. Unlike OS threads (which each need a stack, a kernel object, and expensive context switches), coroutines are managed by the Kotlin runtime. You can run thousands of them without performance issues.</p>
+
+<div class="c-compare">
+<strong>Embedded analogy:</strong> Coroutines are like <strong>cooperative multitasking on an RTOS</strong>. Each task runs until it hits a <code>suspend</code> point (like a <code>yield()</code> or <code>wait_for_event()</code>), then the scheduler runs another task. No preemption, no race conditions on shared state, very low overhead.
+</div>
+
+<h3>The Key Primitives</h3>
+<table style="width:100%;border-collapse:collapse;margin:0.75rem 0">
+<tr style="border-bottom:1px solid var(--border)">
+  <td style="padding:0.5rem"><code>suspend fun</code></td>
+  <td style="padding:0.5rem">A function that can pause without blocking a thread. Like marking a function as "may yield" in an RTOS.</td>
+</tr>
+<tr style="border-bottom:1px solid var(--border)">
+  <td style="padding:0.5rem"><code>coroutineScope { }</code></td>
+  <td style="padding:0.5rem">Creates a boundary. All child coroutines must finish before the scope exits. If any child throws, all siblings are cancelled. Like a thread group with a barrier.</td>
+</tr>
+<tr style="border-bottom:1px solid var(--border)">
+  <td style="padding:0.5rem"><code>async { }</code></td>
+  <td style="padding:0.5rem">Launch work that returns a result (a <code>Deferred&lt;T&gt;</code>). Like submitting a task to a thread pool that gives you a Future. The work starts immediately.</td>
+</tr>
+<tr style="border-bottom:1px solid var(--border)">
+  <td style="padding:0.5rem"><code>.await()</code></td>
+  <td style="padding:0.5rem">Suspend until the result is ready. Like waiting on a semaphore or joining a thread.</td>
+</tr>
+<tr>
+  <td style="padding:0.5rem"><code>awaitAll()</code></td>
+  <td style="padding:0.5rem">Wait for ALL deferreds to complete. Like a barrier/join on multiple threads.</td>
+</tr>
+</table>
+
+<h3>How It Works in getWeather()</h3>
+<pre><code><span class="kw">suspend fun</span> <span class="fn">getWeather</span>(...): <span class="type">WeatherData</span> = <span class="fn">coroutineScope</span> {
+    <span class="cmt">// Step 1: Fire primary request (starts immediately)</span>
+    <span class="kw">val</span> primaryDeferred = <span class="fn">async</span> { fetchForModel(model, lat, lon) }
+
+    <span class="cmt">// Step 2: Fire 2-3 confidence model requests (start immediately, in parallel)</span>
+    <span class="kw">val</span> confidenceDeferreds = confidenceModels.<span class="fn">map</span> { m -&gt;
+        <span class="fn">async</span> {
+            <span class="kw">try</span> { m <span class="kw">to</span> service.getDailyOnly(...) }
+            <span class="kw">catch</span> (_: Exception) { <span class="kw">null</span> } <span class="cmt">// Failure OK, we just lose one model</span>
+        }
+    }
+
+    <span class="cmt">// Step 3: Wait for primary (we NEED this)</span>
+    <span class="kw">val</span> primaryResponse = primaryDeferred.<span class="fn">await</span>()
+
+    <span class="cmt">// Step 4: Wait for all confidence models (best-effort)</span>
+    confidenceDeferreds.<span class="fn">awaitAll</span>().<span class="fn">filterNotNull</span>()
+}</code></pre>
+
+<div class="diagram">
+Sequential (bad):
+  |--GFS 500ms--|--ECMWF 600ms--|--ICON 400ms--|--Primary 500ms--|  Total: 2000ms
+
+Parallel (what we do):
+  |--GFS 500ms-----|
+  |--ECMWF 600ms------|
+  |--ICON 400ms----|
+  |--Primary 500ms----|
+                       |  Total: ~600ms (slowest request)
+</div>
+
+<h3>Structured Concurrency — The Safety Net</h3>
+<p><code>coroutineScope</code> enforces <strong>structured concurrency</strong>: the scope won't return until ALL child coroutines finish. If the primary request throws, all confidence requests are automatically cancelled. No orphaned network calls, no resource leaks.</p>
+
+<div class="c-compare">
+<strong>Embedded analogy:</strong> Like DMA transfers tied to a task group. If the task is killed, all its in-flight DMA transfers are automatically aborted. You never leak a transfer.
+</div>
+
+<h3>Error Handling Strategy</h3>
+<p>The primary request has <strong>no try-catch</strong> — if it fails, the whole function throws (the user sees an error). But confidence requests are wrapped in <code>try-catch</code> returning <code>null</code> — if ECMWF is down, we just calculate confidence from 2 models instead of 3. Graceful degradation.</p>
+
+<p>The <code>catch (_: Exception)</code> syntax uses <code>_</code> for the exception variable because we don't use it. Kotlin convention: underscore = "I know this exists but don't need it."</p>
+
+</div>
+</details>
+
+<details data-section="fetchformodel">
+<summary>Model-Specific API Adaptation — fetchForModel()</summary>
+<div class="section-body">
+
+<p>Open-Meteo has one API format but each forecast model has quirks. <code>fetchForModel()</code> is an adapter that hides these differences:</p>
+
+<pre><code><span class="kw">return when</span> {
+    model == ForecastModel.MET_NORWAY -&gt; { <span class="cmt">/* minimal params */</span> }
+    !model.supportsCurrent           -&gt; { <span class="cmt">/* empty current string */</span> }
+    !model.supportsPastDays          -&gt; { <span class="cmt">/* pastDays = 0 */</span> }
+    <span class="kw">else</span>                              -&gt; { <span class="cmt">/* all defaults */</span> }
+}</code></pre>
+
+<h3>The Adaptations</h3>
+<table style="width:100%;border-collapse:collapse;margin:0.75rem 0">
+<tr style="border-bottom:1px solid var(--border);background:var(--bg-code)">
+  <th style="padding:0.5rem;text-align:left;color:var(--accent)">Model</th>
+  <th style="padding:0.5rem;text-align:left;color:var(--accent)">Problem</th>
+  <th style="padding:0.5rem;text-align:left;color:var(--accent)">Adaptation</th>
+</tr>
+<tr style="border-bottom:1px solid var(--border)">
+  <td style="padding:0.5rem"><strong>MET Norway</strong></td>
+  <td style="padding:0.5rem">Only covers Nordic regions. Doesn't support most params (precipitation_probability, feels_like, UV, etc.)</td>
+  <td style="padding:0.5rem">Send a minimal query with only the params it supports</td>
+</tr>
+<tr style="border-bottom:1px solid var(--border)">
+  <td style="padding:0.5rem"><strong>ECMWF</strong></td>
+  <td style="padding:0.5rem">No "current" data endpoint — it's a global model that runs every 6-12 hours, not real-time</td>
+  <td style="padding:0.5rem">Send <code>current = ""</code> (empty string), then synthesize current from hourly[0]</td>
+</tr>
+<tr style="border-bottom:1px solid var(--border)">
+  <td style="padding:0.5rem"><strong>Others without past_days</strong></td>
+  <td style="padding:0.5rem">Some models don't archive historical data</td>
+  <td style="padding:0.5rem">Set <code>pastDays = 0</code> to avoid a 400 error</td>
+</tr>
+<tr>
+  <td style="padding:0.5rem"><strong>Standard models</strong></td>
+  <td style="padding:0.5rem">No quirks</td>
+  <td style="padding:0.5rem">Use all defaults from the Retrofit interface</td>
+</tr>
+</table>
+
+<h3>when {} — Kotlin's Supercharged Switch</h3>
+<p><code>when</code> without an argument (just <code>when { }</code>) checks each condition top-to-bottom and executes the first match. This is more flexible than C's <code>switch</code> — conditions can be any boolean expression, not just equality checks. The order matters: MET Norway is checked first because it's the most restrictive, then capability flags, then the fallthrough <code>else</code>.</p>
+
+<div class="c-compare">
+<strong>Embedded analogy:</strong> Like having multiple sensor variants (same part family, different revisions) that speak slightly different I2C protocols. Your driver detects the variant and adjusts the transaction accordingly. The caller just says "read temperature" and doesn't care which variant is on the bus.
+</div>
+
+</div>
+</details>
+
+<details data-section="confidence">
+<summary>Confidence Calculation — Multi-Model Agreement</summary>
+<div class="section-body">
+
+<p>This is the most <em>domain-specific</em> algorithm in the project. The idea: <strong>if independent weather models agree on a forecast, it's more likely to be accurate</strong>.</p>
+
+<h3>The Models</h3>
+<p>Three global numerical weather prediction models from three different agencies:</p>
+<ul>
+  <li><strong>GFS</strong> (NOAA, USA) — Global Forecast System. Updated every 6 hours.</li>
+  <li><strong>ECMWF</strong> (European Centre, EU) — Generally considered the best global model. Updated every 12 hours.</li>
+  <li><strong>ICON</strong> (DWD, Germany) — German Weather Service model. Updated every 6 hours.</li>
+</ul>
+<p>Each agency independently runs their own physics simulations on their own supercomputers. They use different mathematical models of the atmosphere, different initial conditions, and different grid resolutions. When all three independently arrive at similar forecasts, that's a strong signal.</p>
+
+<h3>The Algorithm</h3>
+
+<pre><code><span class="cmt">// For each forecast day:</span>
+<span class="kw">val</span> highs = allDaily.<span class="fn">mapNotNull</span> { it.temperatureMax.<span class="fn">getOrNull</span>(dayIndex) }
+<span class="kw">val</span> highSpread = highs.<span class="fn">max</span>() - highs.<span class="fn">min</span>()
+
+<span class="kw">val</span> tempPenalty = ((highSpread + lowSpread) / <span class="num">2.0</span>) * <span class="num">5.0</span>
+<span class="kw">val</span> precipPenalty = precipSpread * <span class="num">0.5</span>
+<span class="kw">val</span> confidence = <span class="fn">max</span>(<span class="num">0.0</span>, <span class="fn">min</span>(<span class="num">100.0</span>, <span class="num">100.0</span> - tempPenalty - precipPenalty))</code></pre>
+
+<h3>Step by Step</h3>
+<ol style="margin:0.5rem 0 0.5rem 1.5rem">
+  <li><strong>Collect:</strong> For each forecast day, gather the high temps, low temps, and precip probabilities from all available models</li>
+  <li><strong>Spread:</strong> Calculate how much the models disagree. Spread = max - min across models</li>
+  <li><strong>Penalize temperature:</strong> Average the high/low spread, multiply by 5. A 10°F disagreement = 50 point penalty</li>
+  <li><strong>Penalize precipitation:</strong> Precip spread × 0.5 (lower weight because precipitation is inherently noisy)</li>
+  <li><strong>Clamp:</strong> <code>max(0, min(100, 100 - penalties))</code> keeps the result in 0-100%</li>
+</ol>
+
+<h3>Examples</h3>
+<table style="width:100%;border-collapse:collapse;margin:0.75rem 0">
+<tr style="border-bottom:1px solid var(--border);background:var(--bg-code)">
+  <th style="padding:0.5rem;text-align:left;color:var(--accent)">Scenario</th>
+  <th style="padding:0.5rem;text-align:left;color:var(--accent)">Spread</th>
+  <th style="padding:0.5rem;text-align:left;color:var(--accent)">Confidence</th>
+</tr>
+<tr style="border-bottom:1px solid var(--border)">
+  <td style="padding:0.5rem">All say 75°F high, 55°F low, 20% rain</td>
+  <td style="padding:0.5rem">0°F, 0%, </td>
+  <td style="padding:0.5rem;color:var(--str)"><strong>100%</strong></td>
+</tr>
+<tr style="border-bottom:1px solid var(--border)">
+  <td style="padding:0.5rem">Highs: 72°F, 75°F, 78°F (6° spread)</td>
+  <td style="padding:0.5rem">6°F avg</td>
+  <td style="padding:0.5rem;color:var(--accent)"><strong>~70%</strong></td>
+</tr>
+<tr style="border-bottom:1px solid var(--border)">
+  <td style="padding:0.5rem">Highs: 65°F, 75°F, 85°F (20° spread)</td>
+  <td style="padding:0.5rem">20°F</td>
+  <td style="padding:0.5rem;color:var(--num)"><strong>~0%</strong></td>
+</tr>
+<tr>
+  <td style="padding:0.5rem">Temps agree but rain: 10%, 50%, 80%</td>
+  <td style="padding:0.5rem">70% precip</td>
+  <td style="padding:0.5rem;color:var(--num)"><strong>~65%</strong> (35pt precip penalty)</td>
+</tr>
+</table>
+
+<div class="c-compare">
+<strong>Embedded analogy:</strong> This is <strong>sensor fusion</strong>. If you have 3 independent temperature sensors and they all read 72.1°F, 72.3°F, 72.2°F — you trust that reading. If they read 65°F, 72°F, 80°F — something's wrong with at least one sensor, and your confidence in any single reading drops. Same principle, applied to weather models.
+</div>
+
+<h3>Key Functions Used</h3>
+<ul>
+  <li><code>mapNotNull { }</code> — like <code>map</code> but drops null results. If a model returned null for temperature (Gson trap!), it's silently excluded.</li>
+  <li><code>getOrNull(index)</code> — safe array access that returns null instead of crashing on out-of-bounds</li>
+  <li><code>minOf { it.time.size }</code> — finds the shortest daily array across all models so we don't read past the end</li>
+  <li><code>roundToInt()</code> — converts Double confidence to Int for display (87.3% → 87%)</li>
+</ul>
+
+</div>
+</details>
+
+<details data-section="synthesize">
+<summary>Synthesizing Current from Hourly</summary>
+<div class="section-body">
+
+<p>Some models (like ECMWF) don't provide "current" weather data — they produce forecasts, not real-time observations. When <code>response.current</code> is null, we fall back to the first hourly data point:</p>
+
+<pre><code><span class="kw">val</span> current = <span class="kw">if</span> (currentDto != <span class="kw">null</span>) {
+    <span class="fn">mapCurrentConditions</span>(currentDto)          <span class="cmt">// Real current data</span>
+} <span class="kw">else if</span> (hourlyDto != <span class="kw">null</span> &amp;&amp; hourlyDto.time.isNotEmpty()) {
+    <span class="fn">synthesizeCurrentFromHourly</span>(hourlyDto)    <span class="cmt">// Fake it from hourly[0]</span>
+} <span class="kw">else</span> {
+    <span class="fn">error</span>(<span class="str">"API returned no current or hourly data"</span>)  <span class="cmt">// Nothing to work with</span>
+}</code></pre>
+
+<p><strong>Why this works:</strong> The first hourly data point represents the current hour's forecast, which is close enough to "right now" for display purposes. The tradeoff: synthesized current data is missing some fields (pressure, cloud cover, UV, visibility) which default to 0. The UI should handle these gracefully.</p>
+
+<p><code>error("...")</code> throws an <code>IllegalStateException</code> — this is the "something is fundamentally wrong" escape hatch. If an API returns neither current nor hourly data, there's nothing useful to show.</p>
+
+</div>
+</details>
+
+<details data-section="nullsafe">
+<summary>Null-Safe Mapping — getOrNull Everywhere</summary>
+<div class="section-body">
+
+<p>Every mapping function in this file uses the same defensive pattern:</p>
+
+<pre><code><span class="cmt">// Instead of this (crashes if element is null or index out of bounds):</span>
+<span class="kw">val</span> temp = hourly.temperature[i]
+
+<span class="cmt">// We do this (returns default value for null or out-of-bounds):</span>
+<span class="kw">val</span> temp = hourly.temperature.<span class="fn">getOrNull</span>(i) ?: <span class="num">0.0</span></code></pre>
+
+<h3>Why This Matters</h3>
+<p>This connects to the <strong>Gson null trap</strong> documented in <a href="../api/OpenMeteoResponse.html">OpenMeteoResponse.html</a>. Gson can insert <code>null</code> elements into lists that Kotlin thinks are non-null. <code>getOrNull</code> handles both cases:</p>
+<ul>
+  <li><strong>Index out of bounds:</strong> returns null (arrays might be shorter than expected)</li>
+  <li><strong>Null element:</strong> returns null (Gson's null-in-non-null-list bug)</li>
+</ul>
+<p>Then <code>?: 0.0</code> (the Elvis operator) provides a safe default.</p>
+
+<h3>The Double-Nullable Pattern</h3>
+<p>Some fields have extra nullability: <code>daily.feelsLikeMax?.getOrNull(index) ?: high</code></p>
+<ul>
+  <li><code>?.getOrNull</code> — the <code>?.</code> is a safe call: if <code>feelsLikeMax</code> itself is null (the model doesn't provide this field at all), skip the <code>getOrNull</code> call entirely and return null</li>
+  <li><code>?: high</code> — if either the list or the element is null, fall back to the regular high temp (feels-like ≈ actual temp as a rough default)</li>
+</ul>
+
+<div class="c-compare">
+<strong>Embedded analogy:</strong> Like checking if a sensor is present before reading it, AND validating the reading after. <code>if (sensor_present) { val = read_sensor(); } if (val == INVALID) { val = DEFAULT; }</code> — but compressed into one expression.
+</div>
+
+</div>
+</details>
+
+<details data-section="wmo">
+<summary>WMO Weather Codes — International Standard</summary>
+<div class="section-body">
+
+<p><code>weatherCodeToDescription()</code> maps numeric WMO (World Meteorological Organization) codes to human-readable strings. These are internationally standardized — code 61 means "Slight rain" whether the data comes from the US, Europe, or Japan.</p>
+
+<pre><code><span class="kw">fun</span> <span class="fn">weatherCodeToDescription</span>(code: <span class="type">Int</span>): <span class="type">String</span> = <span class="kw">when</span> (code) {
+    <span class="num">0</span> -&gt; <span class="str">"Clear sky"</span>
+    <span class="num">1</span> -&gt; <span class="str">"Mainly clear"</span>
+    <span class="cmt">// ... 25+ codes ...</span>
+    <span class="num">99</span> -&gt; <span class="str">"Thunderstorm with heavy hail"</span>
+    <span class="kw">else</span> -&gt; <span class="str">"Unknown ($code)"</span>
+}</code></pre>
+
+<p>Notice the code ranges aren't sequential — they jump from 3 to 45, 55 to 61, etc. Each range represents a category (0-3: clear/clouds, 40s: fog, 50s: drizzle, 60s: rain, 70s: snow, 80s: showers, 95+: thunderstorms).</p>
+
+<p>The <code>= when (code) { ... }</code> syntax makes the entire function body a when-expression. No explicit <code>return</code> needed — the matched branch's value IS the return value.</p>
+
+<p>The <code>else</code> branch catches unknown codes with string interpolation: <code>"Unknown ($code)"</code> embeds the code value in the string. Like <code>sprintf("Unknown (%d)", code)</code> in C but built into the language.</p>
+
+<div class="c-compare">
+<strong>Embedded analogy:</strong> Like NMEA sentence types or CAN bus message IDs — standardized numeric codes that all compliant systems interpret the same way.
+</div>
+
+</div>
+</details>
+
+<details data-section="cardinal">
+<summary>degreesToCardinal — Wind Direction Math</summary>
+<div class="section-body">
+
+<pre><code><span class="kw">fun</span> <span class="fn">degreesToCardinal</span>(degrees: <span class="type">Int</span>): <span class="type">String</span> {
+    <span class="kw">val</span> directions = <span class="fn">listOf</span>(<span class="str">"N"</span>, <span class="str">"NNE"</span>, <span class="str">"NE"</span>, <span class="str">"ENE"</span>, <span class="str">"E"</span>, <span class="str">"ESE"</span>, <span class="str">"SE"</span>, <span class="str">"SSE"</span>,
+        <span class="str">"S"</span>, <span class="str">"SSW"</span>, <span class="str">"SW"</span>, <span class="str">"WSW"</span>, <span class="str">"W"</span>, <span class="str">"WNW"</span>, <span class="str">"NW"</span>, <span class="str">"NNW"</span>)
+    <span class="kw">val</span> index = ((degrees + <span class="num">11.25</span>) / <span class="num">22.5</span>).<span class="fn">toInt</span>() % <span class="num">16</span>
+    <span class="kw">return</span> directions[index]
+}</code></pre>
+
+<p><strong>The math:</strong></p>
+<ul>
+  <li>360° ÷ 16 directions = 22.5° per direction bucket</li>
+  <li><code>+ 11.25</code> offsets by half a bucket to center each direction. Without it, 0-22.5° would be "N" and 22.5-45° would be "NNE". With it, N covers 348.75° through 11.25° (centered on 0°/360°).</li>
+  <li><code>% 16</code> wraps around so 360° maps back to index 0 (North)</li>
+</ul>
+
+<div class="c-compare">
+<strong>Embedded analogy:</strong> This is ADC-to-engineering-units conversion. Raw value (degrees) → lookup table index → human-readable string. Same as converting a raw ADC count to "3.3V" via a calibration formula.
+</div>
+
+<p>This function is at the top level (outside the class) because it's a pure utility with no state dependencies. It could live in a <code>util/</code> file, but it's only used here.</p>
+
+</div>
+</details>
+
+<details data-section="mapping">
+<summary>DTO → Domain Mapping — The Full Picture</summary>
+<div class="section-body">
+
+<p><code>mapToWeatherData()</code> is the translation layer between API DTOs (raw JSON shapes) and domain models (what the UI needs). This separation is important:</p>
+
+<ul>
+  <li><strong>DTOs</strong> (<code>OpenMeteoResponse</code>, <code>CurrentWeatherDto</code>, etc.) match the API's JSON structure — they have @SerializedName, nullable fields, and snake_case conventions</li>
+  <li><strong>Domain models</strong> (<code>WeatherData</code>, <code>CurrentConditions</code>, <code>DailyForecast</code>) are clean, UI-friendly, with sensible defaults and readable names</li>
+</ul>
+
+<h3>Yesterday Handling</h3>
+<p>Models that support <code>past_days=1</code> return yesterday's data as index 0 in the daily array. The code checks <code>model.supportsPastDays</code> to know whether index 0 is "yesterday" or "today":</p>
+
+<pre><code><span class="kw">if</span> (model.supportsPastDays &amp;&amp; dailyDto.time.size &gt; <span class="num">1</span>) {
+    yesterday = <span class="fn">mapDailyAtIndex</span>(dailyDto, <span class="num">0</span>)    <span class="cmt">// index 0 = yesterday</span>
+    dailyForecast = (<span class="num">1</span> <span class="kw">until</span> dailyDto.time.size).<span class="fn">map</span> { i -&gt;
+        <span class="fn">mapDailyAtIndex</span>(dailyDto, i)              <span class="cmt">// index 1+ = today/future</span>
+    }
+} <span class="kw">else</span> {
+    yesterday = <span class="kw">null</span>                             <span class="cmt">// No past data available</span>
+    dailyForecast = dailyDto.time.indices.<span class="fn">map</span> { i -&gt;
+        <span class="fn">mapDailyAtIndex</span>(dailyDto, i)              <span class="cmt">// All entries are today/future</span>
+    }
+}</code></pre>
+
+<p><code>1 until size</code> creates a range from 1 to size-1 (exclusive end). <code>time.indices</code> creates a range from 0 to size-1. Both are idiomatic Kotlin ways to iterate with an index.</p>
+
+<h3>Time Parsing</h3>
+<p><code>.substringAfter("T")</code> extracts the time portion from ISO 8601 strings. "2024-03-12T14:00" → "14:00". Simple string manipulation — no date parsing library needed for display purposes.</p>
+
+</div>
+</details>
+
+<!-- ===================== CONNECTIONS ===================== -->
+<h2>Connections</h2>
+<div class="conn">
+  <a href="../api/OpenMeteoService.html">
+    OpenMeteoService.kt
+    <span class="desc">Retrofit HTTP interface — this repository calls it</span>
+  </a>
+  <a href="../api/OpenMeteoResponse.html">
+    OpenMeteoResponse.kt
+    <span class="desc">DTOs this repository maps from</span>
+  </a>
+  <a href="../model/ForecastModel.html">
+    ForecastModel.kt
+    <span class="desc">Determines request params and confidence models</span>
+  </a>
+  <a href="../../ui/main/WeatherViewModel.html">
+    WeatherViewModel.kt
+    <span class="desc">Calls getWeather() and holds the result</span>
+  </a>
+  <a href="../local/PreferencesStore.html">
+    PreferencesStore.kt
+    <span class="desc">Persists the user's model choice</span>
+  </a>
+</div>
+
+</div>
+
+<!-- ===================== ALIEN SYNTAX REFERENCE ===================== -->
+<div class="alien-ref">
+  <button class="alien-toggle" onclick="document.querySelector('.alien-panel').classList.toggle('open')">Alien Syntax</button>
+  <div class="alien-panel">
+    <h3>Unfamiliar Syntax Quick Reference</h3>
+    <div class="alien-entry"><code>suspend fun</code> <span>— Function that can pause without blocking. Like <code>async</code> in other languages.</span></div>
+    <div class="alien-entry"><code>coroutineScope { }</code> <span>— Scope where all child coroutines must complete. Structured concurrency boundary.</span></div>
+    <div class="alien-entry"><code>async { }</code> <span>— Launch concurrent work, returns <code>Deferred&lt;T&gt;</code> (a future).</span></div>
+    <div class="alien-entry"><code>.await()</code> <span>— Suspend until the Deferred result is ready.</span></div>
+    <div class="alien-entry"><code>awaitAll()</code> <span>— Wait for all Deferreds. Like a thread barrier/join.</span></div>
+    <div class="alien-entry"><code>when { }</code> <span>— Multi-branch conditional. Like switch but with arbitrary boolean conditions.</span></div>
+    <div class="alien-entry"><code>?.</code> <span>— Safe call. Skip the call if receiver is null.</span></div>
+    <div class="alien-entry"><code>?:</code> <span>— Elvis operator. Use right side if left is null.</span></div>
+    <div class="alien-entry"><code>getOrNull(i)</code> <span>— Safe index access. Returns null instead of crashing.</span></div>
+    <div class="alien-entry"><code>mapNotNull { }</code> <span>— Transform list, dropping null results.</span></div>
+    <div class="alien-entry"><code>filterNotNull()</code> <span>— Remove all null elements from a list.</span></div>
+    <div class="alien-entry"><code>it</code> <span>— Implicit single parameter name in lambdas.</span></div>
+    <div class="alien-entry"><code>error("msg")</code> <span>— Throw IllegalStateException. "This should never happen."</span></div>
+    <div class="alien-entry"><code>a to b</code> <span>— Creates <code>Pair(a, b)</code>. Infix function.</span></div>
+    <div class="alien-entry"><code>Pair&lt;A, B&gt;</code> <span>— A tuple of two values. Destructured with <code>(a, b)</code>.</span></div>
+    <div class="alien-entry"><code>_</code> <span>— Unused variable (convention). "I don't need this."</span></div>
+    <div class="alien-entry"><code>mutableListOf()</code> <span>— Create a mutable (growable) list.</span></div>
+    <div class="alien-entry"><code>emptyList()</code> <span>— Create an empty immutable list.</span></div>
+    <div class="alien-entry"><code>1 until size</code> <span>— Range from 1 to size-1 (exclusive end).</span></div>
+    <div class="alien-entry"><code>.indices</code> <span>— Range 0..size-1 for a list.</span></div>
+    <div class="alien-entry"><code>::class.java</code> <span>— Get Java Class object for Kotlin class (for Java interop).</span></div>
+  </div>
+</div>
+
+<script>
+// Copy source code
+function copySource() {
+  const code = document.getElementById('sourceCode').textContent;
+  navigator.clipboard.writeText(code).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 1500);
+  });
+}
+
+// Search/filter sections
+document.getElementById('searchBox').addEventListener('input', function(e) {
+  const query = e.target.value.toLowerCase();
+  document.querySelectorAll('details').forEach(d => {
+    const text = d.textContent.toLowerCase();
+    if (query && !text.includes(query)) {
+      d.style.display = 'none';
+    } else {
+      d.style.display = '';
+      if (query) d.open = true;
+    }
+  });
+});
+</script>
+
+</body>
+</html>

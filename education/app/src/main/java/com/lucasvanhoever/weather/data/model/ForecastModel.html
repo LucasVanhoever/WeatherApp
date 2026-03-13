@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ForecastModel.kt — Education</title>
+<style>
+  :root { --bg-primary:#1a1a2e;--bg-secondary:#16213e;--bg-card:#1e2a45;--bg-code:#0f1923;--text-primary:#e0e0e0;--text-secondary:#a0a0b8;--text-muted:#6b7280;--accent:#4fc3f7;--accent-dim:#2a6f8f;--keyword:#c792ea;--string:#c3e88d;--comment:#6b7280;--type:#80cbc4;--number:#f78c6c;--function:#82aaff;--annotation:#ffcb6b;--border:#2a3a5c;--success:#c3e88d;--warning:#ffcb6b;--line-num:#4a5568; }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg-primary);color:var(--text-primary);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.7;padding:2rem 1rem}
+  .container{max-width:900px;margin:0 auto}
+  h1{font-size:2rem;color:var(--accent);margin-bottom:0.25rem}
+  .file-path{color:var(--text-muted);font-size:0.85rem;font-family:monospace;margin-bottom:0.5rem}
+  .summary{color:var(--text-secondary);font-size:1.05rem;margin-bottom:2rem;border-bottom:2px solid var(--accent-dim);padding-bottom:1rem}
+  h2{font-size:1.4rem;color:var(--accent);margin:2rem 0 0.75rem}
+  h3{font-size:1.15rem;color:var(--accent);margin:1.25rem 0 0.5rem}
+  p{margin-bottom:0.75rem}
+  a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+  code{font-family:'Cascadia Code','Fira Code','JetBrains Mono',Consolas,monospace;background:var(--bg-code);padding:0.15rem 0.4rem;border-radius:3px;font-size:0.88em}
+  .prereq{background:var(--bg-card);border-left:4px solid var(--accent);padding:1rem 1.25rem;border-radius:0 8px 8px 0;margin-bottom:2rem}
+  .prereq-title{font-weight:600;color:var(--accent);margin-bottom:0.3rem}
+  .source-block{position:relative;background:var(--bg-code);border:1px solid var(--border);border-radius:8px;margin:1.5rem 0;overflow:hidden}
+  .source-header{background:var(--bg-secondary);padding:0.5rem 1rem;font-size:0.85rem;color:var(--text-secondary);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+  .source-block pre{padding:1rem 1.25rem;overflow-x:auto;font-family:'Cascadia Code','Fira Code','JetBrains Mono',Consolas,monospace;font-size:0.85rem;line-height:1.7}
+  .copy-btn{background:var(--bg-card);color:var(--text-secondary);border:1px solid var(--border);border-radius:4px;padding:0.2rem 0.5rem;font-size:0.75rem;cursor:pointer}.copy-btn:hover{background:var(--accent-dim);color:#fff}
+  .kw{color:var(--keyword)}.str{color:var(--string)}.cmt{color:var(--comment);font-style:italic}.tp{color:var(--type)}.num{color:var(--number)}.fn{color:var(--function)}.ann{color:var(--annotation)}
+  .line-num{display:inline-block;width:2.5rem;text-align:right;padding-right:1rem;color:var(--line-num);user-select:none}
+  details{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;margin:1rem 0;overflow:hidden}
+  summary{padding:0.75rem 1.25rem;cursor:pointer;font-weight:600;color:var(--text-primary);user-select:none;list-style:none;display:flex;align-items:center;gap:0.5rem}
+  summary::before{content:'\25B6';font-size:0.7rem;color:var(--accent);transition:transform 0.2s}
+  details[open]>summary::before{transform:rotate(90deg)}
+  summary:hover{background:rgba(79,195,247,0.05)}
+  .detail-content{padding:0 1.25rem 1.25rem;border-top:1px solid var(--border)}
+  .callout{padding:1rem 1.25rem;border-radius:8px;margin:1rem 0}
+  .callout-c{background:rgba(255,203,107,0.08);border-left:4px solid var(--warning)}
+  .callout-c .callout-label{color:var(--warning);font-weight:600;margin-bottom:0.3rem}
+  .callout-info{background:rgba(79,195,247,0.08);border-left:4px solid var(--accent)}
+  .callout-info .callout-label{color:var(--accent);font-weight:600;margin-bottom:0.3rem}
+  .connections{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:1rem 1.25rem;margin-top:2rem}
+  .connections h3{color:var(--accent);margin-bottom:0.5rem}
+  .connections li{margin-bottom:0.4rem;color:var(--text-secondary)}
+  .model-card{background:var(--bg-secondary);border:1px solid var(--border);border-radius:8px;padding:1rem 1.25rem;margin:0.75rem 0}
+  .model-card h4{color:var(--accent);margin-bottom:0.5rem;font-size:1.05rem}
+  .model-meta{display:flex;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.75rem;font-size:0.85rem}
+  .model-meta span{background:var(--bg-code);padding:0.2rem 0.6rem;border-radius:4px;color:var(--text-secondary)}
+  .model-meta span strong{color:var(--text-primary)}
+  .inline-code{background:var(--bg-code);padding:1rem 1.25rem;border-radius:8px;margin:0.75rem 0;font-family:'Cascadia Code','Fira Code','JetBrains Mono',Consolas,monospace;font-size:0.85rem;overflow-x:auto;border:1px solid var(--border)}
+  table.syntax-ref{width:100%;border-collapse:collapse;font-size:0.9rem}
+  table.syntax-ref th{text-align:left;color:var(--accent);padding:0.5rem 0.75rem;border-bottom:2px solid var(--border)}
+  table.syntax-ref td{padding:0.5rem 0.75rem;border-bottom:1px solid var(--border);vertical-align:top}
+  table.syntax-ref td:first-child{font-family:'Cascadia Code','Fira Code','JetBrains Mono',Consolas,monospace;font-size:0.85rem;color:var(--keyword);white-space:nowrap}
+  table.syntax-ref td:nth-child(2){font-family:'Cascadia Code','Fira Code','JetBrains Mono',Consolas,monospace;font-size:0.85rem;color:var(--text-muted);white-space:nowrap}
+  .search-box{background:var(--bg-code);border:1px solid var(--border);border-radius:8px;padding:0.5rem 1rem;color:var(--text-primary);font-size:0.9rem;width:100%;margin-bottom:1rem;font-family:inherit}
+  .search-box::placeholder{color:var(--text-muted)}
+  .search-box:focus{outline:none;border-color:var(--accent)}
+  .alien-toggle{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--accent-dim);color:#fff;border:2px solid var(--accent);border-radius:50%;width:3rem;height:3rem;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:100;box-shadow:0 4px 12px rgba(0,0,0,0.4);transition:transform 0.2s}
+  .alien-toggle:hover{transform:scale(1.1)}
+  .alien-panel{position:fixed;bottom:5rem;right:1.5rem;background:var(--bg-card);border:1px solid var(--accent);border-radius:12px;padding:1.25rem;width:380px;max-height:70vh;overflow-y:auto;z-index:99;box-shadow:0 8px 32px rgba(0,0,0,0.5);display:none}
+  .alien-panel.visible{display:block}
+  .alien-panel h3{color:var(--accent);margin-bottom:0.75rem;font-size:1rem}
+  @media(max-width:600px){body{padding:1rem 0.5rem}h1{font-size:1.5rem}.alien-panel{width:calc(100vw - 2rem);right:1rem;bottom:4.5rem}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>ForecastModel.kt</h1>
+<div class="file-path">app/src/main/java/com/lucasvanhoever/weather/data/model/ForecastModel.kt</div>
+<p class="summary">An enum that catalogs every weather forecast model available through Open-Meteo. Each variant carries its own metadata (display name, API endpoint, capability flags) so the rest of the app can route API calls, build settings UI, and calculate forecast confidence without scattering model-specific knowledge everywhere.</p>
+
+<div class="prereq">
+  <div class="prereq-title">Prerequisites</div>
+  <a href="../../../../../../../../../kotlin-intro.html">Kotlin Intro</a> — specifically <code>val</code>, <code>enum class</code>, named parameters, and lambda syntax.
+</div>
+
+<!-- ===== FULL SOURCE ===== -->
+<h2>Full Source</h2>
+
+<div class="source-block">
+  <div class="source-header"><span>ForecastModel.kt</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><span class="line-num"> 1</span><span class="kw">package</span> com.lucasvanhoever.weather.data.model
+<span class="line-num"> 2</span>
+<span class="line-num"> 3</span><span class="cmt">/**</span>
+<span class="line-num"> 4</span><span class="cmt"> * Forecast models available via Open-Meteo.</span>
+<span class="line-num"> 5</span><span class="cmt"> * Each model has a different endpoint but uses the same query params and response format.</span>
+<span class="line-num"> 6</span><span class="cmt"> *</span>
+<span class="line-num"> 7</span><span class="cmt"> * @param displayName Human-readable name for the UI</span>
+<span class="line-num"> 8</span><span class="cmt"> * @param endpoint The Open-Meteo API path segment (e.g., "gfs" → /v1/gfs)</span>
+<span class="line-num"> 9</span><span class="cmt"> * @param description Short description of the model's strength</span>
+<span class="line-num">10</span><span class="cmt"> * @param source Organization that produces this model</span>
+<span class="line-num">11</span><span class="cmt"> * @param supportsCurrent Whether the endpoint supports the "current" query param</span>
+<span class="line-num">12</span><span class="cmt"> * @param supportsPastDays Whether the endpoint supports the "past_days" query param</span>
+<span class="line-num">13</span><span class="cmt"> * @param advanced If true, only shown in Advanced Mode (models that may have quirks or less data)</span>
+<span class="line-num">14</span><span class="cmt"> */</span>
+<span class="line-num">15</span><span class="kw">enum class</span> <span class="tp">ForecastModel</span>(
+<span class="line-num">16</span>    <span class="kw">val</span> displayName: <span class="tp">String</span>,
+<span class="line-num">17</span>    <span class="kw">val</span> endpoint: <span class="tp">String</span>,
+<span class="line-num">18</span>    <span class="kw">val</span> description: <span class="tp">String</span>,
+<span class="line-num">19</span>    <span class="kw">val</span> source: <span class="tp">String</span>,
+<span class="line-num">20</span>    <span class="kw">val</span> supportsCurrent: <span class="tp">Boolean</span> = <span class="kw">true</span>,
+<span class="line-num">21</span>    <span class="kw">val</span> supportsPastDays: <span class="tp">Boolean</span> = <span class="kw">true</span>,
+<span class="line-num">22</span>    <span class="kw">val</span> advanced: <span class="tp">Boolean</span> = <span class="kw">false</span>,
+<span class="line-num">23</span>) {
+<span class="line-num">24</span>    <span class="cmt">/** Open-Meteo's own best-match blend — the default */</span>
+<span class="line-num">25</span>    <span class="tp">BEST_MATCH</span>(
+<span class="line-num">26</span>        displayName = <span class="str">"Best Match"</span>,
+<span class="line-num">27</span>        endpoint = <span class="str">"forecast"</span>,
+<span class="line-num">28</span>        description = <span class="str">"Open-Meteo's optimized blend"</span>,
+<span class="line-num">29</span>        source = <span class="str">"Open-Meteo"</span>,
+<span class="line-num">30</span>    ),
+<span class="line-num">31</span>    <span class="tp">GFS</span>(
+<span class="line-num">32</span>        displayName = <span class="str">"GFS"</span>,
+<span class="line-num">33</span>        endpoint = <span class="str">"gfs"</span>,
+<span class="line-num">34</span>        description = <span class="str">"US global model, 16-day"</span>,
+<span class="line-num">35</span>        source = <span class="str">"NOAA"</span>,
+<span class="line-num">36</span>    ),
+<span class="line-num">37</span>    <span class="tp">ECMWF</span>(
+<span class="line-num">38</span>        displayName = <span class="str">"ECMWF"</span>,
+<span class="line-num">39</span>        endpoint = <span class="str">"ecmwf"</span>,
+<span class="line-num">40</span>        description = <span class="str">"Best global model"</span>,
+<span class="line-num">41</span>        source = <span class="str">"European Centre"</span>,
+<span class="line-num">42</span>        supportsCurrent = <span class="kw">false</span>,
+<span class="line-num">43</span>        supportsPastDays = <span class="kw">false</span>,
+<span class="line-num">44</span>    ),
+<span class="line-num">45</span>    <span class="tp">ICON</span>(
+<span class="line-num">46</span>        displayName = <span class="str">"ICON"</span>,
+<span class="line-num">47</span>        endpoint = <span class="str">"dwd-icon"</span>,
+<span class="line-num">48</span>        description = <span class="str">"German global model"</span>,
+<span class="line-num">49</span>        source = <span class="str">"DWD"</span>,
+<span class="line-num">50</span>    ),
+<span class="line-num">51</span>    <span class="tp">GEM</span>(
+<span class="line-num">52</span>        displayName = <span class="str">"GEM"</span>,
+<span class="line-num">53</span>        endpoint = <span class="str">"gem"</span>,
+<span class="line-num">54</span>        description = <span class="str">"Canadian model"</span>,
+<span class="line-num">55</span>        source = <span class="str">"Environment Canada"</span>,
+<span class="line-num">56</span>    ),
+<span class="line-num">57</span>    <span class="tp">JMA</span>(
+<span class="line-num">58</span>        displayName = <span class="str">"JMA"</span>,
+<span class="line-num">59</span>        endpoint = <span class="str">"jma"</span>,
+<span class="line-num">60</span>        description = <span class="str">"Japanese model"</span>,
+<span class="line-num">61</span>        source = <span class="str">"JMA"</span>,
+<span class="line-num">62</span>        advanced = <span class="kw">true</span>,
+<span class="line-num">63</span>    ),
+<span class="line-num">64</span>    <span class="tp">MET_NORWAY</span>(
+<span class="line-num">65</span>        displayName = <span class="str">"MET Norway"</span>,
+<span class="line-num">66</span>        endpoint = <span class="str">"metno"</span>,
+<span class="line-num">67</span>        description = <span class="str">"High-res Nordic model"</span>,
+<span class="line-num">68</span>        source = <span class="str">"Norwegian Met"</span>,
+<span class="line-num">69</span>        supportsPastDays = <span class="kw">false</span>,
+<span class="line-num">70</span>        advanced = <span class="kw">true</span>,
+<span class="line-num">71</span>    ),
+<span class="line-num">72</span>    <span class="tp">ARPEGE</span>(
+<span class="line-num">73</span>        displayName = <span class="str">"ARPEGE"</span>,
+<span class="line-num">74</span>        endpoint = <span class="str">"meteofrance"</span>,
+<span class="line-num">75</span>        description = <span class="str">"French global model"</span>,
+<span class="line-num">76</span>        source = <span class="str">"M&eacute;t&eacute;o-France"</span>,
+<span class="line-num">77</span>        advanced = <span class="kw">true</span>,
+<span class="line-num">78</span>    ),
+<span class="line-num">79</span>    ;
+<span class="line-num">80</span>
+<span class="line-num">81</span>    <span class="kw">companion object</span> {
+<span class="line-num">82</span>        <span class="cmt">/** Models used for confidence calculation — the 3 big global models */</span>
+<span class="line-num">83</span>        <span class="kw">val</span> CONFIDENCE_MODELS = <span class="fn">listOf</span>(<span class="tp">GFS</span>, <span class="tp">ECMWF</span>, <span class="tp">ICON</span>)
+<span class="line-num">84</span>
+<span class="line-num">85</span>        <span class="kw">fun</span> <span class="fn">fromEndpoint</span>(endpoint: <span class="tp">String</span>): <span class="tp">ForecastModel</span> =
+<span class="line-num">86</span>            entries.<span class="fn">firstOrNull</span> { it.endpoint == endpoint } <span class="kw">?:</span> <span class="tp">BEST_MATCH</span>
+<span class="line-num">87</span>    }
+<span class="line-num">88</span>}</pre>
+</div>
+
+<!-- ===== SEARCH ===== -->
+<h2>Concepts</h2>
+<input type="text" class="search-box" id="conceptSearch" placeholder="Search concepts..." oninput="filterConcepts()">
+
+<!-- ===== CONCEPT 1: Kotlin Enums with Properties ===== -->
+<details class="concept-section" open>
+<summary>Kotlin Enums with Properties</summary>
+<div class="detail-content">
+<p>If you have used C enums, you know them as a simple mapping of names to integers:</p>
+
+<div class="inline-code">
+<span class="cmt">// C approach: an enum is just numbered constants</span><br>
+<span class="kw">typedef enum</span> { BEST_MATCH, GFS, ECMWF, ICON } ForecastModel;<br><br>
+<span class="cmt">// To attach data, you need parallel arrays</span><br>
+<span class="kw">static const char</span>* model_names[] = { <span class="str">"Best Match"</span>, <span class="str">"GFS"</span>, <span class="str">"ECMWF"</span>, <span class="str">"ICON"</span> };<br>
+<span class="kw">static const char</span>* model_endpoints[] = { <span class="str">"forecast"</span>, <span class="str">"gfs"</span>, <span class="str">"ecmwf"</span>, <span class="str">"dwd-icon"</span> };<br>
+<span class="cmt">// Easy to get the arrays out of sync...</span>
+</div>
+
+<p>Kotlin's <code>enum class</code> is fundamentally different. Each enum variant is a <strong>full object</strong> that can carry its own properties and methods. The constructor parameters declared in the <code>enum class</code> header become properties on every variant:</p>
+
+<div class="inline-code">
+<span class="kw">enum class</span> <span class="tp">ForecastModel</span>(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">val</span> displayName: <span class="tp">String</span>,  <span class="cmt">// every variant MUST provide this</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">val</span> endpoint: <span class="tp">String</span>,<br>
+)
+</div>
+
+<p>Then each variant calls that constructor like any other object instantiation:</p>
+
+<div class="inline-code">
+<span class="tp">GFS</span>(displayName = <span class="str">"GFS"</span>, endpoint = <span class="str">"gfs"</span>)
+</div>
+
+<p>Now <code>ForecastModel.GFS.displayName</code> returns <code>"GFS"</code> and <code>ForecastModel.GFS.endpoint</code> returns <code>"gfs"</code>. No parallel arrays, no way for things to get out of sync. The compiler forces every variant to supply all required properties.</p>
+
+<div class="callout callout-c">
+  <div class="callout-label">C Comparison</div>
+  <p>Think of Kotlin enum variants as <code>const struct</code> instances that are compile-time known and limited to a fixed set. C enums are just <code>int</code> aliases; Kotlin enums are singleton objects with behavior.</p>
+</div>
+</div>
+</details>
+
+<!-- ===== CONCEPT 2: Named Parameters and Default Values ===== -->
+<details class="concept-section">
+<summary>Named Parameters and Default Values</summary>
+<div class="detail-content">
+<p>Look at the constructor for <code>ForecastModel</code>:</p>
+
+<div class="inline-code">
+<span class="kw">val</span> supportsCurrent: <span class="tp">Boolean</span> = <span class="kw">true</span>,<br>
+<span class="kw">val</span> supportsPastDays: <span class="tp">Boolean</span> = <span class="kw">true</span>,<br>
+<span class="kw">val</span> advanced: <span class="tp">Boolean</span> = <span class="kw">false</span>,
+</div>
+
+<p>The <code>= true</code> and <code>= false</code> are <strong>default parameter values</strong>. If a variant does not specify these, it gets the defaults. Most models support current weather and past days, and most are not advanced, so the defaults handle the common case.</p>
+
+<p>Compare the GFS entry (uses all defaults for the booleans) with ECMWF (overrides two of them):</p>
+
+<div class="inline-code">
+<span class="cmt">// GFS: supportsCurrent=true, supportsPastDays=true, advanced=false (all defaults)</span><br>
+<span class="tp">GFS</span>(displayName = <span class="str">"GFS"</span>, endpoint = <span class="str">"gfs"</span>, ...)<br><br>
+<span class="cmt">// ECMWF: must override two defaults</span><br>
+<span class="tp">ECMWF</span>(... supportsCurrent = <span class="kw">false</span>, supportsPastDays = <span class="kw">false</span>)
+</div>
+
+<p>The <strong>named parameters</strong> (<code>supportsCurrent = false</code>) make it immediately clear what is being set. Without names, you would have a confusing list of booleans:</p>
+
+<div class="inline-code">
+<span class="cmt">// Without named params — what do these booleans mean?</span><br>
+<span class="tp">ECMWF</span>(<span class="str">"ECMWF"</span>, <span class="str">"ecmwf"</span>, <span class="str">"Best global model"</span>, <span class="str">"European Centre"</span>, <span class="kw">false</span>, <span class="kw">false</span>)<br><br>
+<span class="cmt">// With named params — self-documenting</span><br>
+<span class="tp">ECMWF</span>(... supportsCurrent = <span class="kw">false</span>, supportsPastDays = <span class="kw">false</span>)
+</div>
+
+<div class="callout callout-c">
+  <div class="callout-label">C Comparison</div>
+  <p>C has no default parameters. The common workaround is either separate function overloads (not possible in C, only C++), sentinel values (pass <code>-1</code> to mean "use default"), or designated initializers in C99 structs (<code>.supportsCurrent = true</code>). Kotlin's named defaults are closer to C99 designated initializers but are enforced by the compiler and work on function calls, not just struct literals.</p>
+</div>
+</div>
+</details>
+
+<!-- ===== CONCEPT 3: Companion Objects ===== -->
+<details class="concept-section">
+<summary>Companion Objects</summary>
+<div class="detail-content">
+<p>At the bottom of the enum, inside the <code>companion object { }</code> block, you see two members: <code>CONFIDENCE_MODELS</code> and <code>fromEndpoint()</code>. A companion object holds things that belong to the <strong>type itself</strong> rather than to any specific variant.</p>
+
+<div class="inline-code">
+<span class="kw">companion object</span> {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">val</span> CONFIDENCE_MODELS = <span class="fn">listOf</span>(<span class="tp">GFS</span>, <span class="tp">ECMWF</span>, <span class="tp">ICON</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">fun</span> <span class="fn">fromEndpoint</span>(endpoint: <span class="tp">String</span>): <span class="tp">ForecastModel</span> = ...<br>
+}
+</div>
+
+<p>You call these through the type name: <code>ForecastModel.CONFIDENCE_MODELS</code> or <code>ForecastModel.fromEndpoint("gfs")</code>. You do not need an instance of <code>ForecastModel</code> to access them.</p>
+
+<div class="callout callout-c">
+  <div class="callout-label">C Comparison</div>
+  <p>Companion object members are like <code>static</code> functions and file-scope <code>const</code> variables in C. In a C header you might write <code>ForecastModel forecast_model_from_endpoint(const char* ep);</code> as a free function. Kotlin bundles these "class-level" utilities inside the type definition using <code>companion object</code>, keeping them namespaced and discoverable.</p>
+</div>
+
+<p>Every Kotlin class can have at most one companion object. It is a real object (it can implement interfaces, have init blocks, etc.), but for this file, think of it simply as "the static stuff."</p>
+</div>
+</details>
+
+<!-- ===== CONCEPT 4: Weather Forecast Models (BIG SECTION) ===== -->
+<details class="concept-section">
+<summary>Weather Forecast Models — Domain Knowledge</summary>
+<div class="detail-content">
+<p>This section is pure meteorology, not Kotlin. Understanding what these models <em>are</em> will help you make sense of why the code is structured the way it is.</p>
+
+<p>Numerical Weather Prediction (NWP) models are enormous physics simulations. Weather agencies around the world run them on supercomputers, dividing the atmosphere into a 3D grid and solving fluid dynamics equations forward in time. Different agencies make different tradeoffs in grid resolution, physics parameterizations, and data assimilation techniques. No single model is "best" everywhere for every forecast variable, which is why this app supports multiple models and why the confidence calculation compares three of them.</p>
+
+<div class="model-card">
+  <h4>Best Match (Open-Meteo Blend)</h4>
+  <div class="model-meta">
+    <span><strong>Endpoint:</strong> forecast</span>
+    <span><strong>Source:</strong> Open-Meteo</span>
+    <span><strong>Coverage:</strong> Global</span>
+  </div>
+  <p>This is not a weather model at all. It is Open-Meteo's own post-processing layer that picks the best available model for your location. For a U.S. location it might primarily use GFS and HRRR; for a European location it blends ECMWF and ICON data. The selection algorithm considers forecast hour, variable, and geographic coverage.</p>
+  <p>Best Match is the safest default for a general-purpose weather app because the user does not need to know which model is best for their region. The tradeoff is that you lose transparency: you cannot tell the user exactly which model produced a given data point. That is why the app also lets power users select a specific model.</p>
+  <p>Best Match supports all query parameters (current weather, past days) because Open-Meteo ensures its blend always covers the full API surface.</p>
+</div>
+
+<div class="model-card">
+  <h4>GFS (Global Forecast System)</h4>
+  <div class="model-meta">
+    <span><strong>Endpoint:</strong> gfs</span>
+    <span><strong>Source:</strong> NOAA (USA)</span>
+    <span><strong>Resolution:</strong> ~13 km (0.25&deg;) global, ~3 km HRRR nested over CONUS</span>
+    <span><strong>Forecast range:</strong> 16 days</span>
+    <span><strong>Runs:</strong> 4x daily (00, 06, 12, 18 UTC)</span>
+  </div>
+  <p>GFS is run by NOAA's National Centers for Environmental Prediction (NCEP) and is arguably the most widely used global model in the world, in part because NOAA publishes all its data freely and openly. It covers the entire globe at roughly 13 km horizontal resolution, with higher-resolution nested grids like HRRR (High-Resolution Rapid Refresh) at ~3 km over the continental United States.</p>
+  <p>GFS runs four times per day, producing forecasts out to 16 days. The first 5 days are generally reliable; beyond day 7-8, skill drops off significantly (this is true of all global models due to the chaotic nature of weather). GFS is particularly strong for large-scale synoptic features: fronts, jet stream patterns, major storm systems. It is weaker at local-scale details like mountain valley winds or sea breeze timing.</p>
+  <p>In the context of this app, GFS is one of the three "confidence models" because it represents the American modeling perspective. When GFS, ECMWF, and ICON all agree on a forecast, you can have higher confidence in the prediction. When they diverge, the forecast is more uncertain.</p>
+</div>
+
+<div class="model-card">
+  <h4>ECMWF (European Centre for Medium-Range Weather Forecasts)</h4>
+  <div class="model-meta">
+    <span><strong>Endpoint:</strong> ecmwf</span>
+    <span><strong>Source:</strong> ECMWF (Europe, intergovernmental)</span>
+    <span><strong>Resolution:</strong> ~9 km (0.1&deg;)</span>
+    <span><strong>Forecast range:</strong> 10-15 days</span>
+    <span><strong>Runs:</strong> 2x daily (00, 12 UTC)</span>
+  </div>
+  <p>ECMWF is widely considered the most accurate global weather model. It is run by an intergovernmental organization funded by 35 European member states, headquartered in Reading, UK (with computing in Bologna, Italy). The model, formally called IFS (Integrated Forecasting System), runs at ~9 km resolution and uses some of the most sophisticated data assimilation techniques in the field, incorporating satellite, radiosonde, aircraft, and surface observations from around the world.</p>
+  <p>ECMWF's strength lies in medium-range forecasting (3-10 days), where it consistently outperforms other global models in verification scores. It is particularly good at predicting large-scale weather pattern changes several days in advance. Tropical cyclone track forecasts from ECMWF are often the most accurate globally.</p>
+  <p>Note the capability flags: <code>supportsCurrent = false</code> and <code>supportsPastDays = false</code>. Open-Meteo's ECMWF endpoint does not support the <code>current</code> query parameter (ECMWF output starts from the analysis time, not "now") and does not serve historical/past-days data through this endpoint. The repository must check these flags and omit those query parameters when calling the ECMWF endpoint, or the API will return an error.</p>
+</div>
+
+<div class="model-card">
+  <h4>ICON (Icosahedral Nonhydrostatic)</h4>
+  <div class="model-meta">
+    <span><strong>Endpoint:</strong> dwd-icon</span>
+    <span><strong>Source:</strong> DWD (Deutscher Wetterdienst, Germany)</span>
+    <span><strong>Resolution:</strong> ~13 km global, ~7 km Europe, ~2.2 km Germany</span>
+    <span><strong>Forecast range:</strong> 7.5 days (global), 5 days (EU nest)</span>
+    <span><strong>Runs:</strong> 4x daily</span>
+  </div>
+  <p>ICON is run by Germany's national weather service (DWD). Its name comes from its unusual grid: instead of a traditional latitude-longitude grid, ICON uses an icosahedral triangular mesh, which avoids the pole singularity problem and gives more uniform resolution across the globe. This is a genuinely different mathematical approach from GFS and ECMWF, making it a valuable independent perspective for ensemble/confidence work.</p>
+  <p>ICON operates in a nested configuration. The global model runs at ~13 km, an intermediate European nest runs at ~7 km, and a high-resolution Germany nest runs at ~2.2 km. For users in Central Europe, ICON often provides the best fine-scale detail. For the rest of the world, ICON's global resolution is comparable to GFS.</p>
+  <p>DWD publishes ICON data openly (similar to NOAA), which is one reason Open-Meteo includes it. It is the third "confidence model" because it provides a truly independent forecast from a different agency, different data assimilation system, and different grid structure than GFS or ECMWF.</p>
+</div>
+
+<div class="model-card">
+  <h4>GEM (Global Environmental Multiscale)</h4>
+  <div class="model-meta">
+    <span><strong>Endpoint:</strong> gem</span>
+    <span><strong>Source:</strong> Environment and Climate Change Canada</span>
+    <span><strong>Resolution:</strong> ~15 km global, ~2.5 km regional (Canada)</span>
+    <span><strong>Forecast range:</strong> 10 days (global), 2 days (regional)</span>
+    <span><strong>Runs:</strong> 2x daily</span>
+  </div>
+  <p>GEM is Canada's operational weather model, run by the Canadian Meteorological Centre (CMC). The global configuration runs at ~15 km resolution, while a regional high-resolution nest covers Canada and the northern United States at ~2.5 km. GEM uses a Yin-Yang grid (two overlapping patches) for its global domain, another unique grid approach.</p>
+  <p>GEM is particularly strong for Canadian and high-latitude weather, including Arctic conditions and heavy snowfall events. For U.S. users, GEM provides a useful comparison to GFS, especially for weather systems tracking through central and eastern North America that originate in Canadian airspace. It is not in the CONFIDENCE_MODELS list because it is generally considered a step below the "big three" in global verification scores, but it is a solid model worth offering as an option.</p>
+</div>
+
+<div class="model-card">
+  <h4>JMA (Japan Meteorological Agency)</h4>
+  <div class="model-meta">
+    <span><strong>Endpoint:</strong> jma</span>
+    <span><strong>Source:</strong> JMA (Japan)</span>
+    <span><strong>Resolution:</strong> ~13 km global, ~5 km regional (Japan/West Pacific)</span>
+    <span><strong>Forecast range:</strong> 11 days (global)</span>
+    <span><strong>Runs:</strong> 4x daily</span>
+    <span><strong>Flag:</strong> advanced = true</span>
+  </div>
+  <p>JMA's Global Spectral Model (GSM) runs at ~13 km resolution globally with a high-resolution regional nest over Japan and the Western Pacific. JMA is a specialized center for typhoon forecasting and is the Regional Specialized Meteorological Centre (RSMC) for the Northwest Pacific, meaning it is the official authority for naming and tracking typhoons in that basin.</p>
+  <p>The model is marked <code>advanced = true</code> because its primary strengths are regional. For users outside East Asia and the Western Pacific, JMA offers less benefit over the big three. However, for users in Japan, Korea, or anywhere affected by Pacific weather systems, JMA can be the most accurate option. The advanced flag hides it from casual users while keeping it available for power users who know what they want.</p>
+</div>
+
+<div class="model-card">
+  <h4>MET Norway (Norwegian Meteorological Institute)</h4>
+  <div class="model-meta">
+    <span><strong>Endpoint:</strong> metno</span>
+    <span><strong>Source:</strong> Norwegian Meteorological Institute</span>
+    <span><strong>Resolution:</strong> ~1 km (Scandinavia), ~2.5 km (Nordic region)</span>
+    <span><strong>Forecast range:</strong> 2-3 days</span>
+    <span><strong>Runs:</strong> Multiple times daily</span>
+    <span><strong>Flags:</strong> supportsPastDays = false, advanced = true</span>
+  </div>
+  <p>MET Norway runs several high-resolution models focused on the Nordic countries (Norway, Sweden, Finland, Denmark, Iceland). The flagship is a 1 km resolution model over Norwegian territory, which is particularly important because Norway's complex fjord-and-mountain terrain creates highly localized weather patterns that coarser global models miss entirely.</p>
+  <p>The model excels at precipitation type (rain vs. snow), coastal wind effects, and mountain weather in Scandinavia. Its short forecast range (2-3 days) reflects the reality that high-resolution models cannot be run far into the future due to computational cost and chaotic error growth.</p>
+  <p>Two flags are set: <code>supportsPastDays = false</code> because the endpoint does not serve historical data, and <code>advanced = true</code> because the model is only useful for Nordic locations. Showing it to a user in Texas would be confusing.</p>
+</div>
+
+<div class="model-card">
+  <h4>ARPEGE (Action de Recherche Petite Echelle Grande Echelle)</h4>
+  <div class="model-meta">
+    <span><strong>Endpoint:</strong> meteofrance</span>
+    <span><strong>Source:</strong> M&eacute;t&eacute;o-France</span>
+    <span><strong>Resolution:</strong> ~5 km (France), ~10 km (Europe), stretches to ~60 km globally</span>
+    <span><strong>Forecast range:</strong> 4 days</span>
+    <span><strong>Runs:</strong> 4x daily</span>
+    <span><strong>Flag:</strong> advanced = true</span>
+  </div>
+  <p>ARPEGE is France's operational model, run by M&eacute;t&eacute;o-France. Its name translates roughly to "Research Action on Small and Large Scales." ARPEGE uses a stretched-grid technique: the grid is very fine (~5 km) over France and gradually stretches to coarser resolution (~60 km) on the opposite side of the globe. This gives France-focused detail without the computational cost of running the entire globe at 5 km.</p>
+  <p>For users in France and Western Europe, ARPEGE provides excellent fine-scale forecasts. The model is particularly good at Mediterranean weather, mistral wind events, and Atlantic storm impacts on the French coast. Its companion model AROME provides even higher resolution (~1.3 km) over France but is not separately exposed through Open-Meteo.</p>
+  <p>Marked <code>advanced = true</code> because its stretched-grid approach means quality degrades significantly outside Europe. A user in North America would get ~60 km resolution from ARPEGE, which is much coarser than the ~13 km they would get from GFS.</p>
+</div>
+
+</div>
+</details>
+
+<!-- ===== CONCEPT 5: Capability Flags Pattern ===== -->
+<details class="concept-section">
+<summary>Capability Flags Pattern</summary>
+<div class="detail-content">
+<p>Three boolean properties act as <strong>capability flags</strong>: <code>supportsCurrent</code>, <code>supportsPastDays</code>, and <code>advanced</code>. This is a simple but important pattern.</p>
+
+<p><strong>The problem:</strong> Open-Meteo exposes all weather models through endpoints with the same response format. You send the same query parameters and get back the same JSON structure regardless of which model you choose. But there is a catch: not every endpoint supports every query parameter. ECMWF does not support the <code>&amp;current=...</code> parameter. MET Norway does not support <code>&amp;past_days=...</code>. If you send an unsupported parameter, the API returns an error.</p>
+
+<p><strong>The solution:</strong> Encode each model's capabilities directly on the enum variant. When the repository builds an API request, it checks these flags:</p>
+
+<div class="inline-code">
+<span class="cmt">// In WeatherRepository (pseudocode):</span><br>
+<span class="kw">val</span> params = buildMap {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;put(<span class="str">"latitude"</span>, lat)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;put(<span class="str">"longitude"</span>, lon)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> (model.supportsCurrent) put(<span class="str">"current"</span>, currentVars)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> (model.supportsPastDays) put(<span class="str">"past_days"</span>, <span class="str">"1"</span>)<br>
+}
+</div>
+
+<p>The <code>advanced</code> flag controls UI visibility. A settings screen might show only non-advanced models by default:</p>
+
+<div class="inline-code">
+<span class="kw">val</span> visibleModels = <span class="tp">ForecastModel</span>.entries<br>
+&nbsp;&nbsp;&nbsp;&nbsp;.filter { !it.advanced || showAdvanced }
+</div>
+
+<div class="callout callout-c">
+  <div class="callout-label">C Comparison</div>
+  <p>In C, you would typically handle this with bitflags: <code>#define SUPPORTS_CURRENT (1 &lt;&lt; 0)</code> and <code>#define SUPPORTS_PAST_DAYS (1 &lt;&lt; 1)</code>, then store a single <code>uint8_t flags</code> per model. Kotlin's approach of separate named booleans with defaults is more verbose but dramatically more readable. You never have to look up what bit 0 means.</p>
+</div>
+</div>
+</details>
+
+<!-- ===== CONCEPT 6: Confidence Calculation Strategy ===== -->
+<details class="concept-section">
+<summary>Confidence Calculation Strategy</summary>
+<div class="detail-content">
+<p>The companion object defines:</p>
+
+<div class="inline-code">
+<span class="kw">val</span> CONFIDENCE_MODELS = <span class="fn">listOf</span>(<span class="tp">GFS</span>, <span class="tp">ECMWF</span>, <span class="tp">ICON</span>)
+</div>
+
+<p>This is a curated list of three global models from three different agencies (NOAA, ECMWF, DWD) used to calculate <strong>forecast confidence</strong> for the user. The idea is simple and powerful: if three independently developed models, using different physics, different data assimilation, and different grids, all predict similar weather, you can be fairly confident in that forecast. If they disagree, the forecast is more uncertain.</p>
+
+<p><strong>Why these three?</strong></p>
+<ul style="margin:0.5rem 0 0.75rem 1.5rem">
+  <li><strong>Independence:</strong> They are run by three different organizations in three different countries with different funding, different scientific traditions, and different code bases.</li>
+  <li><strong>Global coverage:</strong> All three cover the entire planet, so the comparison works for any user location.</li>
+  <li><strong>Quality:</strong> These are the top three global models by verification scores. Adding a fourth (like GEM) would add noise without improving the signal.</li>
+  <li><strong>Availability:</strong> All three are freely available through Open-Meteo.</li>
+</ul>
+
+<p>In practice, the app might fetch forecasts from all three and compute something like: "high temperature for Thursday is 78F from GFS, 79F from ECMWF, and 77F from ICON" (high confidence: they agree within 2 degrees) versus "high temperature is 85F from GFS, 72F from ECMWF, 78F from ICON" (low confidence: 13-degree spread). The exact algorithm lives in the repository/viewmodel layer.</p>
+
+<p><code>listOf()</code> creates an immutable Kotlin <code>List</code>. It cannot be modified after creation (no add, remove, or set). This is intentional: the set of confidence models is a fixed architectural decision, not something that should change at runtime.</p>
+</div>
+</details>
+
+<!-- ===== CONCEPT 7: fromEndpoint() Lookup ===== -->
+<details class="concept-section">
+<summary><code>fromEndpoint()</code> Lookup — Factory Pattern</summary>
+<div class="detail-content">
+<div class="inline-code">
+<span class="kw">fun</span> <span class="fn">fromEndpoint</span>(endpoint: <span class="tp">String</span>): <span class="tp">ForecastModel</span> =<br>
+&nbsp;&nbsp;&nbsp;&nbsp;entries.<span class="fn">firstOrNull</span> { it.endpoint == endpoint } <span class="kw">?:</span> <span class="tp">BEST_MATCH</span>
+</div>
+
+<p>This is a <strong>factory function</strong> that converts a string back into the enum. It is called when loading the user's saved model preference from persistent storage (PreferencesStore). The user selects "ECMWF" in settings, the app saves the string <code>"ecmwf"</code> to disk, and on next launch, <code>fromEndpoint("ecmwf")</code> recovers <code>ForecastModel.ECMWF</code>.</p>
+
+<p>Let's break down the chained calls:</p>
+
+<p><strong><code>entries</code></strong> — a built-in property on every Kotlin enum that returns a list of all variants, in declaration order. Like <code>ForecastModel.values()</code> but returns a <code>List</code> instead of an array. (<code>entries</code> was added in Kotlin 1.9 as the preferred replacement for <code>values()</code>.)</p>
+
+<p><strong><code>.firstOrNull { it.endpoint == endpoint }</code></strong> — iterates through all entries and returns the first one where the lambda <code>{ it.endpoint == endpoint }</code> is true. If no match is found, returns <code>null</code>. The <code>it</code> keyword is Kotlin's implicit name for a single lambda parameter.</p>
+
+<p><strong><code>?: BEST_MATCH</code></strong> — the <strong>Elvis operator</strong>. If the left side is <code>null</code> (no model matched), use <code>BEST_MATCH</code> as the fallback. Named after Elvis Presley's hairstyle (tilt your head and look at <code>?:</code>).</p>
+
+<div class="callout callout-c">
+  <div class="callout-label">C Comparison</div>
+  <p>The C equivalent would be a function that loops through an array of structs comparing strings:</p>
+  <div class="inline-code" style="margin-top:0.5rem">
+<span class="tp">ForecastModel</span> <span class="fn">forecast_model_from_endpoint</span>(<span class="kw">const char</span>* ep) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; MODEL_COUNT; i++) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> (strcmp(models[i].endpoint, ep) == <span class="num">0</span>) <span class="kw">return</span> models[i];<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> BEST_MATCH; <span class="cmt">// fallback</span><br>
+}
+  </div>
+  <p style="margin-top:0.75rem">The Kotlin version does the same thing in one expression. <code>firstOrNull</code> is the loop, the lambda is the comparison, and <code>?:</code> is the fallback return.</p>
+</div>
+</div>
+</details>
+
+<!-- ===== CONCEPT 8: Trailing Comma and Semicolon ===== -->
+<details class="concept-section">
+<summary>The Trailing Comma and Semicolon</summary>
+<div class="detail-content">
+<p>Two punctuation details that might look strange:</p>
+
+<h3>The semicolon on line 79</h3>
+
+<div class="inline-code">
+&nbsp;&nbsp;&nbsp;&nbsp;),<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">;</span>  <span class="cmt">// &lt;-- this semicolon</span><br><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">companion object</span> { ... }
+</div>
+
+<p>In Kotlin enum classes, if you have any members (functions, companion objects, properties) after the enum variants, you <strong>must</strong> separate the variants from the members with a semicolon. It tells the compiler "the list of variants ends here; what follows are class members." If an enum has no companion object or methods, the semicolon is optional.</p>
+
+<h3>Trailing commas everywhere</h3>
+
+<p>Notice that every parameter list and every enum variant ends with a comma, even the last one:</p>
+
+<div class="inline-code">
+<span class="kw">val</span> advanced: <span class="tp">Boolean</span> = <span class="kw">false</span><span class="str">,</span>  <span class="cmt">// trailing comma after last param</span><br>
+) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="tp">ARPEGE</span>(...)<span class="str">,</span>  <span class="cmt">// trailing comma after last variant</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;;
+</div>
+
+<p>This is <strong>idiomatic Kotlin</strong> and is recommended by the official style guide. The reason is purely practical: it makes version control diffs cleaner. When you add a new parameter or enum variant, the diff shows only the new line added, not the previous line being modified to add a comma. In a C project you have likely seen this exact annoyance when adding items to an initializer list.</p>
+
+<div class="callout callout-c">
+  <div class="callout-label">C Comparison</div>
+  <p>C99 and later also allow trailing commas in initializer lists and enum definitions. Most C compilers accept them. But in C it is stylistically less common. In Kotlin it is the expected convention, enforced by formatters and linters.</p>
+</div>
+</div>
+</details>
+
+<!-- ===== ALIEN SYNTAX REFERENCE (floating panel) ===== -->
+<h2>Connections</h2>
+
+<div class="connections">
+  <h3>Related Files</h3>
+  <ul style="list-style:none;padding:0">
+    <li style="margin-bottom:0.5rem"><a href="../../../../../../../../education/app/src/main/java/com/lucasvanhoever/weather/data/repository/WeatherRepository.html">WeatherRepository.html</a> — uses <code>ForecastModel</code> to route API calls, checks capability flags to build query params</li>
+    <li style="margin-bottom:0.5rem"><a href="../../../../../../../../education/app/src/main/java/com/lucasvanhoever/weather/ui/main/WeatherViewModel.html">WeatherViewModel.html</a> — holds the currently selected <code>ForecastModel</code> in a <code>StateFlow</code></li>
+    <li style="margin-bottom:0.5rem"><a href="../../../../../../../../education/app/src/main/java/com/lucasvanhoever/weather/data/repository/PreferencesStore.html">PreferencesStore.html</a> — persists the user's model choice as an endpoint string, uses <code>fromEndpoint()</code> to restore it</li>
+    <li style="margin-bottom:0.5rem"><a href="../../../../../../../../education/app/src/main/java/com/lucasvanhoever/weather/data/api/OpenMeteoService.html">OpenMeteoService.html</a> — Retrofit interface where <code>endpoint</code> is used in a <code>@Path</code> annotation to build the URL</li>
+  </ul>
+</div>
+
+</div><!-- end container -->
+
+<!-- ===== FLOATING ALIEN SYNTAX BUTTON + PANEL ===== -->
+<button class="alien-toggle" id="alienToggle" onclick="toggleAlienPanel()" title="Alien Syntax Reference">?</button>
+
+<div class="alien-panel" id="alienPanel">
+  <h3>Alien Syntax Quick Reference</h3>
+  <table class="syntax-ref">
+    <tr><th>Kotlin</th><th>C Equivalent</th><th>What it does</th></tr>
+    <tr>
+      <td>enum class</td>
+      <td>typedef enum + struct</td>
+      <td>Enum where each variant is a full object with properties</td>
+    </tr>
+    <tr>
+      <td>val x: Type</td>
+      <td>const Type x</td>
+      <td>Immutable property declaration with explicit type</td>
+    </tr>
+    <tr>
+      <td>companion object</td>
+      <td>static</td>
+      <td>Block for type-level (not instance-level) members</td>
+    </tr>
+    <tr>
+      <td>listOf(a, b)</td>
+      <td>const arr[] = {a, b}</td>
+      <td>Creates an immutable list</td>
+    </tr>
+    <tr>
+      <td>entries</td>
+      <td>values array</td>
+      <td>List of all enum variants in declaration order</td>
+    </tr>
+    <tr>
+      <td>firstOrNull { }</td>
+      <td>for + if + break</td>
+      <td>Find first element matching the lambda, or null</td>
+    </tr>
+    <tr>
+      <td>?:</td>
+      <td>x != NULL ? x : default</td>
+      <td>Elvis operator: use left side if non-null, else right side</td>
+    </tr>
+    <tr>
+      <td>= true</td>
+      <td><em>(no equivalent)</em></td>
+      <td>Default parameter value; caller can omit this argument</td>
+    </tr>
+    <tr>
+      <td>trailing comma</td>
+      <td>trailing comma (C99)</td>
+      <td>Comma after last item in a list; makes diffs cleaner</td>
+    </tr>
+  </table>
+</div>
+
+<script>
+// Copy button
+function copyCode(btn) {
+  const pre = btn.closest('.source-block').querySelector('pre');
+  const lines = pre.innerText.split('\n').map(line => line.replace(/^\s*\d+\s?/, '')).join('\n');
+  navigator.clipboard.writeText(lines).then(() => {
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 1500);
+  });
+}
+
+// Search/filter concepts
+function filterConcepts() {
+  const query = document.getElementById('conceptSearch').value.toLowerCase();
+  document.querySelectorAll('.concept-section').forEach(section => {
+    const text = section.textContent.toLowerCase();
+    section.style.display = text.includes(query) ? '' : 'none';
+  });
+}
+
+// Floating alien syntax panel toggle
+function toggleAlienPanel() {
+  document.getElementById('alienPanel').classList.toggle('visible');
+}
+
+// Close alien panel when clicking outside
+document.addEventListener('click', function(e) {
+  const panel = document.getElementById('alienPanel');
+  const toggle = document.getElementById('alienToggle');
+  if (!panel.contains(e.target) && !toggle.contains(e.target)) {
+    panel.classList.remove('visible');
+  }
+});
+
+// Smooth scroll for anchor links
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', function(e) {
+    e.preventDefault();
+    document.querySelector(this.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+  });
+});
+</script>
+
+</body>
+</html>

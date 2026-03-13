@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>libs.versions.toml — Education</title>
+<style>
+  :root{--bg-primary:#1a1a2e;--bg-secondary:#16213e;--bg-card:#1e2a45;--bg-code:#0f1923;--text-primary:#e0e0e0;--text-secondary:#a0a0b8;--text-muted:#6b7280;--accent:#4fc3f7;--accent-dim:#2a6f8f;--keyword:#c792ea;--string:#c3e88d;--comment:#6b7280;--type:#80cbc4;--number:#f78c6c;--function:#82aaff;--annotation:#ffcb6b;--border:#2a3a5c;--success:#c3e88d;--warning:#ffcb6b;--line-num:#4a5568}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg-primary);color:var(--text-primary);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.7;padding:2rem 1rem}
+  .container{max-width:900px;margin:0 auto}
+  h1{font-size:2rem;color:var(--accent);margin-bottom:0.25rem}
+  .file-path{color:var(--text-muted);font-size:0.85rem;font-family:monospace;margin-bottom:0.5rem}
+  .summary{color:var(--text-secondary);font-size:1.05rem;margin-bottom:2rem;border-bottom:2px solid var(--accent-dim);padding-bottom:1rem}
+  h2{font-size:1.4rem;color:var(--accent);margin:2rem 0 0.75rem}
+  p{margin-bottom:0.75rem}
+  a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+  code{font-family:'Cascadia Code','Fira Code','JetBrains Mono',Consolas,monospace;background:var(--bg-code);padding:0.15rem 0.4rem;border-radius:3px;font-size:0.88em}
+  .prereq{background:var(--bg-card);border-left:4px solid var(--accent);padding:1rem 1.25rem;border-radius:0 8px 8px 0;margin-bottom:2rem}
+  .prereq-title{font-weight:600;color:var(--accent);margin-bottom:0.3rem}
+  .source-block{position:relative;background:var(--bg-code);border:1px solid var(--border);border-radius:8px;margin:1.5rem 0;overflow:hidden}
+  .source-header{background:var(--bg-secondary);padding:0.5rem 1rem;font-size:0.85rem;color:var(--text-secondary);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+  .source-block pre{padding:1rem 1.25rem;overflow-x:auto;font-family:'Cascadia Code','Fira Code','JetBrains Mono',Consolas,monospace;font-size:0.85rem;line-height:1.7}
+  .copy-btn{background:var(--bg-card);color:var(--text-secondary);border:1px solid var(--border);border-radius:4px;padding:0.2rem 0.5rem;font-size:0.75rem;cursor:pointer}.copy-btn:hover{background:var(--accent-dim);color:#fff}
+  .kw{color:var(--keyword)}.str{color:var(--string)}.cmt{color:var(--comment);font-style:italic}.tp{color:var(--type)}.num{color:var(--number)}.fn{color:var(--function)}.ann{color:var(--annotation)}
+  .line-num{display:inline-block;width:2rem;text-align:right;padding-right:1rem;color:var(--line-num);user-select:none}
+  details{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;margin:1rem 0;overflow:hidden}
+  summary{padding:0.75rem 1.25rem;cursor:pointer;font-weight:600;color:var(--text-primary);user-select:none;list-style:none;display:flex;align-items:center;gap:0.5rem}
+  summary::before{content:'\25B6';font-size:0.7rem;color:var(--accent);transition:transform 0.2s}
+  details[open]>summary::before{transform:rotate(90deg)}
+  summary:hover{background:rgba(79,195,247,0.05)}
+  .detail-content{padding:0 1.25rem 1.25rem;border-top:1px solid var(--border)}
+  .code-block{position:relative;background:var(--bg-code);border:1px solid var(--border);border-radius:8px;margin:0.75rem 0;overflow:hidden}
+  .code-block pre{padding:0.75rem 1rem;overflow-x:auto;font-family:'Cascadia Code','Fira Code','JetBrains Mono',Consolas,monospace;font-size:0.85rem;line-height:1.6}
+  .callout{padding:1rem 1.25rem;border-radius:8px;margin:1rem 0}
+  .callout-c{background:rgba(255,203,107,0.08);border-left:4px solid var(--warning)}
+  .callout-c .callout-label{color:var(--warning);font-weight:600;margin-bottom:0.3rem}
+  .callout-tip{background:rgba(195,232,141,0.08);border-left:4px solid var(--success)}
+  .callout-tip .callout-label{color:var(--success);font-weight:600;margin-bottom:0.3rem}
+  .flow-diagram{background:var(--bg-code);border:1px solid var(--border);border-radius:8px;padding:1.5rem;margin:1rem 0;font-family:monospace;font-size:0.85rem;line-height:2;color:var(--text-secondary)}
+  .flow-box{display:inline-block;border:1px solid var(--accent-dim);border-radius:6px;padding:0.2rem 0.6rem;color:var(--accent)}
+  .flow-arrow{color:var(--text-muted);margin:0 0.3rem}
+  .connections{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:1rem 1.25rem;margin-top:2rem}
+  .connections h3{color:var(--accent);margin-bottom:0.5rem}
+  .connections li{margin-bottom:0.4rem;color:var(--text-secondary)}
+  @media(max-width:600px){body{padding:1rem 0.5rem}h1{font-size:1.5rem}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>libs.versions.toml</h1>
+<div class="file-path">gradle/libs.versions.toml</div>
+<p class="summary">Central dependency catalog. Every library version, coordinate, and plugin is declared here once and referenced everywhere else by alias.</p>
+
+<div class="prereq">
+  <div class="prereq-title">Prerequisites</div>
+  No code prerequisites — this is a config file. But understanding <a href="../app/build.gradle.kts.html">build.gradle.kts</a> helps see how these aliases are consumed.
+</div>
+
+<h2>Full Source</h2>
+
+<div class="source-block">
+  <div class="source-header"><span>gradle/libs.versions.toml</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><span class="line-num"> 1</span><span class="kw">[versions]</span>
+<span class="line-num"> 2</span>agp = <span class="str">"9.1.0"</span>
+<span class="line-num"> 3</span>coreKtx = <span class="str">"1.10.1"</span>
+<span class="line-num"> 4</span>junit = <span class="str">"4.13.2"</span>
+<span class="line-num"> 5</span>junitVersion = <span class="str">"1.1.5"</span>
+<span class="line-num"> 6</span>espressoCore = <span class="str">"3.5.1"</span>
+<span class="line-num"> 7</span>lifecycleRuntimeKtx = <span class="str">"2.6.1"</span>
+<span class="line-num"> 8</span>activityCompose = <span class="str">"1.8.0"</span>
+<span class="line-num"> 9</span>kotlin = <span class="str">"2.2.10"</span>
+<span class="line-num">10</span>composeBom = <span class="str">"2024.09.00"</span>
+<span class="line-num">11</span>
+<span class="line-num">12</span><span class="kw">[libraries]</span>
+<span class="line-num">13</span>androidx-core-ktx = { group = <span class="str">"androidx.core"</span>, name = <span class="str">"core-ktx"</span>, version.ref = <span class="str">"coreKtx"</span> }
+<span class="line-num">14</span>junit = { group = <span class="str">"junit"</span>, name = <span class="str">"junit"</span>, version.ref = <span class="str">"junit"</span> }
+<span class="line-num">15</span><span class="cmt">... (remaining libraries follow same pattern)</span>
+<span class="line-num">16</span>
+<span class="line-num">17</span><span class="kw">[plugins]</span>
+<span class="line-num">18</span>android-application = { id = <span class="str">"com.android.application"</span>, version.ref = <span class="str">"agp"</span> }
+<span class="line-num">19</span>kotlin-compose = { id = <span class="str">"org.jetbrains.kotlin.plugin.compose"</span>, version.ref = <span class="str">"kotlin"</span> }</pre>
+</div>
+
+<h2>How It All Connects</h2>
+
+<div class="flow-diagram">
+  <span class="flow-box">libs.versions.toml</span>
+  <span class="flow-arrow">&rarr;</span>
+  <span class="flow-box">Gradle generates <code>libs</code> accessor</span>
+  <span class="flow-arrow">&rarr;</span>
+  <span class="flow-box">build.gradle.kts uses <code>libs.xxx</code></span><br><br>
+  Example: <span class="flow-box">[versions] coreKtx = "1.10.1"</span>
+  <span class="flow-arrow">&rarr;</span>
+  <span class="flow-box">[libraries] version.ref = "coreKtx"</span>
+  <span class="flow-arrow">&rarr;</span>
+  <span class="flow-box">libs.androidx.core.ktx</span>
+</div>
+
+<h2>Concepts</h2>
+
+<details class="concept-section">
+<summary>TOML Format — The Three Sections</summary>
+<div class="detail-content">
+<p>TOML (Tom's Obvious Minimal Language) is a simple config format. Gradle uses three sections:</p>
+<ul>
+  <li><code>[versions]</code> — version strings as named variables</li>
+  <li><code>[libraries]</code> — Maven coordinates (group + name + version) with aliases</li>
+  <li><code>[plugins]</code> — Gradle plugin IDs with versions</li>
+</ul>
+<div class="callout callout-c">
+  <div class="callout-label">Build System Equivalent</div>
+  Like a top-level CMakeLists.txt where you <code>set(BOOST_VERSION "1.80.0")</code> and every subdirectory references <code>${BOOST_VERSION}</code>.
+</div>
+</div>
+</details>
+
+<details class="concept-section">
+<summary>Alias Naming — Dashes to Dots</summary>
+<div class="detail-content">
+<p>The TOML alias <code>androidx-core-ktx</code> becomes <code>libs.androidx.core.ktx</code> in Kotlin code. Dashes and dots in the alias name are converted to dots in the accessor. Underscores are preserved as-is.</p>
+<div class="code-block"><pre><span class="cmt"># TOML:</span>
+androidx-core-ktx = { group = <span class="str">"androidx.core"</span>, name = <span class="str">"core-ktx"</span>, ... }
+
+<span class="cmt">// Kotlin:</span>
+<span class="fn">implementation</span>(libs.androidx.core.ktx)</pre></div>
+</div>
+</details>
+
+<details class="concept-section">
+<summary>BOM — Bill of Materials</summary>
+<div class="detail-content">
+<p>The Compose BOM is special:</p>
+<div class="code-block"><pre>composeBom = <span class="str">"2024.09.00"</span>
+androidx-compose-bom = { group = <span class="str">"androidx.compose"</span>, name = <span class="str">"compose-bom"</span>, ... }</pre></div>
+<p>A BOM doesn't provide code. It's a metadata artifact that declares "these versions of these libraries work together." That's why individual Compose libs like <code>androidx-compose-ui</code> don't have a <code>version.ref</code> — the BOM pins their versions.</p>
+<p>Used in build.gradle.kts as: <code>implementation(platform(libs.androidx.compose.bom))</code></p>
+</div>
+</details>
+
+<details class="concept-section">
+<summary>Adding New Dependencies (You'll Do This Often)</summary>
+<div class="detail-content">
+<p>When we add Retrofit, Room, Hilt, etc.:</p>
+<div class="code-block"><pre><span class="cmt"># 1. Add version</span>
+[versions]
+retrofit = <span class="str">"2.11.0"</span>
+
+<span class="cmt"># 2. Add library</span>
+[libraries]
+retrofit = { group = <span class="str">"com.squareup.retrofit2"</span>, name = <span class="str">"retrofit"</span>, version.ref = <span class="str">"retrofit"</span> }
+
+<span class="cmt">// 3. Reference in app/build.gradle.kts</span>
+<span class="fn">implementation</span>(libs.retrofit)</pre></div>
+<div class="callout callout-tip">
+  <div class="callout-label">Finding Maven Coordinates</div>
+  Search for libraries on <code>maven.google.com</code> (for Android/Google libs) or <code>search.maven.org</code> (for everything else). The group:name:version format is called a Maven coordinate.
+</div>
+</div>
+</details>
+
+<div class="connections">
+  <h3>Connections</h3>
+  <ul>
+    <li><strong>Referenced by:</strong> <a href="../app/build.gradle.kts.html">app/build.gradle.kts</a> and root <code>build.gradle.kts</code></li>
+    <li><strong>This is the first file to edit</strong> when adding or updating any dependency</li>
+  </ul>
+</div>
+
+</div>
+<script>function copyCode(btn){const code=btn.closest('.source-block').querySelector('pre').textContent;navigator.clipboard.writeText(code).then(()=>{btn.textContent='Copied!';setTimeout(()=>btn.textContent='Copy',1500)})}</script>
+</body>
+</html>

@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WeatherViewModel.kt — Education</title>
+<style>
+  :root {
+    --bg-primary: #1a1a2e;
+    --bg-secondary: #16213e;
+    --bg-card: #1e2a45;
+    --bg-code: #0f1923;
+    --bg-highlight: #1e3a5f;
+    --text-primary: #e0e0e0;
+    --text-secondary: #a0a0b8;
+    --text-muted: #6b7280;
+    --accent: #4fc3f7;
+    --accent-dim: #2a6f8f;
+    --keyword: #c792ea;
+    --string: #c3e88d;
+    --comment: #6b7280;
+    --type: #80cbc4;
+    --number: #f78c6c;
+    --function: #82aaff;
+    --annotation: #ffcb6b;
+    --border: #2a3a5c;
+    --success: #c3e88d;
+    --warning: #ffcb6b;
+    --line-num: #4a5568;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.7;
+    padding: 2rem 1rem;
+  }
+  .container { max-width: 960px; margin: 0 auto; }
+  h1 { font-size: 2rem; color: var(--accent); margin-bottom: 0.25rem; }
+  .file-path { color: var(--text-muted); font-size: 0.85rem; font-family: monospace; margin-bottom: 0.5rem; }
+  .summary { color: var(--text-secondary); font-size: 1.05rem; margin-bottom: 2rem; border-bottom: 2px solid var(--accent-dim); padding-bottom: 1rem; }
+  h2 { font-size: 1.4rem; color: var(--accent); margin: 2rem 0 0.75rem; }
+  p { margin-bottom: 0.75rem; }
+  ul, ol { margin-bottom: 0.75rem; padding-left: 1.5rem; }
+  li { margin-bottom: 0.4rem; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { font-family: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'Consolas', monospace; background: var(--bg-code); padding: 0.15rem 0.4rem; border-radius: 3px; font-size: 0.88em; }
+
+  .prereq { background: var(--bg-card); border-left: 4px solid var(--accent); padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; margin-bottom: 2rem; }
+  .prereq-title { font-weight: 600; color: var(--accent); margin-bottom: 0.3rem; }
+
+  /* Source code display */
+  .source-block { position: relative; background: var(--bg-code); border: 1px solid var(--border); border-radius: 8px; margin: 1.5rem 0; overflow: hidden; }
+  .source-header { background: var(--bg-secondary); padding: 0.5rem 1rem; font-size: 0.85rem; color: var(--text-secondary); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+  .source-block pre { padding: 1rem 0; overflow-x: auto; font-family: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'Consolas', monospace; font-size: 0.85rem; line-height: 1.7; counter-reset: line; margin: 0; }
+  .source-line { display: block; padding: 0 1rem 0 0; cursor: default; }
+  .source-line:hover { background: rgba(79, 195, 247, 0.05); }
+  .source-line.highlighted { background: var(--bg-highlight); border-left: 3px solid var(--accent); }
+  .line-num { display: inline-block; width: 3.5rem; text-align: right; padding-right: 1rem; color: var(--line-num); user-select: none; }
+  .line-content { padding-left: 0.5rem; }
+
+  .annotation-marker {
+    display: inline-block;
+    background: var(--accent-dim);
+    color: #fff;
+    font-size: 0.65rem;
+    padding: 0 0.35rem;
+    border-radius: 3px;
+    margin-left: 0.5rem;
+    cursor: pointer;
+    vertical-align: middle;
+  }
+  .annotation-marker:hover { background: var(--accent); }
+
+  .annotation-panel {
+    display: none;
+    background: var(--bg-card);
+    border-left: 3px solid var(--accent);
+    margin: 0 1rem 0.25rem 4.5rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0 6px 6px 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+  .annotation-panel.visible { display: block; }
+  .annotation-panel strong { color: var(--accent); }
+
+  .copy-btn { background: var(--bg-card); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 4px; padding: 0.2rem 0.5rem; font-size: 0.75rem; cursor: pointer; }
+  .copy-btn:hover { background: var(--accent-dim); color: #fff; }
+
+  details { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; margin: 1rem 0; overflow: hidden; }
+  summary { padding: 0.75rem 1.25rem; cursor: pointer; font-weight: 600; color: var(--text-primary); user-select: none; list-style: none; display: flex; align-items: center; gap: 0.5rem; }
+  summary::before { content: '\25B6'; font-size: 0.7rem; color: var(--accent); transition: transform 0.2s; }
+  details[open] > summary::before { transform: rotate(90deg); }
+  summary:hover { background: rgba(79, 195, 247, 0.05); }
+  .detail-content { padding: 0 1.25rem 1.25rem; border-top: 1px solid var(--border); }
+
+  .code-block { position: relative; background: var(--bg-code); border: 1px solid var(--border); border-radius: 8px; margin: 0.75rem 0; overflow: hidden; }
+  .code-block pre { padding: 0.75rem 1rem; overflow-x: auto; font-family: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'Consolas', monospace; font-size: 0.85rem; line-height: 1.6; margin: 0; }
+
+  .embedded-compare { background: var(--bg-secondary); border: 1px solid var(--accent-dim); border-radius: 6px; padding: 0.75rem 1rem; margin: 0.75rem 0; }
+  .embedded-compare strong { color: var(--annotation); }
+
+  .kw { color: var(--keyword); }
+  .str { color: var(--string); }
+  .cmt { color: var(--comment); font-style: italic; }
+  .tp { color: var(--type); }
+  .num { color: var(--number); }
+  .fn { color: var(--function); }
+  .ann { color: var(--annotation); }
+
+  .alien-ref { position: fixed; top: 1rem; right: 1rem; max-width: 300px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem; font-size: 0.8rem; z-index: 100; max-height: 90vh; overflow-y: auto; }
+  .alien-ref h3 { color: var(--accent); font-size: 0.85rem; margin-bottom: 0.5rem; }
+  .alien-ref-toggle { position: fixed; top: 1rem; right: 1rem; background: var(--accent-dim); color: #fff; border: none; border-radius: 6px; padding: 0.4rem 0.8rem; cursor: pointer; z-index: 101; font-size: 0.8rem; }
+  .alien-entry { margin-bottom: 0.4rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--border); }
+  .alien-entry:last-child { border: none; margin: 0; padding: 0; }
+  .alien-code { color: var(--keyword); font-family: monospace; }
+  .alien-desc { color: var(--text-secondary); }
+
+  .connections { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.25rem; margin-top: 2rem; }
+  .connections h3 { color: var(--accent); margin-bottom: 0.5rem; }
+  .connections li { margin-bottom: 0.4rem; color: var(--text-secondary); }
+
+  .search-box { width: 100%; padding: 0.6rem 1rem; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 0.95rem; margin-bottom: 1.5rem; outline: none; }
+  .search-box:focus { border-color: var(--accent); }
+  .search-box::placeholder { color: var(--text-muted); }
+  .hidden { display: none !important; }
+
+  @media (max-width: 768px) {
+    .alien-ref { display: none; }
+    .alien-ref-toggle { display: block; }
+    body { padding: 1rem 0.5rem; }
+    .container { max-width: 100%; }
+  }
+  @media (min-width: 769px) {
+    .alien-ref-toggle { display: none; }
+    /* alien panel floats over margin, container stays centered */
+  }
+</style>
+</head>
+<body>
+
+<button class="alien-ref-toggle" onclick="toggleAlienRef()">Syntax Reference</button>
+
+<div class="alien-ref" id="alienRef">
+  <h3>Alien Syntax Quick Ref</h3>
+  <div class="alien-entry"><span class="alien-code">sealed interface</span><br><span class="alien-desc">Closed type hierarchy - like a tagged union in C. No external code can add variants.</span></div>
+  <div class="alien-entry"><span class="alien-code">data object Loading</span><br><span class="alien-desc">Singleton with auto-generated toString/equals. Like a C enum member with no payload.</span></div>
+  <div class="alien-entry"><span class="alien-code">data class Error(val msg: String)</span><br><span class="alien-desc">Immutable struct with auto equals/hashCode/copy. Like a C struct with named fields.</span></div>
+  <div class="alien-entry"><span class="alien-code">StateFlow&lt;T&gt;</span><br><span class="alien-desc">Read-only observable value holder. Emits current value + future changes.</span></div>
+  <div class="alien-entry"><span class="alien-code">MutableStateFlow&lt;T&gt;(init)</span><br><span class="alien-desc">Writable version of StateFlow. Only owner should mutate.</span></div>
+  <div class="alien-entry"><span class="alien-code">viewModelScope.launch { }</span><br><span class="alien-desc">Start a coroutine tied to ViewModel lifecycle. Auto-cancelled on destroy.</span></div>
+  <div class="alien-entry"><span class="alien-code">.collectLatest { }</span><br><span class="alien-desc">Subscribe to Flow, cancelling previous work when new value arrives.</span></div>
+  <div class="alien-entry"><span class="alien-code">.debounce(300)</span><br><span class="alien-desc">Wait 300ms of silence before emitting. Same as hardware button debounce.</span></div>
+  <div class="alien-entry"><span class="alien-code">.distinctUntilChanged()</span><br><span class="alien-desc">Only emit when value actually changes. Like edge detection.</span></div>
+  <div class="alien-entry"><span class="alien-code">.filter { condition }</span><br><span class="alien-desc">Only pass through values matching the predicate.</span></div>
+  <div class="alien-entry"><span class="alien-code">.firstOrNull()</span><br><span class="alien-desc">Get the first emitted value from a Flow, or null if empty.</span></div>
+  <div class="alien-entry"><span class="alien-code">?.  (safe call)</span><br><span class="alien-desc">Call method only if receiver is non-null. Returns null otherwise.</span></div>
+  <div class="alien-entry"><span class="alien-code">?: (Elvis)</span><br><span class="alien-desc">If left side is null, use right side. Like (x != NULL) ? x : default in C.</span></div>
+  <div class="alien-entry"><span class="alien-code">val vs var</span><br><span class="alien-desc">val = immutable binding (like const). var = mutable (reassignable).</span></div>
+  <div class="alien-entry"><span class="alien-code">init { }</span><br><span class="alien-desc">Initializer block - runs when class is constructed. Like C++ constructor body.</span></div>
+  <div class="alien-entry"><span class="alien-code">return@collectLatest</span><br><span class="alien-desc">Labeled return - exits the lambda, not the enclosing function. Like break from a specific loop.</span></div>
+</div>
+
+<div class="container">
+
+<h1>WeatherViewModel.kt</h1>
+<div class="file-path">app/src/main/java/com/lucasvanhoever/weather/ui/main/WeatherViewModel.kt</div>
+<p class="summary">State management hub -- holds UI state, handles user interactions, coordinates data fetching and preferences. This is the brain of the main weather screen: the UI observes its state and reacts, while user actions flow in as function calls.</p>
+
+<div class="prereq">
+  <div class="prereq-title">Prerequisites</div>
+  Read <a href="../../../../../../../../../kotlin-intro.html">Kotlin Intro</a> first -- especially classes, null safety, and lambdas. Also helpful: <a href="../../MainActivity.html">MainActivity.html</a> for how the UI connects to this ViewModel.
+</div>
+
+<!-- ==================== FULL SOURCE ==================== -->
+<h2>Full Source</h2>
+
+<div class="source-block">
+  <div class="source-header">
+    <span>WeatherViewModel.kt</span>
+    <button class="copy-btn" onclick="copySource()">Copy</button>
+  </div>
+  <pre id="sourceCode"><span class="source-line" id="L1"><span class="line-num">  1</span><span class="line-content"><span class="kw">package</span> com.lucasvanhoever.weather.ui.main</span></span>
+<span class="source-line" id="L2"><span class="line-num">  2</span><span class="line-content"></span></span>
+<span class="source-line" id="L3"><span class="line-num">  3</span><span class="line-content"><span class="kw">import</span> android.app.Application</span></span>
+<span class="source-line" id="L4"><span class="line-num">  4</span><span class="line-content"><span class="kw">import</span> androidx.lifecycle.AndroidViewModel</span></span>
+<span class="source-line" id="L5"><span class="line-num">  5</span><span class="line-content"><span class="kw">import</span> androidx.lifecycle.viewModelScope</span></span>
+<span class="source-line" id="L6"><span class="line-num">  6</span><span class="line-content"><span class="kw">import</span> com.lucasvanhoever.weather.data.local.PreferencesStore</span></span>
+<span class="source-line" id="L7"><span class="line-num">  7</span><span class="line-content"><span class="kw">import</span> com.lucasvanhoever.weather.data.model.ForecastModel</span></span>
+<span class="source-line" id="L8"><span class="line-num">  8</span><span class="line-content"><span class="kw">import</span> com.lucasvanhoever.weather.data.model.LocationResult</span></span>
+<span class="source-line" id="L9"><span class="line-num">  9</span><span class="line-content"><span class="kw">import</span> com.lucasvanhoever.weather.data.model.WeatherData</span></span>
+<span class="source-line" id="L10"><span class="line-num"> 10</span><span class="line-content"><span class="kw">import</span> com.lucasvanhoever.weather.data.repository.GeocodingRepository</span></span>
+<span class="source-line" id="L11"><span class="line-num"> 11</span><span class="line-content"><span class="kw">import</span> com.lucasvanhoever.weather.data.repository.WeatherRepository</span></span>
+<span class="source-line" id="L12"><span class="line-num"> 12</span><span class="line-content"><span class="kw">import</span> kotlinx.coroutines.FlowPreview</span></span>
+<span class="source-line" id="L13"><span class="line-num"> 13</span><span class="line-content"><span class="kw">import</span> kotlinx.coroutines.flow.MutableStateFlow</span></span>
+<span class="source-line" id="L14"><span class="line-num"> 14</span><span class="line-content"><span class="kw">import</span> kotlinx.coroutines.flow.StateFlow</span></span>
+<span class="source-line" id="L15"><span class="line-num"> 15</span><span class="line-content"><span class="kw">import</span> kotlinx.coroutines.flow.collectLatest</span></span>
+<span class="source-line" id="L16"><span class="line-num"> 16</span><span class="line-content"><span class="kw">import</span> kotlinx.coroutines.flow.debounce</span></span>
+<span class="source-line" id="L17"><span class="line-num"> 17</span><span class="line-content"><span class="kw">import</span> kotlinx.coroutines.flow.distinctUntilChanged</span></span>
+<span class="source-line" id="L18"><span class="line-num"> 18</span><span class="line-content"><span class="kw">import</span> kotlinx.coroutines.flow.filter</span></span>
+<span class="source-line" id="L19"><span class="line-num"> 19</span><span class="line-content"><span class="kw">import</span> kotlinx.coroutines.flow.firstOrNull</span></span>
+<span class="source-line" id="L20"><span class="line-num"> 20</span><span class="line-content"><span class="kw">import</span> kotlinx.coroutines.launch</span></span>
+<span class="source-line" id="L21"><span class="line-num"> 21</span><span class="line-content"></span></span>
+<span class="source-line highlighted" id="L22"><span class="line-num"> 22</span><span class="line-content"><span class="kw">sealed interface</span> <span class="tp">WeatherUiState</span> {<span class="annotation-marker" onclick="toggleAnnotation('ann-sealed')">?</span></span></span></pre>
+
+  <div class="annotation-panel" id="ann-sealed">
+    <strong>sealed interface WeatherUiState</strong><br>
+    A closed type hierarchy -- like a tagged union (discriminated union) in C. Only the variants defined here can exist. The compiler enforces exhaustive checks: if you add a new variant, every <code>when</code> expression that handles <code>WeatherUiState</code> will warn you about the missing case. <code>sealed</code> means "closed to outside code" -- no class in another file can implement this interface.
+  </div>
+
+  <pre><span class="source-line highlighted" id="L23"><span class="line-num"> 23</span><span class="line-content">    <span class="kw">data object</span> <span class="tp">Loading</span> : <span class="tp">WeatherUiState</span><span class="annotation-marker" onclick="toggleAnnotation('ann-dataobj')">?</span></span></span></pre>
+
+  <div class="annotation-panel" id="ann-dataobj">
+    <strong>data object Loading</strong><br>
+    A singleton variant with no data payload. <code>data object</code> (vs plain <code>object</code>) auto-generates a nice <code>toString()</code> -- prints "Loading" instead of a memory address. Think of it as an enum member: <code>STATE_LOADING</code> in C, but type-safe.
+  </div>
+
+  <pre><span class="source-line highlighted" id="L24"><span class="line-num"> 24</span><span class="line-content">    <span class="kw">data class</span> <span class="tp">Success</span>(</span></span>
+<span class="source-line" id="L25"><span class="line-num"> 25</span><span class="line-content">        <span class="kw">val</span> weather: <span class="tp">WeatherData</span>,</span></span>
+<span class="source-line" id="L26"><span class="line-num"> 26</span><span class="line-content">        <span class="kw">val</span> locationName: <span class="tp">String</span>,</span></span>
+<span class="source-line" id="L27"><span class="line-num"> 27</span><span class="line-content">    ) : <span class="tp">WeatherUiState</span><span class="annotation-marker" onclick="toggleAnnotation('ann-dataclass')">?</span></span></span></pre>
+
+  <div class="annotation-panel" id="ann-dataclass">
+    <strong>data class Success(val weather: WeatherData, val locationName: String)</strong><br>
+    A variant that carries data. <code>data class</code> auto-generates <code>equals()</code>, <code>hashCode()</code>, <code>toString()</code>, and <code>copy()</code>. This is the "happy path" state -- weather fetched successfully. The trailing comma after <code>locationName</code> is a Kotlin convention for cleaner diffs.
+  </div>
+
+  <pre><span class="source-line" id="L28"><span class="line-num"> 28</span><span class="line-content">    <span class="kw">data class</span> <span class="tp">Error</span>(<span class="kw">val</span> message: <span class="tp">String</span>) : <span class="tp">WeatherUiState</span></span></span>
+<span class="source-line" id="L29"><span class="line-num"> 29</span><span class="line-content">    <span class="cmt">/** No location selected yet -- show the search UI */</span></span></span>
+<span class="source-line" id="L30"><span class="line-num"> 30</span><span class="line-content">    <span class="kw">data object</span> <span class="tp">NoLocation</span> : <span class="tp">WeatherUiState</span></span></span>
+<span class="source-line" id="L31"><span class="line-num"> 31</span><span class="line-content">}</span></span>
+<span class="source-line" id="L32"><span class="line-num"> 32</span><span class="line-content"></span></span>
+<span class="source-line" id="L33"><span class="line-num"> 33</span><span class="line-content"><span class="cmt">/**</span></span></span>
+<span class="source-line" id="L34"><span class="line-num"> 34</span><span class="line-content"><span class="cmt"> * Uses AndroidViewModel (not plain ViewModel) because we need the app</span></span></span>
+<span class="source-line" id="L35"><span class="line-num"> 35</span><span class="line-content"><span class="cmt"> * Context to access DataStore. This is the standard way to get Context</span></span></span>
+<span class="source-line" id="L36"><span class="line-num"> 36</span><span class="line-content"><span class="cmt"> * in a ViewModel without holding an Activity reference.</span></span></span>
+<span class="source-line" id="L37"><span class="line-num"> 37</span><span class="line-content"><span class="cmt"> */</span></span></span>
+<span class="source-line highlighted" id="L38"><span class="line-num"> 38</span><span class="line-content"><span class="ann">@OptIn</span>(<span class="tp">FlowPreview</span>::<span class="kw">class</span>)<span class="annotation-marker" onclick="toggleAnnotation('ann-optin')">?</span></span></span></pre>
+
+  <div class="annotation-panel" id="ann-optin">
+    <strong>@OptIn(FlowPreview::class)</strong><br>
+    Explicit opt-in to an experimental API. The <code>debounce</code> function is marked as "preview" -- it works fine but the API might change in a future Kotlin version. Without this annotation, the compiler would refuse to compile. Think of it like <code>#pragma GCC diagnostic ignored</code> or enabling a compiler extension in C -- you're saying "I know this is experimental, I accept the risk."
+  </div>
+
+  <pre><span class="source-line highlighted" id="L39"><span class="line-num"> 39</span><span class="line-content"><span class="kw">class</span> <span class="tp">WeatherViewModel</span>(application: <span class="tp">Application</span>) : <span class="tp">AndroidViewModel</span>(application) {<span class="annotation-marker" onclick="toggleAnnotation('ann-avm')">?</span></span></span></pre>
+
+  <div class="annotation-panel" id="ann-avm">
+    <strong>class WeatherViewModel(application: Application) : AndroidViewModel(application)</strong><br>
+    Inherits from <code>AndroidViewModel</code> and passes the Application context to it. <code>AndroidViewModel</code> gives us <code>getApplication()</code> so we can access DataStore (preferences). The <code>(application: Application)</code> is a constructor parameter. The <code>: AndroidViewModel(application)</code> part calls the parent constructor -- like <code>super(application)</code> in Java/C++.
+  </div>
+
+  <pre><span class="source-line" id="L40"><span class="line-num"> 40</span><span class="line-content"></span></span>
+<span class="source-line" id="L41"><span class="line-num"> 41</span><span class="line-content">    <span class="kw">private val</span> weatherRepository = <span class="tp">WeatherRepository</span>()</span></span>
+<span class="source-line" id="L42"><span class="line-num"> 42</span><span class="line-content">    <span class="kw">private val</span> geocodingRepository = <span class="tp">GeocodingRepository</span>()</span></span>
+<span class="source-line" id="L43"><span class="line-num"> 43</span><span class="line-content">    <span class="kw">private val</span> preferencesStore = <span class="tp">PreferencesStore</span>(application)</span></span>
+<span class="source-line" id="L44"><span class="line-num"> 44</span><span class="line-content"></span></span>
+<span class="source-line highlighted" id="L45"><span class="line-num"> 45</span><span class="line-content">    <span class="kw">private val</span> _uiState = <span class="tp">MutableStateFlow</span>&lt;<span class="tp">WeatherUiState</span>&gt;(<span class="tp">WeatherUiState</span>.Loading)<span class="annotation-marker" onclick="toggleAnnotation('ann-stateflow')">?</span></span></span></pre>
+
+  <div class="annotation-panel" id="ann-stateflow">
+    <strong>MutableStateFlow&lt;WeatherUiState&gt;(WeatherUiState.Loading)</strong><br>
+    A mutable state holder initialized to <code>Loading</code>. Only this class can write to it (<code>private</code>). The naming convention <code>_uiState</code> (underscore prefix) is Android convention for the private mutable backing field. The public <code>uiState</code> on the next line exposes a read-only <code>StateFlow</code> view. This prevents the UI from accidentally writing state -- it can only observe.
+  </div>
+
+  <pre><span class="source-line highlighted" id="L46"><span class="line-num"> 46</span><span class="line-content">    <span class="kw">val</span> uiState: <span class="tp">StateFlow</span>&lt;<span class="tp">WeatherUiState</span>&gt; = _uiState<span class="annotation-marker" onclick="toggleAnnotation('ann-readonly')">?</span></span></span></pre>
+
+  <div class="annotation-panel" id="ann-readonly">
+    <strong>val uiState: StateFlow&lt;WeatherUiState&gt; = _uiState</strong><br>
+    Public read-only view. <code>StateFlow</code> (no "Mutable") only exposes <code>.value</code> getter and collection. The UI (Compose) collects this and recomposes whenever the value changes. The type system enforces the read-only contract -- even though the underlying object <em>is</em> mutable, the <code>StateFlow</code> type hides the setter.
+  </div>
+
+  <pre><span class="source-line" id="L47"><span class="line-num"> 47</span><span class="line-content"></span></span>
+<span class="source-line" id="L48"><span class="line-num"> 48</span><span class="line-content">    <span class="cmt">/** The current text in the search field */</span></span></span>
+<span class="source-line" id="L49"><span class="line-num"> 49</span><span class="line-content">    <span class="kw">private val</span> _searchQuery = <span class="tp">MutableStateFlow</span>(<span class="str">""</span>)</span></span>
+<span class="source-line" id="L50"><span class="line-num"> 50</span><span class="line-content">    <span class="kw">val</span> searchQuery: <span class="tp">StateFlow</span>&lt;<span class="tp">String</span>&gt; = _searchQuery</span></span>
+<span class="source-line" id="L51"><span class="line-num"> 51</span><span class="line-content"></span></span>
+<span class="source-line" id="L52"><span class="line-num"> 52</span><span class="line-content">    <span class="cmt">/** Autocomplete suggestions from the geocoding API */</span></span></span>
+<span class="source-line" id="L53"><span class="line-num"> 53</span><span class="line-content">    <span class="kw">private val</span> _searchResults = <span class="tp">MutableStateFlow</span>&lt;<span class="tp">List</span>&lt;<span class="tp">LocationResult</span>&gt;&gt;(<span class="fn">emptyList</span>())</span></span>
+<span class="source-line" id="L54"><span class="line-num"> 54</span><span class="line-content">    <span class="kw">val</span> searchResults: <span class="tp">StateFlow</span>&lt;<span class="tp">List</span>&lt;<span class="tp">LocationResult</span>&gt;&gt; = _searchResults</span></span>
+<span class="source-line" id="L55"><span class="line-num"> 55</span><span class="line-content"></span></span>
+<span class="source-line" id="L56"><span class="line-num"> 56</span><span class="line-content">    <span class="cmt">/** Whether the search/autocomplete dropdown is showing */</span></span></span>
+<span class="source-line" id="L57"><span class="line-num"> 57</span><span class="line-content">    <span class="kw">private val</span> _isSearchActive = <span class="tp">MutableStateFlow</span>(<span class="kw">false</span>)</span></span>
+<span class="source-line" id="L58"><span class="line-num"> 58</span><span class="line-content">    <span class="kw">val</span> isSearchActive: <span class="tp">StateFlow</span>&lt;<span class="tp">Boolean</span>&gt; = _isSearchActive</span></span>
+<span class="source-line" id="L59"><span class="line-num"> 59</span><span class="line-content"></span></span>
+<span class="source-line" id="L60"><span class="line-num"> 60</span><span class="line-content">    <span class="cmt">/** Currently selected forecast model */</span></span></span>
+<span class="source-line" id="L61"><span class="line-num"> 61</span><span class="line-content">    <span class="kw">private val</span> _selectedModel = <span class="tp">MutableStateFlow</span>(<span class="tp">ForecastModel</span>.BEST_MATCH)</span></span>
+<span class="source-line" id="L62"><span class="line-num"> 62</span><span class="line-content">    <span class="kw">val</span> selectedModel: <span class="tp">StateFlow</span>&lt;<span class="tp">ForecastModel</span>&gt; = _selectedModel</span></span>
+<span class="source-line" id="L63"><span class="line-num"> 63</span><span class="line-content"></span></span>
+<span class="source-line" id="L64"><span class="line-num"> 64</span><span class="line-content">    <span class="cmt">/** Advanced Mode -- shows all models including quirky ones */</span></span></span>
+<span class="source-line" id="L65"><span class="line-num"> 65</span><span class="line-content">    <span class="kw">private val</span> _advancedMode = <span class="tp">MutableStateFlow</span>(<span class="kw">false</span>)</span></span>
+<span class="source-line" id="L66"><span class="line-num"> 66</span><span class="line-content">    <span class="kw">val</span> advancedMode: <span class="tp">StateFlow</span>&lt;<span class="tp">Boolean</span>&gt; = _advancedMode</span></span>
+<span class="source-line" id="L67"><span class="line-num"> 67</span><span class="line-content"></span></span>
+<span class="source-line" id="L68"><span class="line-num"> 68</span><span class="line-content">    <span class="cmt">// Track current location so we can re-fetch when model changes</span></span></span>
+<span class="source-line" id="L69"><span class="line-num"> 69</span><span class="line-content">    <span class="kw">private var</span> currentLocationName: <span class="tp">String</span>? = <span class="kw">null</span></span></span>
+<span class="source-line" id="L70"><span class="line-num"> 70</span><span class="line-content">    <span class="kw">private var</span> currentLatitude: <span class="tp">Double</span>? = <span class="kw">null</span></span></span>
+<span class="source-line" id="L71"><span class="line-num"> 71</span><span class="line-content">    <span class="kw">private var</span> currentLongitude: <span class="tp">Double</span>? = <span class="kw">null</span></span></span>
+<span class="source-line" id="L72"><span class="line-num"> 72</span><span class="line-content"></span></span>
+<span class="source-line highlighted" id="L73"><span class="line-num"> 73</span><span class="line-content">    <span class="kw">init</span> {<span class="annotation-marker" onclick="toggleAnnotation('ann-init')">?</span></span></span></pre>
+
+  <div class="annotation-panel" id="ann-init">
+    <strong>init { }</strong><br>
+    Initializer block -- runs when the ViewModel is first created. Like a C++ constructor body. This ViewModel launches three separate coroutines at startup: load saved preferences, load last location, and set up the search debounce pipeline. Each <code>viewModelScope.launch</code> starts independent concurrent work (like spawning threads, but lighter).
+  </div>
+
+  <pre><span class="source-line" id="L74"><span class="line-num"> 74</span><span class="line-content">        <span class="cmt">// Load saved preferences</span></span></span>
+<span class="source-line highlighted" id="L75"><span class="line-num"> 75</span><span class="line-content">        viewModelScope.<span class="fn">launch</span> {<span class="annotation-marker" onclick="toggleAnnotation('ann-vmscope')">?</span></span></span></pre>
+
+  <div class="annotation-panel" id="ann-vmscope">
+    <strong>viewModelScope.launch { }</strong><br>
+    Starts a coroutine (lightweight async task) tied to this ViewModel's lifecycle. When the ViewModel is destroyed (user navigates away and it's garbage collected), this scope is automatically cancelled -- all running coroutines in it are stopped. No memory leaks, no orphaned network calls. Compare to embedded: like tying DMA transfers to a task handle -- when the task is killed, all its DMA transfers are automatically aborted.
+  </div>
+
+  <pre><span class="source-line highlighted" id="L76"><span class="line-num"> 76</span><span class="line-content">            <span class="kw">val</span> endpoint = preferencesStore.forecastModel.<span class="fn">firstOrNull</span>() ?: <span class="str">"forecast"</span><span class="annotation-marker" onclick="toggleAnnotation('ann-elvis')">?</span></span></span></pre>
+
+  <div class="annotation-panel" id="ann-elvis">
+    <strong>firstOrNull() ?: "forecast"</strong><br>
+    Two operators chained. <code>firstOrNull()</code> gets the first value from the preferences Flow (or <code>null</code> if nothing saved). <code>?:</code> is the Elvis operator -- if the left side is null, use the right side. So: "get the saved model endpoint, or default to <code>"forecast"</code>." In C: <code>const char* ep = saved ? saved : "forecast";</code>
+  </div>
+
+  <pre><span class="source-line" id="L77"><span class="line-num"> 77</span><span class="line-content">            _selectedModel.value = <span class="tp">ForecastModel</span>.<span class="fn">fromEndpoint</span>(endpoint)</span></span>
+<span class="source-line" id="L78"><span class="line-num"> 78</span><span class="line-content">        }</span></span>
+<span class="source-line" id="L79"><span class="line-num"> 79</span><span class="line-content">        viewModelScope.<span class="fn">launch</span> {</span></span>
+<span class="source-line" id="L80"><span class="line-num"> 80</span><span class="line-content">            <span class="kw">val</span> advanced = preferencesStore.advancedMode.<span class="fn">firstOrNull</span>() ?: <span class="kw">false</span></span></span>
+<span class="source-line" id="L81"><span class="line-num"> 81</span><span class="line-content">            _advancedMode.value = advanced</span></span>
+<span class="source-line" id="L82"><span class="line-num"> 82</span><span class="line-content">        }</span></span>
+<span class="source-line" id="L83"><span class="line-num"> 83</span><span class="line-content"></span></span>
+<span class="source-line" id="L84"><span class="line-num"> 84</span><span class="line-content">        <span class="cmt">// Try to load last location on startup</span></span></span>
+<span class="source-line" id="L85"><span class="line-num"> 85</span><span class="line-content">        viewModelScope.<span class="fn">launch</span> {</span></span>
+<span class="source-line" id="L86"><span class="line-num"> 86</span><span class="line-content">            <span class="kw">val</span> saved = preferencesStore.lastLocation.<span class="fn">firstOrNull</span>()</span></span>
+<span class="source-line" id="L87"><span class="line-num"> 87</span><span class="line-content">            <span class="kw">if</span> (saved != <span class="kw">null</span>) {</span></span>
+<span class="source-line" id="L88"><span class="line-num"> 88</span><span class="line-content">                _searchQuery.value = saved.name</span></span>
+<span class="source-line" id="L89"><span class="line-num"> 89</span><span class="line-content">                <span class="fn">fetchWeather</span>(saved.name, saved.latitude, saved.longitude)</span></span>
+<span class="source-line" id="L90"><span class="line-num"> 90</span><span class="line-content">            } <span class="kw">else</span> {</span></span>
+<span class="source-line" id="L91"><span class="line-num"> 91</span><span class="line-content">                _uiState.value = <span class="tp">WeatherUiState</span>.NoLocation</span></span>
+<span class="source-line" id="L92"><span class="line-num"> 92</span><span class="line-content">            }</span></span>
+<span class="source-line" id="L93"><span class="line-num"> 93</span><span class="line-content">        }</span></span>
+<span class="source-line" id="L94"><span class="line-num"> 94</span><span class="line-content"></span></span>
+<span class="source-line" id="L95"><span class="line-num"> 95</span><span class="line-content">        <span class="cmt">// Debounce search input -- wait 300ms after the user stops typing</span></span></span>
+<span class="source-line" id="L96"><span class="line-num"> 96</span><span class="line-content">        <span class="cmt">// before hitting the geocoding API.</span></span></span>
+<span class="source-line" id="L97"><span class="line-num"> 97</span><span class="line-content">        viewModelScope.<span class="fn">launch</span> {</span></span>
+<span class="source-line highlighted" id="L98"><span class="line-num"> 98</span><span class="line-content">            _searchQuery</span></span>
+<span class="source-line highlighted" id="L99"><span class="line-num"> 99</span><span class="line-content">                .<span class="fn">debounce</span>(<span class="num">300</span>)<span class="annotation-marker" onclick="toggleAnnotation('ann-debounce')">?</span></span></span></pre>
+
+  <div class="annotation-panel" id="ann-debounce">
+    <strong>.debounce(300)</strong><br>
+    Wait 300 milliseconds after the last emission before passing the value downstream. If a new value arrives within that 300ms window, the timer resets. This is literally the same concept as hardware button debounce! In embedded, you wait for the signal to stabilize before reading it. Here, you wait for the user to stop typing before making an API call. Without this, typing "Chicago" would fire 7 API calls (one per keystroke).
+  </div>
+
+  <pre><span class="source-line highlighted" id="L100"><span class="line-num">100</span><span class="line-content">                .<span class="fn">distinctUntilChanged</span>()<span class="annotation-marker" onclick="toggleAnnotation('ann-distinct')">?</span></span></span></pre>
+
+  <div class="annotation-panel" id="ann-distinct">
+    <strong>.distinctUntilChanged()</strong><br>
+    Only emit when the value actually changes from the previous one. If the user types "Chi", deletes the "i", then types "i" again within the debounce window, the final value is still "Chi" -- no need to re-search. Think of it as <strong>edge detection</strong> in digital logic: only trigger on transitions, ignore steady state.
+  </div>
+
+  <pre><span class="source-line highlighted" id="L101"><span class="line-num">101</span><span class="line-content">                .<span class="fn">filter</span> { it.length &gt;= <span class="num">2</span> }<span class="annotation-marker" onclick="toggleAnnotation('ann-filter')">?</span></span></span></pre>
+
+  <div class="annotation-panel" id="ann-filter">
+    <strong>.filter { it.length >= 2 }</strong><br>
+    Only pass through values where the search query is 2+ characters. No point searching for "C" -- too many results. <code>it</code> is Kotlin's default name for a single lambda parameter. The <code>{ }</code> is a trailing lambda. In embedded terms: a minimum threshold before activating the sensor reading.
+  </div>
+
+  <pre><span class="source-line highlighted" id="L102"><span class="line-num">102</span><span class="line-content">                .<span class="fn">collectLatest</span> { query -><span class="annotation-marker" onclick="toggleAnnotation('ann-collectlatest')">?</span></span></span></pre>
+
+  <div class="annotation-panel" id="ann-collectlatest">
+    <strong>.collectLatest { query -> }</strong><br>
+    Subscribe to the flow and process each value. The key word is <strong>"latest"</strong> -- if a new value arrives while the previous one is still being processed, the previous processing is <em>cancelled</em> and the new one starts. This is perfect for search: if the user types more characters while the API call is in-flight, cancel the old call and start a new one. Like a one-shot timer that resets on re-trigger.
+  </div>
+
+  <pre><span class="source-line highlighted" id="L103"><span class="line-num">103</span><span class="line-content">                    <span class="kw">if</span> (!_isSearchActive.value) <span class="kw">return</span>@collectLatest<span class="annotation-marker" onclick="toggleAnnotation('ann-labeled')">?</span></span></span></pre>
+
+  <div class="annotation-panel" id="ann-labeled">
+    <strong>return@collectLatest</strong><br>
+    A labeled return -- exits just the <code>collectLatest</code> lambda, not the enclosing function. Without the label, <code>return</code> would try to return from the whole <code>launch</code> block. Think of it like <code>continue</code> in a C loop -- skip this iteration but keep the loop running. The <code>@collectLatest</code> label tells Kotlin which lambda to return from.
+  </div>
+
+  <pre><span class="source-line" id="L104"><span class="line-num">104</span><span class="line-content">                    <span class="kw">try</span> {</span></span>
+<span class="source-line" id="L105"><span class="line-num">105</span><span class="line-content">                        <span class="kw">val</span> results = geocodingRepository.<span class="fn">search</span>(query)</span></span>
+<span class="source-line" id="L106"><span class="line-num">106</span><span class="line-content">                        _searchResults.value = results</span></span>
+<span class="source-line" id="L107"><span class="line-num">107</span><span class="line-content">                    } <span class="kw">catch</span> (_: <span class="tp">Exception</span>) {</span></span>
+<span class="source-line" id="L108"><span class="line-num">108</span><span class="line-content">                        _searchResults.value = <span class="fn">emptyList</span>()</span></span>
+<span class="source-line" id="L109"><span class="line-num">109</span><span class="line-content">                    }</span></span>
+<span class="source-line" id="L110"><span class="line-num">110</span><span class="line-content">                }</span></span>
+<span class="source-line" id="L111"><span class="line-num">111</span><span class="line-content">        }</span></span>
+<span class="source-line" id="L112"><span class="line-num">112</span><span class="line-content">    }</span></span>
+<span class="source-line" id="L113"><span class="line-num">113</span><span class="line-content"></span></span>
+<span class="source-line" id="L114"><span class="line-num">114</span><span class="line-content">    <span class="kw">fun</span> <span class="fn">onSearchQueryChanged</span>(query: <span class="tp">String</span>) {</span></span>
+<span class="source-line" id="L115"><span class="line-num">115</span><span class="line-content">        _searchQuery.value = query</span></span>
+<span class="source-line" id="L116"><span class="line-num">116</span><span class="line-content">        _isSearchActive.value = <span class="kw">true</span></span></span>
+<span class="source-line" id="L117"><span class="line-num">117</span><span class="line-content">        <span class="kw">if</span> (query.length &lt; <span class="num">2</span>) {</span></span>
+<span class="source-line" id="L118"><span class="line-num">118</span><span class="line-content">            _searchResults.value = <span class="fn">emptyList</span>()</span></span>
+<span class="source-line" id="L119"><span class="line-num">119</span><span class="line-content">        }</span></span>
+<span class="source-line" id="L120"><span class="line-num">120</span><span class="line-content">    }</span></span>
+<span class="source-line" id="L121"><span class="line-num">121</span><span class="line-content"></span></span>
+<span class="source-line" id="L122"><span class="line-num">122</span><span class="line-content">    <span class="kw">fun</span> <span class="fn">onLocationSelected</span>(location: <span class="tp">LocationResult</span>) {</span></span>
+<span class="source-line" id="L123"><span class="line-num">123</span><span class="line-content">        _isSearchActive.value = <span class="kw">false</span></span></span>
+<span class="source-line" id="L124"><span class="line-num">124</span><span class="line-content">        _searchQuery.value = location.displayName</span></span>
+<span class="source-line" id="L125"><span class="line-num">125</span><span class="line-content">        _searchResults.value = <span class="fn">emptyList</span>()</span></span>
+<span class="source-line" id="L126"><span class="line-num">126</span><span class="line-content"></span></span>
+<span class="source-line" id="L127"><span class="line-num">127</span><span class="line-content">        <span class="cmt">// Save to DataStore so it loads on next app open</span></span></span>
+<span class="source-line" id="L128"><span class="line-num">128</span><span class="line-content">        viewModelScope.<span class="fn">launch</span> {</span></span>
+<span class="source-line" id="L129"><span class="line-num">129</span><span class="line-content">            preferencesStore.<span class="fn">saveLastLocation</span>(</span></span>
+<span class="source-line" id="L130"><span class="line-num">130</span><span class="line-content">                name = location.displayName,</span></span>
+<span class="source-line" id="L131"><span class="line-num">131</span><span class="line-content">                latitude = location.latitude,</span></span>
+<span class="source-line" id="L132"><span class="line-num">132</span><span class="line-content">                longitude = location.longitude,</span></span>
+<span class="source-line" id="L133"><span class="line-num">133</span><span class="line-content">            )</span></span>
+<span class="source-line" id="L134"><span class="line-num">134</span><span class="line-content">        }</span></span>
+<span class="source-line" id="L135"><span class="line-num">135</span><span class="line-content"></span></span>
+<span class="source-line" id="L136"><span class="line-num">136</span><span class="line-content">        <span class="fn">fetchWeather</span>(location.displayName, location.latitude, location.longitude)</span></span>
+<span class="source-line" id="L137"><span class="line-num">137</span><span class="line-content">    }</span></span>
+<span class="source-line" id="L138"><span class="line-num">138</span><span class="line-content"></span></span>
+<span class="source-line" id="L139"><span class="line-num">139</span><span class="line-content">    <span class="kw">fun</span> <span class="fn">onSearchBarTapped</span>() {</span></span>
+<span class="source-line" id="L140"><span class="line-num">140</span><span class="line-content">        _isSearchActive.value = <span class="kw">true</span></span></span>
+<span class="source-line" id="L141"><span class="line-num">141</span><span class="line-content">    }</span></span>
+<span class="source-line" id="L142"><span class="line-num">142</span><span class="line-content"></span></span>
+<span class="source-line highlighted" id="L143"><span class="line-num">143</span><span class="line-content">    <span class="kw">fun</span> <span class="fn">onModelSelected</span>(model: <span class="tp">ForecastModel</span>) {<span class="annotation-marker" onclick="toggleAnnotation('ann-modelsel')">?</span></span></span></pre>
+
+  <div class="annotation-panel" id="ann-modelsel">
+    <strong>fun onModelSelected(model: ForecastModel)</strong><br>
+    Called when the user picks a different forecast model from the UI. Does three things: (1) updates the in-memory state, (2) persists to DataStore so the choice survives app restarts, (3) re-fetches weather with the new model if we have a location. The <code>currentLatitude/Longitude/LocationName</code> tracking is needed because the model change doesn't carry location info -- we stored it from the last fetch.
+  </div>
+
+  <pre><span class="source-line" id="L144"><span class="line-num">144</span><span class="line-content">        _selectedModel.value = model</span></span>
+<span class="source-line" id="L145"><span class="line-num">145</span><span class="line-content"></span></span>
+<span class="source-line" id="L146"><span class="line-num">146</span><span class="line-content">        <span class="cmt">// Persist the choice</span></span></span>
+<span class="source-line" id="L147"><span class="line-num">147</span><span class="line-content">        viewModelScope.<span class="fn">launch</span> {</span></span>
+<span class="source-line" id="L148"><span class="line-num">148</span><span class="line-content">            preferencesStore.<span class="fn">saveForecastModel</span>(model.endpoint)</span></span>
+<span class="source-line" id="L149"><span class="line-num">149</span><span class="line-content">        }</span></span>
+<span class="source-line" id="L150"><span class="line-num">150</span><span class="line-content"></span></span>
+<span class="source-line" id="L151"><span class="line-num">151</span><span class="line-content">        <span class="cmt">// Re-fetch with the new model if we have a location</span></span></span>
+<span class="source-line" id="L152"><span class="line-num">152</span><span class="line-content">        <span class="kw">val</span> name = currentLocationName</span></span>
+<span class="source-line" id="L153"><span class="line-num">153</span><span class="line-content">        <span class="kw">val</span> lat = currentLatitude</span></span>
+<span class="source-line" id="L154"><span class="line-num">154</span><span class="line-content">        <span class="kw">val</span> lon = currentLongitude</span></span>
+<span class="source-line" id="L155"><span class="line-num">155</span><span class="line-content">        <span class="kw">if</span> (name != <span class="kw">null</span> &amp;&amp; lat != <span class="kw">null</span> &amp;&amp; lon != <span class="kw">null</span>) {</span></span>
+<span class="source-line" id="L156"><span class="line-num">156</span><span class="line-content">            <span class="fn">fetchWeather</span>(name, lat, lon)</span></span>
+<span class="source-line" id="L157"><span class="line-num">157</span><span class="line-content">        }</span></span>
+<span class="source-line" id="L158"><span class="line-num">158</span><span class="line-content">    }</span></span>
+<span class="source-line" id="L159"><span class="line-num">159</span><span class="line-content"></span></span>
+<span class="source-line highlighted" id="L160"><span class="line-num">160</span><span class="line-content">    <span class="kw">fun</span> <span class="fn">onAdvancedModeToggled</span>() {<span class="annotation-marker" onclick="toggleAnnotation('ann-advanced')">?</span></span></span></pre>
+
+  <div class="annotation-panel" id="ann-advanced">
+    <strong>fun onAdvancedModeToggled()</strong><br>
+    Flips the advanced mode boolean, persists it, and includes a safety check: if turning OFF advanced mode while the user is on an advanced-only model, reset to BEST_MATCH. Without this, the user could end up on a hidden model they can no longer see or change. This is defensive programming -- handling the edge case where toggling a setting leaves the app in an inconsistent state.
+  </div>
+
+  <pre><span class="source-line" id="L161"><span class="line-num">161</span><span class="line-content">        <span class="kw">val</span> newValue = !_advancedMode.value</span></span>
+<span class="source-line" id="L162"><span class="line-num">162</span><span class="line-content">        _advancedMode.value = newValue</span></span>
+<span class="source-line" id="L163"><span class="line-num">163</span><span class="line-content">        viewModelScope.<span class="fn">launch</span> {</span></span>
+<span class="source-line" id="L164"><span class="line-num">164</span><span class="line-content">            preferencesStore.<span class="fn">saveAdvancedMode</span>(newValue)</span></span>
+<span class="source-line" id="L165"><span class="line-num">165</span><span class="line-content">        }</span></span>
+<span class="source-line" id="L166"><span class="line-num">166</span><span class="line-content">        <span class="cmt">// If turning off advanced mode and current model is advanced-only,</span></span></span>
+<span class="source-line" id="L167"><span class="line-num">167</span><span class="line-content">        <span class="cmt">// reset to Best Match</span></span></span>
+<span class="source-line" id="L168"><span class="line-num">168</span><span class="line-content">        <span class="kw">if</span> (!newValue &amp;&amp; _selectedModel.value.advanced) {</span></span>
+<span class="source-line" id="L169"><span class="line-num">169</span><span class="line-content">            <span class="fn">onModelSelected</span>(<span class="tp">ForecastModel</span>.BEST_MATCH)</span></span>
+<span class="source-line" id="L170"><span class="line-num">170</span><span class="line-content">        }</span></span>
+<span class="source-line" id="L171"><span class="line-num">171</span><span class="line-content">    }</span></span>
+<span class="source-line" id="L172"><span class="line-num">172</span><span class="line-content"></span></span>
+<span class="source-line highlighted" id="L173"><span class="line-num">173</span><span class="line-content">    <span class="kw">private fun</span> <span class="fn">fetchWeather</span>(locationName: <span class="tp">String</span>, latitude: <span class="tp">Double</span>, longitude: <span class="tp">Double</span>) {<span class="annotation-marker" onclick="toggleAnnotation('ann-fetch')">?</span></span></span></pre>
+
+  <div class="annotation-panel" id="ann-fetch">
+    <strong>private fun fetchWeather(...)</strong><br>
+    The core data-fetching function. Sets state to Loading, makes the API call, then sets Success or Error. Notice: it stores the location in instance variables first (lines 175-177) so that <code>onModelSelected</code> can re-fetch with the same location but a different model. The <code>private</code> means only this class can call it -- the UI triggers it indirectly through <code>onLocationSelected</code> or <code>onModelSelected</code>.
+  </div>
+
+  <pre><span class="source-line" id="L174"><span class="line-num">174</span><span class="line-content">        <span class="cmt">// Track current location for model-switch re-fetches</span></span></span>
+<span class="source-line" id="L175"><span class="line-num">175</span><span class="line-content">        currentLocationName = locationName</span></span>
+<span class="source-line" id="L176"><span class="line-num">176</span><span class="line-content">        currentLatitude = latitude</span></span>
+<span class="source-line" id="L177"><span class="line-num">177</span><span class="line-content">        currentLongitude = longitude</span></span>
+<span class="source-line" id="L178"><span class="line-num">178</span><span class="line-content"></span></span>
+<span class="source-line" id="L179"><span class="line-num">179</span><span class="line-content">        viewModelScope.<span class="fn">launch</span> {</span></span>
+<span class="source-line" id="L180"><span class="line-num">180</span><span class="line-content">            _uiState.value = <span class="tp">WeatherUiState</span>.Loading</span></span>
+<span class="source-line" id="L181"><span class="line-num">181</span><span class="line-content">            <span class="kw">try</span> {</span></span>
+<span class="source-line" id="L182"><span class="line-num">182</span><span class="line-content">                <span class="kw">val</span> weather = weatherRepository.<span class="fn">getWeather</span>(</span></span>
+<span class="source-line" id="L183"><span class="line-num">183</span><span class="line-content">                    latitude = latitude,</span></span>
+<span class="source-line" id="L184"><span class="line-num">184</span><span class="line-content">                    longitude = longitude,</span></span>
+<span class="source-line" id="L185"><span class="line-num">185</span><span class="line-content">                    model = _selectedModel.value,</span></span>
+<span class="source-line" id="L186"><span class="line-num">186</span><span class="line-content">                )</span></span>
+<span class="source-line" id="L187"><span class="line-num">187</span><span class="line-content">                _uiState.value = <span class="tp">WeatherUiState</span>.Success(</span></span>
+<span class="source-line" id="L188"><span class="line-num">188</span><span class="line-content">                    weather = weather,</span></span>
+<span class="source-line" id="L189"><span class="line-num">189</span><span class="line-content">                    locationName = locationName,</span></span>
+<span class="source-line" id="L190"><span class="line-num">190</span><span class="line-content">                )</span></span>
+<span class="source-line" id="L191"><span class="line-num">191</span><span class="line-content">            } <span class="kw">catch</span> (e: <span class="tp">Exception</span>) {</span></span>
+<span class="source-line" id="L192"><span class="line-num">192</span><span class="line-content">                _uiState.value = <span class="tp">WeatherUiState</span>.Error(</span></span>
+<span class="source-line" id="L193"><span class="line-num">193</span><span class="line-content">                    e.message ?: <span class="str">"Unknown error fetching weather"</span>,</span></span>
+<span class="source-line" id="L194"><span class="line-num">194</span><span class="line-content">                )</span></span>
+<span class="source-line" id="L195"><span class="line-num">195</span><span class="line-content">            }</span></span>
+<span class="source-line" id="L196"><span class="line-num">196</span><span class="line-content">        }</span></span>
+<span class="source-line" id="L197"><span class="line-num">197</span><span class="line-content">    }</span></span>
+<span class="source-line" id="L198"><span class="line-num">198</span><span class="line-content">}</span></span></pre>
+</div>
+
+<!-- ==================== DEEP DIVE ==================== -->
+<h2>Deep Dive</h2>
+
+<input type="text" class="search-box" id="searchBox" placeholder="Search concepts...">
+
+<!-- MVVM Architecture -->
+<details class="concept-section" open data-keywords="mvvm model view viewmodel architecture pattern state event reactive">
+<summary>MVVM Architecture and ViewModel -- The Big Picture</summary>
+<div class="detail-content">
+<p>MVVM stands for <strong>Model-View-ViewModel</strong>. It is the recommended architecture pattern for Android apps. Here is how the three layers work:</p>
+<ul>
+  <li><strong>Model</strong> -- the data layer. Repositories, API clients, databases. Knows nothing about the UI. (<code>WeatherRepository</code>, <code>PreferencesStore</code>)</li>
+  <li><strong>View</strong> -- the UI layer. Compose screens that render state and capture user input. Knows nothing about how data is fetched. (<code>MainActivity</code> and its Composables)</li>
+  <li><strong>ViewModel</strong> -- the glue. Sits between Model and View. Holds state, handles user actions, coordinates data fetching. (<code>WeatherViewModel</code> -- this file)</li>
+</ul>
+
+<div class="embedded-compare">
+  <strong>Embedded comparison:</strong> Think of the ViewModel as a <strong>state machine controller</strong> in firmware. It receives events (button presses / user taps), updates internal state, and the output (LED states / UI rendering) reactively reflects that state. The controller never directly drives the LEDs -- it sets a state register, and the output logic reads it. Similarly, the ViewModel never directly draws pixels -- it sets <code>StateFlow</code> values, and Compose reads them.
+</div>
+
+<p>The key rule: <strong>data flows down, events flow up</strong>.</p>
+<div class="code-block">
+<pre><span class="cmt">// Data flows DOWN: ViewModel -> UI</span>
+<span class="kw">val</span> uiState: <span class="tp">StateFlow</span>&lt;<span class="tp">WeatherUiState</span>&gt;   <span class="cmt">// UI observes this</span>
+
+<span class="cmt">// Events flow UP: UI -> ViewModel</span>
+<span class="kw">fun</span> <span class="fn">onLocationSelected</span>(location)          <span class="cmt">// UI calls this</span>
+<span class="kw">fun</span> <span class="fn">onModelSelected</span>(model)                <span class="cmt">// UI calls this</span></pre>
+</div>
+
+<p>The ViewModel <strong>survives screen rotation</strong>. When you rotate your phone, Android destroys and recreates the Activity (the View). But the ViewModel lives on -- it is scoped to a longer lifecycle. So the weather data you just fetched does not disappear when you turn the phone sideways. This is a huge deal on Android and one of the main reasons ViewModels exist.</p>
+
+<p><strong>Why not just put everything in the Activity?</strong> Because the Activity is destroyed on rotation, and because mixing data logic with UI code creates an untestable mess. The ViewModel has no Android UI references, so you can unit test it without an emulator.</p>
+</div>
+</details>
+
+<!-- AndroidViewModel vs ViewModel -->
+<details class="concept-section" data-keywords="androidviewmodel viewmodel context application datastore preferences tradeoff">
+<summary>AndroidViewModel vs ViewModel -- Why We Need Context</summary>
+<div class="detail-content">
+<p>Android provides two ViewModel base classes:</p>
+<ul>
+  <li><code>ViewModel</code> -- the standard choice. Has <strong>zero</strong> Android framework references. Easy to test.</li>
+  <li><code>AndroidViewModel(application)</code> -- provides <code>getApplication()</code> to access the Application <code>Context</code>. Slightly harder to test.</li>
+</ul>
+
+<p>This file uses <code>AndroidViewModel</code> because <code>PreferencesStore</code> needs a <code>Context</code> to access DataStore (Android's key-value preferences API). Without Context, you cannot read or write preferences.</p>
+
+<div class="embedded-compare">
+  <strong>Embedded comparison:</strong> This is like needing a <strong>hardware handle</strong> to access a peripheral. If your state machine needs to read a temperature sensor over I2C, it needs the I2C bus handle. You could design it to be pure logic (no hardware dependencies), but sometimes you just need that handle. <code>AndroidViewModel</code> is that handle. The tradeoff: your ViewModel is now harder to unit test because you need to mock the Application context.
+</div>
+
+<p><strong>The better solution (future refactor):</strong> Use dependency injection (Hilt) to inject <code>PreferencesStore</code> into a plain <code>ViewModel</code>. Then the ViewModel does not need Context directly -- it just receives a <code>PreferencesStore</code> that someone else constructed with the Context. This is the pattern you will see in production apps.</p>
+
+<div class="code-block">
+<pre><span class="cmt">// Current: ViewModel creates its own dependencies</span>
+<span class="kw">class</span> <span class="tp">WeatherViewModel</span>(application: <span class="tp">Application</span>) : <span class="tp">AndroidViewModel</span>(application) {
+    <span class="kw">private val</span> preferencesStore = <span class="tp">PreferencesStore</span>(application)  <span class="cmt">// needs Context</span>
+}
+
+<span class="cmt">// Future with Hilt: dependencies injected from outside</span>
+<span class="ann">@HiltViewModel</span>
+<span class="kw">class</span> <span class="tp">WeatherViewModel</span> <span class="ann">@Inject</span> <span class="kw">constructor</span>(
+    <span class="kw">private val</span> preferencesStore: <span class="tp">PreferencesStore</span>,  <span class="cmt">// injected, no Context needed here</span>
+) : <span class="tp">ViewModel</span>()  <span class="cmt">// plain ViewModel, easy to test</span></pre>
+</div>
+</div>
+</details>
+
+<!-- Sealed Interface for UI State -->
+<details class="concept-section" data-keywords="sealed interface state machine tagged union discriminated enum fsm loading success error nolocation when exhaustive">
+<summary>Sealed Interface for UI State -- Your Type-Safe State Machine</summary>
+<div class="detail-content">
+<p><code>WeatherUiState</code> is a <strong>sealed interface</strong> with four variants. The UI can only ever be in one of these states:</p>
+<ul>
+  <li><code>Loading</code> -- fetching data, show a spinner</li>
+  <li><code>Success(weather, locationName)</code> -- data ready, show weather</li>
+  <li><code>Error(message)</code> -- something broke, show error message</li>
+  <li><code>NoLocation</code> -- first launch, no location saved, show search</li>
+</ul>
+
+<div class="embedded-compare">
+  <strong>Embedded comparison:</strong> This is a <strong>tagged union / discriminated union</strong>. In C, you might write:
+</div>
+
+<div class="code-block">
+<pre><span class="cmt">// C equivalent (roughly)</span>
+<span class="kw">typedef enum</span> { STATE_LOADING, STATE_SUCCESS, STATE_ERROR, STATE_NO_LOC } state_tag_t;
+
+<span class="kw">typedef struct</span> {
+    state_tag_t tag;
+    <span class="kw">union</span> {
+        <span class="kw">struct</span> { weather_data_t weather; <span class="kw">char</span> location[<span class="num">64</span>]; } success;
+        <span class="kw">struct</span> { <span class="kw">char</span> message[<span class="num">256</span>]; } error;
+    };
+} weather_ui_state_t;</pre>
+</div>
+
+<p>But Kotlin's sealed interface is <strong>much safer</strong>. The compiler enforces exhaustive handling:</p>
+
+<div class="code-block">
+<pre><span class="cmt">// In the UI (Compose), you handle every state:</span>
+<span class="kw">when</span> (state) {
+    <span class="kw">is</span> <span class="tp">WeatherUiState</span>.Loading    -> <span class="fn">LoadingSpinner</span>()
+    <span class="kw">is</span> <span class="tp">WeatherUiState</span>.Success    -> <span class="fn">WeatherDisplay</span>(state.weather)
+    <span class="kw">is</span> <span class="tp">WeatherUiState</span>.Error      -> <span class="fn">ErrorMessage</span>(state.message)
+    <span class="kw">is</span> <span class="tp">WeatherUiState</span>.NoLocation -> <span class="fn">SearchPrompt</span>()
+}
+<span class="cmt">// If you add a 5th state later, the compiler WARNS you about every</span>
+<span class="cmt">// when-block that doesn't handle it. In C, you'd just have a silent bug.</span></pre>
+</div>
+
+<p>Why <code>sealed</code>? It means <strong>closed to external code</strong>. No class in another file can add a new variant. Your state machine is complete and known at compile time. This is critical for correctness -- you never have an "unknown state" bug.</p>
+
+<p>Why <code>interface</code> (not <code>sealed class</code>)? A sealed interface allows each variant to be either a <code>data class</code> (carries data) or a <code>data object</code> (singleton, no data). A sealed class would work too, but sealed interface is more flexible and is the modern Kotlin convention.</p>
+</div>
+</details>
+
+<!-- StateFlow -->
+<details class="concept-section" data-keywords="stateflow mutablestateflow reactive observable state holder compose collect recomposition publisher subscriber">
+<summary>StateFlow -- Reactive State (The Core Mechanism)</summary>
+<div class="detail-content">
+<p><code>StateFlow</code> is the backbone of this ViewModel. It is an <strong>observable state holder</strong> -- when the value changes, all observers are automatically notified.</p>
+
+<p>The pattern used throughout this file:</p>
+<div class="code-block">
+<pre><span class="cmt">// Private: writable (only this class can change it)</span>
+<span class="kw">private val</span> _uiState = <span class="tp">MutableStateFlow</span>&lt;<span class="tp">WeatherUiState</span>&gt;(<span class="tp">WeatherUiState</span>.Loading)
+
+<span class="cmt">// Public: read-only (UI can only observe, never write)</span>
+<span class="kw">val</span> uiState: <span class="tp">StateFlow</span>&lt;<span class="tp">WeatherUiState</span>&gt; = _uiState</pre>
+</div>
+
+<p>This is the <strong>private-mutable / public-readonly</strong> pattern. The underscore prefix (<code>_uiState</code>) is an Android convention for the backing field.</p>
+
+<div class="embedded-compare">
+  <strong>Embedded comparison:</strong> Think of <code>MutableStateFlow</code> as a <strong>register with an interrupt</strong>. When firmware writes a new value to the register, an ISR fires in the display controller, which reads the register and updates the screen. The firmware (ViewModel) writes to the register. The display controller (Compose UI) has an interrupt handler that recompose whenever the value changes.
+  <br><br>
+  Or think of it as a <strong>publisher-subscriber</strong> pattern: the ViewModel publishes state changes, and the UI subscribes to them. Multiple subscribers can observe the same StateFlow.
+</div>
+
+<p><strong>Key properties of StateFlow:</strong></p>
+<ul>
+  <li>Always has a value (never null unless the type is nullable). Initialized in the constructor.</li>
+  <li>Conflated -- if you set the value 3 times before the UI reads, it only sees the latest value. No queuing.</li>
+  <li>Equality-based -- if you set the same value again, observers are NOT re-notified. Prevents unnecessary recomposition.</li>
+  <li>Thread-safe -- you can write from any coroutine/thread.</li>
+</ul>
+
+<p><strong>How the UI collects it (in Compose):</strong></p>
+<div class="code-block">
+<pre><span class="kw">val</span> state <span class="kw">by</span> viewModel.uiState.<span class="fn">collectAsState</span>()
+<span class="cmt">// 'state' is now a Compose State that triggers recomposition on change</span></pre>
+</div>
+</div>
+</details>
+
+<!-- Debounced Search -->
+<details class="concept-section" data-keywords="debounce search flow operators distinctuntilchanged filter collectlatest autocomplete pipeline chain">
+<summary>Debounced Search with Flow Operators -- The Reactive Pipeline</summary>
+<div class="detail-content">
+<p>The <code>init</code> block sets up a reactive pipeline for search autocomplete. Let's break down each operator in the chain (lines 98-111):</p>
+
+<div class="code-block">
+<pre>_searchQuery                          <span class="cmt">// Source: every keystroke updates this</span>
+    .<span class="fn">debounce</span>(<span class="num">300</span>)                   <span class="cmt">// Wait 300ms of silence</span>
+    .<span class="fn">distinctUntilChanged</span>()           <span class="cmt">// Skip if value didn't change</span>
+    .<span class="fn">filter</span> { it.length &gt;= <span class="num">2</span> }       <span class="cmt">// Only search 2+ chars</span>
+    .<span class="fn">collectLatest</span> { query ->        <span class="cmt">// Cancel old, process new</span>
+        <span class="cmt">// ... make API call ...</span>
+    }</pre>
+</div>
+
+<p><strong>Step by step:</strong></p>
+
+<p><strong>1. <code>debounce(300)</code></strong> -- Wait 300ms after the last value before emitting. If the user types "C", "h", "i" with 100ms between each, only "Chi" is emitted (after 300ms of silence following the "i").</p>
+
+<div class="embedded-compare">
+  <strong>Embedded comparison:</strong> This is literally <strong>button debounce</strong>! Same concept -- wait for the signal to stabilize before acting. In firmware you might use a timer: "if the button state hasn't changed for 20ms, accept it." Here: "if the search text hasn't changed for 300ms, search it."
+</div>
+
+<p><strong>2. <code>distinctUntilChanged()</code></strong> -- Only emit if the value is different from the last emitted value. If the debounced output is "Chi" twice in a row (user typed and un-typed), skip the second one.</p>
+
+<div class="embedded-compare">
+  <strong>Embedded comparison:</strong> <strong>Edge detection</strong> -- only trigger on transitions (rising/falling edge), ignore steady state. A GPIO interrupt configured for CHANGE rather than LEVEL.
+</div>
+
+<p><strong>3. <code>filter { it.length >= 2 }</code></strong> -- Drop values shorter than 2 characters. Searching for "C" would return thousands of cities. This is a minimum threshold.</p>
+
+<p><strong>4. <code>collectLatest { }</code></strong> -- Subscribe and process each value. The "latest" part is crucial: if a new value arrives while the previous API call is still in-flight, the previous call is <strong>cancelled</strong> and the new one starts. Only the most recent search matters.</p>
+
+<div class="embedded-compare">
+  <strong>Embedded comparison:</strong> Like a <strong>retriggerable one-shot timer</strong>. When a new trigger arrives, the running timer is aborted and restarted. Or like a DMA transfer where a new request cancels the in-progress one.
+</div>
+
+<p><strong>The full pipeline visualized:</strong></p>
+<div class="code-block">
+<pre><span class="cmt">User types:  C - h - i - c - a - g - o</span>
+<span class="cmt">              |   |   |   |   |   |   |</span>
+<span class="cmt">debounce:     .   .   .   .   .   .   "Chicago" (300ms after 'o')</span>
+<span class="cmt">distinct:     .   .   .   .   .   .   "Chicago" (first time, passes)</span>
+<span class="cmt">filter:       .   .   .   .   .   .   "Chicago" (7 chars >= 2, passes)</span>
+<span class="cmt">collectLatest:.   .   .   .   .   .   -> API call for "Chicago"</span></pre>
+</div>
+
+<p>Without this pipeline, typing "Chicago" would fire <strong>7 separate API calls</strong>. With it, exactly <strong>1 call</strong> fires, 300ms after the user stops typing.</p>
+</div>
+</details>
+
+<!-- Model Selection -->
+<details class="concept-section" data-keywords="model selection refetch preferences persist datastore endpoint">
+<summary>Model Selection and Re-fetch -- Changing Configuration at Runtime</summary>
+<div class="detail-content">
+<p><code>onModelSelected()</code> (line 143) handles the user changing which weather forecast model to use. It does three things in order:</p>
+<ol>
+  <li><strong>Update in-memory state:</strong> <code>_selectedModel.value = model</code> -- immediate, the UI sees the new selection right away</li>
+  <li><strong>Persist to disk:</strong> <code>preferencesStore.saveForecastModel(model.endpoint)</code> -- survives app restart, runs in a coroutine (async, does not block)</li>
+  <li><strong>Re-fetch weather:</strong> If we have a location, call <code>fetchWeather()</code> with the same coordinates but the new model</li>
+</ol>
+
+<p>Notice the pattern on lines 152-157: we copy the nullable <code>currentLatitude</code> etc. into local <code>val</code> variables, then null-check them. This is a Kotlin idiom -- after the null check, the local <code>val</code> is smart-cast to non-null, so we can pass it to <code>fetchWeather()</code> without the compiler complaining. If we checked the property directly, another thread could set it to null between the check and the use.</p>
+
+<div class="embedded-compare">
+  <strong>Embedded comparison:</strong> This is like <strong>changing a filter setting on a data stream</strong>. You update the filter configuration register, persist it to EEPROM/flash, and re-request a fresh sample with the new configuration. The sensor data (weather) is the same source, but the processing (model) is different.
+</div>
+</div>
+</details>
+
+<!-- Advanced Mode Toggle -->
+<details class="concept-section" data-keywords="advanced mode toggle safety defensive programming edge case inconsistent state">
+<summary>Advanced Mode Toggle -- Defensive State Management</summary>
+<div class="detail-content">
+<p><code>onAdvancedModeToggled()</code> (line 160) flips the advanced mode boolean and includes a critical safety check:</p>
+
+<div class="code-block">
+<pre><span class="kw">if</span> (!newValue &amp;&amp; _selectedModel.value.advanced) {
+    <span class="fn">onModelSelected</span>(<span class="tp">ForecastModel</span>.BEST_MATCH)
+}</pre>
+</div>
+
+<p>Translation: "If we just turned OFF advanced mode, AND the currently selected model is advanced-only, reset to BEST_MATCH."</p>
+
+<p><strong>Why this matters:</strong> Without this check, the user could:</p>
+<ol>
+  <li>Enable advanced mode</li>
+  <li>Select an advanced-only model (e.g., some experimental weather model)</li>
+  <li>Disable advanced mode</li>
+  <li>Now they are stuck on a model that does not appear in the model picker -- they cannot see it or change it</li>
+</ol>
+
+<p>This is <strong>defensive programming</strong> -- handling the edge case where toggling one setting leaves another setting in an impossible state. The ViewModel is responsible for maintaining consistent state, even when the user takes unexpected paths.</p>
+
+<p>Note that <code>onModelSelected(ForecastModel.BEST_MATCH)</code> is called (not just <code>_selectedModel.value = ...</code>). This reuses the full model-selection logic: update state, persist, and re-fetch. DRY principle in action.</p>
+</div>
+</details>
+
+<!-- @OptIn -->
+<details class="concept-section" data-keywords="optin flowpreview experimental preview annotation pragma compiler">
+<summary>@OptIn(FlowPreview::class) -- Experimental API Opt-in</summary>
+<div class="detail-content">
+<p>The <code>@OptIn(FlowPreview::class)</code> annotation on line 38 tells the Kotlin compiler: "I know I'm using an experimental API, and I accept that it might change in a future version."</p>
+
+<p>The <code>debounce</code> function is part of the <code>FlowPreview</code> API surface. It works perfectly fine today, but JetBrains reserves the right to change its signature in a future Kotlin release. Without the opt-in, the compiler refuses to compile.</p>
+
+<p>Kotlin uses this system for APIs that are:</p>
+<ul>
+  <li><strong>@FlowPreview</strong> -- Flow operators that might change</li>
+  <li><strong>@ExperimentalCoroutinesApi</strong> -- Coroutine features still being finalized</li>
+  <li><strong>@ExperimentalMaterial3Api</strong> -- Material 3 components not yet stable</li>
+</ul>
+
+<div class="embedded-compare">
+  <strong>Embedded comparison:</strong> Like using <code>#pragma GCC diagnostic ignored "-Wexperimental"</code> or enabling a non-standard compiler extension with <code>-fext-feature</code>. You are explicitly saying "I know this is not guaranteed stable, and I accept the consequences." The difference: Kotlin makes this per-usage (granular), not global.
+</div>
+</div>
+</details>
+
+<!-- viewModelScope -->
+<details class="concept-section" data-keywords="viewmodelscope coroutine scope lifecycle cancel memory leak async concurrent launch">
+<summary>viewModelScope -- Lifecycle-Aware Coroutines</summary>
+<div class="detail-content">
+<p><code>viewModelScope</code> is a <code>CoroutineScope</code> built into every ViewModel. It is the standard way to launch async work from a ViewModel.</p>
+
+<p><strong>Key property:</strong> When the ViewModel is destroyed (user leaves the screen permanently), <code>viewModelScope</code> is automatically cancelled. Every coroutine launched in it is stopped. This prevents:</p>
+<ul>
+  <li><strong>Memory leaks</strong> -- no orphaned coroutines holding references to a dead ViewModel</li>
+  <li><strong>Wasted work</strong> -- no API calls finishing and trying to update state that nobody is observing</li>
+  <li><strong>Crashes</strong> -- no callbacks hitting a destroyed Activity</li>
+</ul>
+
+<div class="embedded-compare">
+  <strong>Embedded comparison:</strong> Like tying <strong>DMA transfers to an RTOS task handle</strong>. When the task is killed (<code>vTaskDelete</code>), all its DMA transfers are automatically aborted. You do not need to manually track and cancel each one. Or like a Linux process: when it exits, all its child threads are cleaned up.
+</div>
+
+<p>This file launches coroutines with <code>viewModelScope.launch { }</code> in multiple places:</p>
+<ul>
+  <li><strong>init block:</strong> Three coroutines -- load model preference, load advanced mode, load last location</li>
+  <li><strong>init block:</strong> One long-running coroutine for search debounce (lives for the ViewModel's entire lifetime)</li>
+  <li><strong>onLocationSelected:</strong> One coroutine to save to DataStore</li>
+  <li><strong>onModelSelected:</strong> One coroutine to save to DataStore</li>
+  <li><strong>onAdvancedModeToggled:</strong> One coroutine to save to DataStore</li>
+  <li><strong>fetchWeather:</strong> One coroutine for the network request</li>
+</ul>
+
+<p>All of these are automatically cancelled if the ViewModel is destroyed. Zero manual cleanup required.</p>
+</div>
+</details>
+
+<!-- ==================== CONNECTIONS ==================== -->
+<div class="connections">
+  <h3>Connections</h3>
+  <ul>
+    <li><strong>WeatherRepository</strong> (<code>data/repository/</code>) -- fetches weather data from Open-Meteo API. Called by <code>fetchWeather()</code>.</li>
+    <li><strong>GeocodingRepository</strong> (<code>data/repository/</code>) -- searches city names for autocomplete. Called in the debounce pipeline.</li>
+    <li><strong>PreferencesStore</strong> (<code>data/local/</code>) -- persists forecast model, advanced mode, and last location to DataStore.</li>
+    <li><strong>ForecastModel</strong> (<code>data/model/</code>) -- enum/sealed class of available weather models (GFS, ECMWF, etc.).</li>
+    <li><strong>WeatherData</strong> (<code>data/model/</code>) -- the domain model for weather information. Payload of <code>Success</code> state.</li>
+    <li><strong>LocationResult</strong> (<code>data/model/</code>) -- a geocoding search result (city name + coordinates).</li>
+    <li><strong>MainActivity</strong> (<code>ui/main/</code>) -- the Activity that creates this ViewModel and collects its StateFlows to render the UI.</li>
+  </ul>
+</div>
+
+</div>
+
+<script>
+function toggleAnnotation(id) {
+  var el = document.getElementById(id);
+  if (el) el.classList.toggle('visible');
+}
+
+function copySource() {
+  var lines = document.querySelectorAll('#sourceCode .line-content');
+  var text = Array.from(lines).map(function(l) { return l.textContent; }).join('\n');
+  navigator.clipboard.writeText(text).then(function() {
+    var btn = document.querySelector('.copy-btn');
+    btn.textContent = 'Copied!';
+    setTimeout(function() { btn.textContent = 'Copy'; }, 2000);
+  });
+}
+
+function toggleAlienRef() {
+  var el = document.getElementById('alienRef');
+  if (el.style.display === 'none') {
+    el.style.display = 'block';
+  } else {
+    el.style.display = 'none';
+  }
+}
+
+// Search functionality
+document.getElementById('searchBox').addEventListener('input', function() {
+  var query = this.value.toLowerCase();
+  var sections = document.querySelectorAll('.concept-section');
+  sections.forEach(function(section) {
+    var text = section.textContent.toLowerCase();
+    var keywords = (section.getAttribute('data-keywords') || '').toLowerCase();
+    if (query === '' || text.indexOf(query) !== -1 || keywords.indexOf(query) !== -1) {
+      section.classList.remove('hidden');
+    } else {
+      section.classList.add('hidden');
+    }
+  });
+});
+
+// Smooth scroll to annotations
+document.querySelectorAll('.annotation-marker').forEach(function(marker) {
+  marker.addEventListener('click', function() {
+    var panel = this.closest('.source-line, pre').nextElementSibling;
+    while (panel && !panel.classList.contains('annotation-panel')) {
+      panel = panel.nextElementSibling;
+    }
+    if (panel && panel.classList.contains('visible')) {
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  });
+});
+</script>
+
+</body>
+</html>

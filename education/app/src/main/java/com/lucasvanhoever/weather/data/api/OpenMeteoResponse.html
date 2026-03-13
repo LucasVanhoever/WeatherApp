@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenMeteoResponse.kt — Education</title>
+<style>
+  :root { --bg-primary:#1a1a2e;--bg-secondary:#16213e;--bg-card:#1e2a45;--bg-code:#0f1923;--text-primary:#e0e0e0;--text-secondary:#a0a0b8;--text-muted:#6b7280;--accent:#4fc3f7;--accent-dim:#2a6f8f;--keyword:#c792ea;--string:#c3e88d;--comment:#6b7280;--type:#80cbc4;--number:#f78c6c;--function:#82aaff;--annotation:#ffcb6b;--border:#2a3a5c;--success:#c3e88d;--warning:#ffcb6b;--danger:#ff5370;--line-num:#4a5568; }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg-primary);color:var(--text-primary);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.7;padding:2rem 1rem}
+  .container{max-width:900px;margin:0 auto}
+  h1{font-size:2rem;color:var(--accent);margin-bottom:0.25rem}
+  .file-path{color:var(--text-muted);font-size:0.85rem;font-family:monospace;margin-bottom:0.5rem}
+  .summary{color:var(--text-secondary);font-size:1.05rem;margin-bottom:2rem;border-bottom:2px solid var(--accent-dim);padding-bottom:1rem}
+  h2{font-size:1.4rem;color:var(--accent);margin:2rem 0 0.75rem}
+  h3{font-size:1.15rem;color:#e0e0e0;margin:1rem 0 0.5rem}
+  p{margin-bottom:0.75rem}
+  a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+  ul,ol{margin:0.5rem 0 1rem 1.5rem}
+  li{margin-bottom:0.4rem;color:var(--text-secondary)}
+  code{font-family:'Cascadia Code','Fira Code','JetBrains Mono',Consolas,monospace;background:var(--bg-code);padding:0.15rem 0.4rem;border-radius:3px;font-size:0.88em}
+  .prereq{background:var(--bg-card);border-left:4px solid var(--accent);padding:1rem 1.25rem;border-radius:0 8px 8px 0;margin-bottom:2rem}
+  .prereq-title{font-weight:600;color:var(--accent);margin-bottom:0.3rem}
+  .source-block{position:relative;background:var(--bg-code);border:1px solid var(--border);border-radius:8px;margin:1.5rem 0;overflow:hidden}
+  .source-header{background:var(--bg-secondary);padding:0.5rem 1rem;font-size:0.85rem;color:var(--text-secondary);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+  .source-block pre{padding:1rem 1.25rem;overflow-x:auto;font-family:'Cascadia Code','Fira Code','JetBrains Mono',Consolas,monospace;font-size:0.82rem;line-height:1.7}
+  .copy-btn{background:var(--bg-card);color:var(--text-secondary);border:1px solid var(--border);border-radius:4px;padding:0.2rem 0.5rem;font-size:0.75rem;cursor:pointer}.copy-btn:hover{background:var(--accent-dim);color:#fff}
+  .kw{color:var(--keyword)}.str{color:var(--string)}.cmt{color:var(--comment);font-style:italic}.tp{color:var(--type)}.num{color:var(--number)}.fn{color:var(--function)}.ann{color:var(--annotation)}.punc{color:var(--text-muted)}
+  .line-num{display:inline-block;width:2.5rem;text-align:right;padding-right:1rem;color:var(--line-num);user-select:none}
+  details{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;margin:1rem 0;overflow:hidden}
+  summary{padding:0.75rem 1.25rem;cursor:pointer;font-weight:600;color:var(--text-primary);user-select:none;list-style:none;display:flex;align-items:center;gap:0.5rem}
+  summary::before{content:'\25B6';font-size:0.7rem;color:var(--accent);transition:transform 0.2s}
+  details[open]>summary::before{transform:rotate(90deg)}
+  summary:hover{background:rgba(79,195,247,0.05)}
+  .detail-content{padding:0 1.25rem 1.25rem;border-top:1px solid var(--border)}
+  .callout{padding:1rem 1.25rem;border-radius:8px;margin:1rem 0}
+  .callout-c{background:rgba(255,203,107,0.08);border-left:4px solid var(--warning)}
+  .callout-c .callout-label{color:var(--warning);font-weight:600;margin-bottom:0.3rem}
+  .callout-danger{background:rgba(255,83,112,0.08);border-left:4px solid var(--danger)}
+  .callout-danger .callout-label{color:var(--danger);font-weight:600;margin-bottom:0.3rem}
+  .callout-info{background:rgba(79,195,247,0.08);border-left:4px solid var(--accent)}
+  .callout-info .callout-label{color:var(--accent);font-weight:600;margin-bottom:0.3rem}
+  .callout-success{background:rgba(195,232,141,0.08);border-left:4px solid var(--success)}
+  .callout-success .callout-label{color:var(--success);font-weight:600;margin-bottom:0.3rem}
+  .connections{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:1rem 1.25rem;margin-top:2rem}
+  .connections h3{color:var(--accent);margin-bottom:0.5rem}
+  .connections li{margin-bottom:0.4rem;color:var(--text-secondary)}
+  .alien-ref{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:1rem 1.25rem;margin:1rem 0}
+  .alien-ref h3{color:var(--accent);margin-bottom:0.75rem}
+  .alien-ref table{width:100%;border-collapse:collapse}
+  .alien-ref th{text-align:left;color:var(--accent);padding:0.4rem 0.75rem;border-bottom:1px solid var(--border);font-size:0.85rem}
+  .alien-ref td{padding:0.4rem 0.75rem;border-bottom:1px solid var(--border);font-size:0.85rem;color:var(--text-secondary)}
+  .alien-ref td code{font-size:0.82rem}
+  .search-box{width:100%;padding:0.6rem 1rem;background:var(--bg-secondary);border:1px solid var(--border);border-radius:8px;color:var(--text-primary);font-size:0.9rem;margin-bottom:1.5rem;outline:none}
+  .search-box:focus{border-color:var(--accent)}
+  .search-box::placeholder{color:var(--text-muted)}
+  .hidden{display:none !important}
+  .badge{display:inline-block;background:var(--bg-primary);border:1px solid var(--border);border-radius:4px;padding:0.1rem 0.45rem;font-size:0.72rem;color:var(--annotation);margin-right:0.3rem}
+  .badge-danger{color:var(--danger);border-color:rgba(255,83,112,0.3)}
+  .nav-links{display:flex;justify-content:space-between;margin-bottom:2rem;font-size:0.85rem}
+  @media(max-width:600px){body{padding:1rem 0.5rem}h1{font-size:1.5rem}.source-block pre{font-size:0.75rem}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="nav-links">
+  <a href="../../../../../../INDEX.html">Education Hub</a>
+</div>
+
+<h1>OpenMeteoResponse.kt</h1>
+<div class="file-path">app/src/main/java/com/lucasvanhoever/weather/data/api/OpenMeteoResponse.kt</div>
+<p class="summary">Data Transfer Objects (DTOs) that represent the JSON response from the Open-Meteo weather API. These classes are the first stop for data entering your app from the internet -- they define the exact shape of what the API sends back, so Gson can parse JSON text into typed Kotlin objects.</p>
+
+<div class="prereq">
+  <div class="prereq-title">Prerequisites</div>
+  <a href="../../../../../../../../../kotlin-intro.html">Kotlin Intro</a> -- specifically <code>val</code>, <code>data class</code>, nullable types (<code>?</code>), and default parameter values.
+</div>
+
+<input type="text" class="search-box" id="searchBox" placeholder="Search this page... (e.g. 'nullable', 'gson', 'wind')">
+
+<!-- ======== FULL SOURCE ======== -->
+<h2>Full Source</h2>
+
+<div class="source-block" id="source">
+  <div class="source-header"><span>OpenMeteoResponse.kt</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><span class="line-num"> 1</span><span class="kw">package</span> com.lucasvanhoever.weather.data.api
+<span class="line-num"> 2</span>
+<span class="line-num"> 3</span><span class="kw">import</span> com.google.gson.annotations.SerializedName
+<span class="line-num"> 4</span>
+<span class="line-num"> 5</span><span class="cmt">/**</span>
+<span class="line-num"> 6</span><span class="cmt"> * DTOs matching the Open-Meteo /v1/forecast JSON response.</span>
+<span class="line-num"> 7</span><span class="cmt"> * Field names use @SerializedName to map from the API's snake_case.</span>
+<span class="line-num"> 8</span><span class="cmt"> *</span>
+<span class="line-num"> 9</span><span class="cmt"> * Many fields are nullable because not all model endpoints return all data.</span>
+<span class="line-num">10</span><span class="cmt"> * For example, ECMWF doesn't support "current", and some models don't return</span>
+<span class="line-num">11</span><span class="cmt"> * precipitation_probability. Gson will set missing fields to null.</span>
+<span class="line-num">12</span><span class="cmt"> */</span>
+<span class="line-num">13</span>
+<span class="line-num">14</span><span class="kw">data class</span> <span class="tp">OpenMeteoResponse</span>(
+<span class="line-num">15</span>    <span class="kw">val</span> latitude: <span class="tp">Double</span>,
+<span class="line-num">16</span>    <span class="kw">val</span> longitude: <span class="tp">Double</span>,
+<span class="line-num">17</span>    <span class="kw">val</span> timezone: <span class="tp">String</span>? = <span class="kw">null</span>,
+<span class="line-num">18</span>    <span class="kw">val</span> elevation: <span class="tp">Double</span>? = <span class="kw">null</span>,
+<span class="line-num">19</span>    <span class="kw">val</span> current: <span class="tp">CurrentWeatherDto</span>?,
+<span class="line-num">20</span>    <span class="kw">val</span> hourly: <span class="tp">HourlyWeatherDto</span>?,
+<span class="line-num">21</span>    <span class="kw">val</span> daily: <span class="tp">DailyWeatherDto</span>?,
+<span class="line-num">22</span>)
+<span class="line-num">23</span>
+<span class="line-num">24</span><span class="kw">data class</span> <span class="tp">CurrentWeatherDto</span>(
+<span class="line-num">25</span>    <span class="kw">val</span> time: <span class="tp">String</span>,
+<span class="line-num">26</span>    <span class="ann">@SerializedName</span>(<span class="str">"temperature_2m"</span>) <span class="kw">val</span> temperature: <span class="tp">Double</span>,
+<span class="line-num">27</span>    <span class="ann">@SerializedName</span>(<span class="str">"relative_humidity_2m"</span>) <span class="kw">val</span> humidity: <span class="tp">Int</span>? = <span class="kw">null</span>,
+<span class="line-num">28</span>    <span class="ann">@SerializedName</span>(<span class="str">"apparent_temperature"</span>) <span class="kw">val</span> feelsLike: <span class="tp">Double</span>? = <span class="kw">null</span>,
+<span class="line-num">29</span>    <span class="kw">val</span> precipitation: <span class="tp">Double</span>? = <span class="kw">null</span>,
+<span class="line-num">30</span>    <span class="ann">@SerializedName</span>(<span class="str">"weather_code"</span>) <span class="kw">val</span> weatherCode: <span class="tp">Int</span>? = <span class="kw">null</span>,
+<span class="line-num">31</span>    <span class="ann">@SerializedName</span>(<span class="str">"wind_speed_10m"</span>) <span class="kw">val</span> windSpeed: <span class="tp">Double</span>? = <span class="kw">null</span>,
+<span class="line-num">32</span>    <span class="ann">@SerializedName</span>(<span class="str">"wind_direction_10m"</span>) <span class="kw">val</span> windDirection: <span class="tp">Int</span>? = <span class="kw">null</span>,
+<span class="line-num">33</span>    <span class="ann">@SerializedName</span>(<span class="str">"wind_gusts_10m"</span>) <span class="kw">val</span> windGusts: <span class="tp">Double</span>? = <span class="kw">null</span>,
+<span class="line-num">34</span>    <span class="ann">@SerializedName</span>(<span class="str">"surface_pressure"</span>) <span class="kw">val</span> pressure: <span class="tp">Double</span>? = <span class="kw">null</span>,
+<span class="line-num">35</span>    <span class="ann">@SerializedName</span>(<span class="str">"cloud_cover"</span>) <span class="kw">val</span> cloudCover: <span class="tp">Int</span>? = <span class="kw">null</span>,
+<span class="line-num">36</span>    <span class="kw">val</span> visibility: <span class="tp">Double</span>? = <span class="kw">null</span>,
+<span class="line-num">37</span>    <span class="ann">@SerializedName</span>(<span class="str">"uv_index"</span>) <span class="kw">val</span> uvIndex: <span class="tp">Double</span>? = <span class="kw">null</span>,
+<span class="line-num">38</span>    <span class="ann">@SerializedName</span>(<span class="str">"dew_point_2m"</span>) <span class="kw">val</span> dewPoint: <span class="tp">Double</span>? = <span class="kw">null</span>,
+<span class="line-num">39</span>)
+<span class="line-num">40</span>
+<span class="line-num">41</span><span class="kw">data class</span> <span class="tp">HourlyWeatherDto</span>(
+<span class="line-num">42</span>    <span class="kw">val</span> time: <span class="tp">List</span>&lt;<span class="tp">String</span>&gt;,
+<span class="line-num">43</span>    <span class="ann">@SerializedName</span>(<span class="str">"temperature_2m"</span>) <span class="kw">val</span> temperature: <span class="tp">List</span>&lt;<span class="tp">Double</span>?&gt;,
+<span class="line-num">44</span>    <span class="ann">@SerializedName</span>(<span class="str">"apparent_temperature"</span>) <span class="kw">val</span> feelsLike: <span class="tp">List</span>&lt;<span class="tp">Double</span>?&gt;? = <span class="kw">null</span>,
+<span class="line-num">45</span>    <span class="ann">@SerializedName</span>(<span class="str">"precipitation_probability"</span>) <span class="kw">val</span> precipitationProbability: <span class="tp">List</span>&lt;<span class="tp">Int</span>?&gt;? = <span class="kw">null</span>,
+<span class="line-num">46</span>    <span class="kw">val</span> precipitation: <span class="tp">List</span>&lt;<span class="tp">Double</span>?&gt;? = <span class="kw">null</span>,
+<span class="line-num">47</span>    <span class="ann">@SerializedName</span>(<span class="str">"weather_code"</span>) <span class="kw">val</span> weatherCode: <span class="tp">List</span>&lt;<span class="tp">Int</span>?&gt;? = <span class="kw">null</span>,
+<span class="line-num">48</span>    <span class="ann">@SerializedName</span>(<span class="str">"wind_speed_10m"</span>) <span class="kw">val</span> windSpeed: <span class="tp">List</span>&lt;<span class="tp">Double</span>?&gt;? = <span class="kw">null</span>,
+<span class="line-num">49</span>    <span class="ann">@SerializedName</span>(<span class="str">"wind_direction_10m"</span>) <span class="kw">val</span> windDirection: <span class="tp">List</span>&lt;<span class="tp">Int</span>?&gt;? = <span class="kw">null</span>,
+<span class="line-num">50</span>)
+<span class="line-num">51</span>
+<span class="line-num">52</span><span class="kw">data class</span> <span class="tp">DailyWeatherDto</span>(
+<span class="line-num">53</span>    <span class="kw">val</span> time: <span class="tp">List</span>&lt;<span class="tp">String</span>&gt;,
+<span class="line-num">54</span>    <span class="ann">@SerializedName</span>(<span class="str">"temperature_2m_max"</span>) <span class="kw">val</span> temperatureMax: <span class="tp">List</span>&lt;<span class="tp">Double</span>?&gt;,
+<span class="line-num">55</span>    <span class="ann">@SerializedName</span>(<span class="str">"temperature_2m_min"</span>) <span class="kw">val</span> temperatureMin: <span class="tp">List</span>&lt;<span class="tp">Double</span>?&gt;,
+<span class="line-num">56</span>    <span class="ann">@SerializedName</span>(<span class="str">"apparent_temperature_max"</span>) <span class="kw">val</span> feelsLikeMax: <span class="tp">List</span>&lt;<span class="tp">Double</span>?&gt;? = <span class="kw">null</span>,
+<span class="line-num">57</span>    <span class="ann">@SerializedName</span>(<span class="str">"apparent_temperature_min"</span>) <span class="kw">val</span> feelsLikeMin: <span class="tp">List</span>&lt;<span class="tp">Double</span>?&gt;? = <span class="kw">null</span>,
+<span class="line-num">58</span>    <span class="ann">@SerializedName</span>(<span class="str">"precipitation_sum"</span>) <span class="kw">val</span> precipitationSum: <span class="tp">List</span>&lt;<span class="tp">Double</span>?&gt;? = <span class="kw">null</span>,
+<span class="line-num">59</span>    <span class="ann">@SerializedName</span>(<span class="str">"precipitation_probability_max"</span>) <span class="kw">val</span> precipitationProbabilityMax: <span class="tp">List</span>&lt;<span class="tp">Int</span>?&gt;? = <span class="kw">null</span>,
+<span class="line-num">60</span>    <span class="ann">@SerializedName</span>(<span class="str">"weather_code"</span>) <span class="kw">val</span> weatherCode: <span class="tp">List</span>&lt;<span class="tp">Int</span>?&gt;? = <span class="kw">null</span>,
+<span class="line-num">61</span>    <span class="kw">val</span> sunrise: <span class="tp">List</span>&lt;<span class="tp">String</span>?&gt;? = <span class="kw">null</span>,
+<span class="line-num">62</span>    <span class="kw">val</span> sunset: <span class="tp">List</span>&lt;<span class="tp">String</span>?&gt;? = <span class="kw">null</span>,
+<span class="line-num">63</span>    <span class="ann">@SerializedName</span>(<span class="str">"wind_speed_10m_max"</span>) <span class="kw">val</span> windSpeedMax: <span class="tp">List</span>&lt;<span class="tp">Double</span>?&gt;? = <span class="kw">null</span>,
+<span class="line-num">64</span>    <span class="ann">@SerializedName</span>(<span class="str">"wind_gusts_10m_max"</span>) <span class="kw">val</span> windGustsMax: <span class="tp">List</span>&lt;<span class="tp">Double</span>?&gt;? = <span class="kw">null</span>,
+<span class="line-num">65</span>    <span class="ann">@SerializedName</span>(<span class="str">"wind_direction_10m_dominant"</span>) <span class="kw">val</span> windDirectionDominant: <span class="tp">List</span>&lt;<span class="tp">Int</span>?&gt;? = <span class="kw">null</span>,
+<span class="line-num">66</span>    <span class="ann">@SerializedName</span>(<span class="str">"uv_index_max"</span>) <span class="kw">val</span> uvIndexMax: <span class="tp">List</span>&lt;<span class="tp">Double</span>?&gt;? = <span class="kw">null</span>,
+<span class="line-num">67</span>)</pre>
+</div>
+
+<!-- ======== CONCEPTS ======== -->
+<h2>Concepts</h2>
+
+<!-- Data Classes -->
+<details class="concept-section" open>
+<summary>Data Classes -- Kotlin's Structs on Steroids</summary>
+<div class="detail-content">
+<p>In C, when you define a struct, you get a block of memory with named fields. That's it. Need to compare two structs? Write <code>memcmp</code> or a field-by-field comparison. Need to print one for debugging? Write a <code>printf</code> formatter. Need to copy one? <code>memcpy</code> or manual field copy.</p>
+
+<p>Kotlin's <code>data class</code> gives you all of that for free. When you write:</p>
+
+<div class="source-block">
+  <div class="source-header"><span>Kotlin data class</span></div>
+  <pre><span class="kw">data class</span> <span class="tp">CurrentWeatherDto</span>(
+    <span class="kw">val</span> time: <span class="tp">String</span>,
+    <span class="kw">val</span> temperature: <span class="tp">Double</span>,
+)</pre>
+</div>
+
+<p>The compiler automatically generates:</p>
+<ul>
+  <li><code>equals()</code> -- compares all fields (like writing <code>a.time == b.time && a.temperature == b.temperature</code>)</li>
+  <li><code>hashCode()</code> -- for use in hash maps/sets</li>
+  <li><code>toString()</code> -- prints <code>CurrentWeatherDto(time=2024-01-15T12:00, temperature=72.5)</code></li>
+  <li><code>copy()</code> -- creates a clone with optional field overrides: <code>dto.copy(temperature = 75.0)</code></li>
+  <li><code>componentN()</code> -- enables destructuring: <code>val (time, temp) = dto</code></li>
+</ul>
+
+<div class="callout callout-c">
+  <div class="callout-label">C Equivalent</div>
+  <p>Imagine if writing <code>typedef struct { ... } my_struct;</code> auto-generated <code>my_struct_equals()</code>, <code>my_struct_print()</code>, <code>my_struct_clone()</code>, and <code>my_struct_hash()</code>. That's what <code>data class</code> does.</p>
+</div>
+
+<p><strong>Why DTOs are always data classes:</strong> DTO objects hold data, nothing more. You frequently compare them (has the weather changed?), print them (debugging), and copy them (mapping to domain models). <code>data class</code> is built for exactly this -- a pure data container with all the utility methods you'd want.</p>
+
+<p>Regular (non-data) classes in Kotlin don't get any of this. Their <code>equals()</code> compares object identity (pointer address), not field values -- like comparing two struct pointers in C instead of comparing their contents.</p>
+</div>
+</details>
+
+<!-- @SerializedName and Gson -->
+<details class="concept-section" open>
+<summary><span class="badge">KEY</span> @SerializedName and Gson -- JSON Deserialization</summary>
+<div class="detail-content">
+<h3>What is Gson?</h3>
+<p>Gson is Google's library for converting between JSON text and Java/Kotlin objects. Think of it like a protocol parser in embedded -- you receive a stream of bytes (JSON text from an HTTP response), and Gson converts it into a typed data structure you can work with in code.</p>
+
+<p>JSON comes from the Open-Meteo API looking like this:</p>
+<div class="source-block">
+  <div class="source-header"><span>JSON from API</span></div>
+  <pre>{
+  <span class="str">"latitude"</span>: <span class="num">40.71</span>,
+  <span class="str">"longitude"</span>: <span class="num">-74.01</span>,
+  <span class="str">"current"</span>: {
+    <span class="str">"time"</span>: <span class="str">"2024-01-15T12:00"</span>,
+    <span class="str">"temperature_2m"</span>: <span class="num">42.5</span>,
+    <span class="str">"wind_speed_10m"</span>: <span class="num">8.3</span>
+  }
+}</pre>
+</div>
+
+<p>Gson reads the JSON, matches keys to class fields, and creates <code>OpenMeteoResponse</code> and <code>CurrentWeatherDto</code> objects with all values filled in. You never call <code>Gson</code> directly -- Retrofit (the HTTP library) does it automatically.</p>
+
+<h3>Why @SerializedName exists</h3>
+<p>There's a naming mismatch. The API uses <code>snake_case</code> (common in web APIs), but Kotlin convention uses <code>camelCase</code>. So:</p>
+<ul>
+  <li>JSON key: <code>"temperature_2m"</code></li>
+  <li>Kotlin property: <code>temperature</code></li>
+</ul>
+
+<p>By default, Gson matches JSON keys to Kotlin property names exactly. So if the JSON says <code>"temperature_2m"</code> and your property is named <code>temperature</code>, Gson can't find a match and your field stays null (or hits the default value).</p>
+
+<p><code>@SerializedName("temperature_2m")</code> tells Gson: "When you see the key <code>temperature_2m</code> in the JSON, put that value into this <code>temperature</code> property."</p>
+
+<div class="source-block">
+  <div class="source-header"><span>The annotation in action</span></div>
+  <pre><span class="cmt">// JSON key "temperature_2m" maps to Kotlin property "temperature"</span>
+<span class="ann">@SerializedName</span>(<span class="str">"temperature_2m"</span>) <span class="kw">val</span> temperature: <span class="tp">Double</span>,
+
+<span class="cmt">// Without the annotation, you'd need the property name to match exactly:</span>
+<span class="kw">val</span> temperature_2m: <span class="tp">Double</span>,  <span class="cmt">// Works but violates Kotlin naming conventions</span></pre>
+</div>
+
+<p>Notice that <code>precipitation</code> and <code>visibility</code> on lines 29 and 36 do NOT have <code>@SerializedName</code>. That's because the JSON key and the Kotlin property name are already identical -- no mapping needed.</p>
+
+<div class="callout callout-c">
+  <div class="callout-label">C Equivalent</div>
+  <p>If you've ever parsed a binary protocol where the field name in the spec doesn't match your struct member name, you wrote a manual mapping. <code>@SerializedName</code> is that mapping, declared inline with the field.</p>
+</div>
+</div>
+</details>
+
+<!-- The Gson Null Trap -->
+<details class="concept-section" open>
+<summary><span class="badge badge-danger">BUG STORY</span> The Gson Null Trap -- A Critical Lesson</summary>
+<div class="detail-content">
+<p>This is the most important concept in this file. It was a real bug in this project, and understanding it will save you hours of debugging.</p>
+
+<h3>The setup</h3>
+<p>Kotlin has a powerful null safety system. When you declare <code>val temperature: Double</code>, the compiler guarantees that <code>temperature</code> can never be null. If you try to assign null to it, the code won't compile. Declaring <code>val temperature: Double?</code> (with the <code>?</code>) explicitly opts into nullability.</p>
+
+<p>This is one of Kotlin's biggest selling points over Java. The compiler catches null pointer bugs at compile time instead of at runtime.</p>
+
+<h3>The trap</h3>
+<p><strong>Gson doesn't know about Kotlin's null safety.</strong> Gson is a Java library. It works at the JVM bytecode level, where there is no distinction between <code>Double</code> and <code>Double?</code>. At the JVM level, they're both just <code>java.lang.Double</code> (an object that can be null) or <code>double</code> (a primitive that can't).</p>
+
+<p>Here's what happens step by step:</p>
+
+<ol>
+  <li>The Open-Meteo API returns an hourly temperature array. Most values are numbers, but some slots are <code>null</code> (the model doesn't have data for that hour).</li>
+</ol>
+
+<div class="source-block">
+  <div class="source-header"><span>JSON from API -- note the null</span></div>
+  <pre>{
+  <span class="str">"hourly"</span>: {
+    <span class="str">"temperature_2m"</span>: [<span class="num">42.5</span>, <span class="num">43.1</span>, <span class="kw">null</span>, <span class="num">44.0</span>, <span class="num">44.2</span>]
+  }
+}</pre>
+</div>
+
+<ol start="2">
+  <li>If your Kotlin class declared the list as <code>List&lt;Double&gt;</code> (non-null elements), you'd expect the compiler to protect you. After all, the type says "every element is a Double, never null."</li>
+</ol>
+
+<div class="source-block">
+  <div class="source-header"><span>The dangerous version (DON'T DO THIS)</span></div>
+  <pre><span class="cmt">// WRONG: elements declared as non-null Double</span>
+<span class="kw">val</span> temperature: <span class="tp">List</span>&lt;<span class="tp">Double</span>&gt;</pre>
+</div>
+
+<ol start="3">
+  <li><strong>Gson ignores the Kotlin type declaration and puts null in anyway.</strong> It's working at the JVM level where the list is just <code>ArrayList&lt;Object&gt;</code>. It happily inserts <code>null</code> into a list that Kotlin thinks contains only non-null <code>Double</code> values.</li>
+  <li>Later, when your code accesses <code>temperature[2]</code>, Kotlin tries to unbox the <code>Double?</code> object to a primitive <code>double</code> (because the type says it's non-null, so unboxing is "safe"). It calls <code>.doubleValue()</code> on what turns out to be null.</li>
+</ol>
+
+<div class="callout callout-danger">
+  <div class="callout-label">The crash</div>
+  <pre style="background:transparent;border:none;padding:0;margin-top:0.5rem;font-size:0.82rem;color:var(--danger)">java.lang.NullPointerException:
+  Attempt to invoke virtual method
+  'double java.lang.Number.doubleValue()'
+  on a null object reference</pre>
+  <p style="margin-top:0.75rem">This error message is bewildering if you don't know the JVM internals. Why does it say <code>Number.doubleValue()</code> when you never called that method? Because Kotlin auto-inserts unboxing calls. When you access a <code>Double</code> (the object) as a <code>double</code> (the primitive), Kotlin generates a hidden <code>.doubleValue()</code> call. If the object is null, you get this crash.</p>
+</div>
+
+<h3>Why this is so insidious</h3>
+<p>The Kotlin compiler sees <code>List&lt;Double&gt;</code> and thinks: "elements are never null, no need for null checks." Your IDE shows no warnings. Your code compiles clean. The bug only appears at <strong>runtime</strong>, only when the API returns null in a specific array slot, and the crash message (<code>Number.doubleValue()</code>) gives you zero clue about what actually went wrong.</p>
+
+<h3>The fix</h3>
+<p>Make all list elements nullable: <code>List&lt;Double?&gt;</code>. Now Kotlin knows elements might be null, and the compiler forces you to handle it:</p>
+
+<div class="source-block">
+  <div class="source-header"><span>The safe version (what this file does)</span></div>
+  <pre><span class="cmt">// CORRECT: elements are nullable, list may be absent</span>
+<span class="ann">@SerializedName</span>(<span class="str">"temperature_2m"</span>) <span class="kw">val</span> temperature: <span class="tp">List</span>&lt;<span class="tp">Double</span>?&gt;,
+
+<span class="cmt">// In the repository, safely access with a default:</span>
+<span class="kw">val</span> temp = hourly.temperature.getOrNull(i) ?: <span class="num">0.0</span></pre>
+</div>
+
+<p><code>getOrNull(i)</code> returns null if the index is out of bounds, and <code>?: 0.0</code> (the "Elvis operator") provides a default if the value is null. Belt and suspenders.</p>
+
+<div class="callout callout-c">
+  <div class="callout-label">C Equivalent</div>
+  <p>Imagine you have <code>double temps[24];</code> and your deserialization library fills it from a network packet. But the sender puts a special "no data" marker in some slots -- maybe <code>NaN</code> or <code>0xDEADBEEF</code> reinterpreted as a double. If your code just does <code>total += temps[i]</code> without checking, you get garbage. Same energy here, except the "marker" is a JVM null hiding inside what you thought was a primitive array.</p>
+</div>
+
+<h3>The lesson</h3>
+<p><strong>Gson (and most Java serialization libraries) can violate Kotlin's null safety guarantees.</strong> Whenever you define a DTO that Gson will populate, treat the type declarations as aspirational, not guaranteed. For any field that could possibly be null in the JSON -- especially list elements -- declare it nullable. The Kotlin compiler can't protect you at the Java interop boundary.</p>
+
+<div class="callout callout-info">
+  <div class="callout-label">Alternatives that don't have this problem</div>
+  <p>Kotlin-native serialization libraries like <strong>kotlinx.serialization</strong> and <strong>Moshi (with kotlin-codegen)</strong> understand Kotlin's type system and will throw a clear error during parsing if a null appears in a non-null field, rather than silently inserting it. Gson is widely used and works fine -- you just need to know this gotcha and make your DTOs defensively nullable.</p>
+</div>
+</div>
+</details>
+
+<!-- Nullable Types -->
+<details class="concept-section">
+<summary>Nullable Types -- Two Levels of Nullability</summary>
+<div class="detail-content">
+<p>Look at this type signature from line 44:</p>
+
+<div class="source-block">
+  <div class="source-header"><span>Two question marks, two meanings</span></div>
+  <pre><span class="kw">val</span> feelsLike: <span class="tp">List</span>&lt;<span class="tp">Double</span><span style="color:var(--danger)">?</span>&gt;<span style="color:var(--danger)">?</span> = <span class="kw">null</span>
+<span class="cmt">//                       ^    ^</span>
+<span class="cmt">//                inner ?  outer ?</span></pre>
+</div>
+
+<p>These two <code>?</code> marks mean different things:</p>
+
+<ul>
+  <li><strong>Outer <code>?</code></strong> (after the <code>&gt;</code>) -- The entire list might be absent. The API didn't include this field at all. Some weather models (like ECMWF) don't return apparent temperature, so the whole <code>feelsLike</code> array is missing from the JSON.</li>
+  <li><strong>Inner <code>?</code></strong> (after <code>Double</code>) -- Individual elements might be null. The API returned the array, but some hourly slots don't have data. Maybe the model's forecast only covers 48 hours but the array has 168 slots, with null for the rest.</li>
+</ul>
+
+<p>Here are all four possible combinations you'll see in this file:</p>
+
+<div class="source-block">
+  <div class="source-header"><span>The four patterns</span></div>
+  <pre><span class="kw">val</span> time: <span class="tp">List</span>&lt;<span class="tp">String</span>&gt;           <span class="cmt">// List always present, elements always present</span>
+<span class="kw">val</span> temperature: <span class="tp">List</span>&lt;<span class="tp">Double</span>?&gt;    <span class="cmt">// List always present, elements may be null</span>
+<span class="kw">val</span> feelsLike: <span class="tp">List</span>&lt;<span class="tp">Double</span>?&gt;?     <span class="cmt">// List may be absent, elements may be null</span>
+<span class="kw">val</span> sunrise: <span class="tp">List</span>&lt;<span class="tp">String</span>?&gt;?       <span class="cmt">// List may be absent, elements may be null</span></pre>
+</div>
+
+<p><strong>Why <code>time: List&lt;String&gt;</code> has no <code>?</code> at all:</strong> The time array is always present in every Open-Meteo response and always has values for every slot. It's the index/axis of the data -- if this were missing, the whole response is useless anyway.</p>
+
+<p><strong>Why <code>temperature: List&lt;Double?&gt;</code> has only inner <code>?</code>:</strong> Temperature is a core field that's always returned when you request hourly data. But individual hours might have null values (the Gson null trap we just discussed). The list itself is always there, though.</p>
+
+<div class="callout callout-c">
+  <div class="callout-label">C Equivalent</div>
+  <p>Think of <code>List&lt;Double?&gt;?</code> as a pointer to an array of pointers: <code>double **temps;</code>. The outer pointer (<code>temps</code>) might be NULL (no array at all). Each inner pointer (<code>temps[i]</code>) might also be NULL (no value at that index). You'd check both: <code>if (temps != NULL && temps[i] != NULL)</code>.</p>
+</div>
+</div>
+</details>
+
+<!-- DTO as Boundary Layer -->
+<details class="concept-section">
+<summary>DTO as a Boundary Layer -- Untrusted Data Handling</summary>
+<div class="detail-content">
+<p>These DTO classes sit at the <strong>boundary</strong> between your app and the outside world. The JSON coming from the internet is untrusted data -- it might have missing fields, null values, unexpected formats, or completely wrong data. Your app's internal domain models should be clean and easy to work with.</p>
+
+<p>The architecture flow looks like this:</p>
+
+<div class="source-block">
+  <div class="source-header"><span>Data flow through the app</span></div>
+  <pre><span class="cmt">Internet (JSON text)</span>
+    |
+    v
+<span class="ann">Retrofit + Gson</span>   <span class="cmt">-- parse JSON into DTOs</span>
+    |
+    v
+<span class="tp">OpenMeteoResponse</span> <span class="cmt">-- THIS FILE: raw data, lots of nulls</span>
+    |
+    v
+<span class="fn">WeatherRepository</span> <span class="cmt">-- maps DTOs to domain models, replaces nulls</span>
+    |
+    v
+<span class="tp">WeatherData</span>       <span class="cmt">-- clean domain model: no nulls, safe defaults</span>
+    |
+    v
+<span class="fn">ViewModel</span>         <span class="cmt">-- exposes data to the UI</span>
+    |
+    v
+<span class="tp">Compose UI</span>        <span class="cmt">-- displays it to the user</span></pre>
+</div>
+
+<p>The DTOs are deliberately messy -- full of nullable fields and raw API naming -- because their job is to <strong>faithfully represent whatever the API sends</strong>. The repository's job is to validate, sanitize, and transform this into something the rest of the app can use without worrying about nulls.</p>
+
+<div class="callout callout-c">
+  <div class="callout-label">C Equivalent</div>
+  <p>This is exactly like a UART receive buffer in embedded. Raw bytes come in from the wire, you store them in a buffer (the DTO), then your packet parser validates the checksum, extracts fields, and puts clean data into your application struct (the domain model). You'd never pass the raw UART buffer directly to your business logic -- you validate and transform it first. Same principle here.</p>
+</div>
+
+<p><strong>Why not just make one model class?</strong> Because the API contract and your app's needs are different concerns that change at different rates. If Open-Meteo renames a JSON field, only the DTO changes. If your UI needs a different data shape, only the domain model changes. The repository absorbs the mismatch.</p>
+</div>
+</details>
+
+<!-- Default Parameter Values -->
+<details class="concept-section">
+<summary>Default Parameter Values -- Why Everything Defaults to Null</summary>
+<div class="detail-content">
+<p>Almost every nullable field in these DTOs has <code>= null</code> as a default value:</p>
+
+<div class="source-block">
+  <div class="source-header"><span>Default values</span></div>
+  <pre><span class="kw">val</span> humidity: <span class="tp">Int</span>? = <span class="kw">null</span>,
+<span class="kw">val</span> feelsLike: <span class="tp">Double</span>? = <span class="kw">null</span>,
+<span class="kw">val</span> precipitation: <span class="tp">Double</span>? = <span class="kw">null</span>,</pre>
+</div>
+
+<p>In C, function parameters don't have defaults -- you always pass every argument. Kotlin lets you assign defaults so callers can skip parameters they don't care about.</p>
+
+<p><strong>Why <code>= null</code> specifically?</strong> When Gson parses JSON and a field is missing (not present at all in the JSON), it uses the JVM's default value for that type. For objects, that's null. The <code>= null</code> default in Kotlin serves two purposes:</p>
+
+<ol>
+  <li><strong>Gson compatibility:</strong> If the API omits a field, Gson sets it to null at the JVM level. The Kotlin default of <code>= null</code> makes this behavior explicit rather than hidden.</li>
+  <li><strong>Manual construction:</strong> If you ever create a DTO in test code, you don't have to specify every optional field:
+  <code>CurrentWeatherDto(time = "2024-01-15T12:00", temperature = 72.5)</code> -- all other fields default to null.</li>
+</ol>
+
+<p>Notice that <code>latitude</code>, <code>longitude</code>, and <code>time</code> do NOT have defaults. These are required fields -- if the API doesn't send them, you'd rather crash visibly than silently work with garbage data.</p>
+
+<div class="callout callout-c">
+  <div class="callout-label">C Equivalent</div>
+  <p>In C, you might write <code>struct weather_data data = {0};</code> to zero-initialize, then fill in only the fields you have. The <code>= null</code> defaults serve the same purpose -- a known "no data" state for each optional field.</p>
+</div>
+</div>
+</details>
+
+<!-- Open-Meteo API Response Structure -->
+<details class="concept-section">
+<summary>Open-Meteo API Response Structure -- Weather Domain Knowledge</summary>
+<div class="detail-content">
+<p>The Open-Meteo response has three main sections, each at a different time resolution:</p>
+
+<h3>current -- Right Now</h3>
+<p>A single snapshot of current conditions. One value per field. This is what you see at the top of any weather app: "72 degrees F, partly cloudy, wind 8 mph."</p>
+
+<h3>hourly -- Hour by Hour</h3>
+<p>Arrays of values, one per hour. Typically 168 values (7 days x 24 hours). Used for the "next 24 hours" scrollable forecast and for charts.</p>
+
+<h3>daily -- Day by Day</h3>
+<p>Arrays of values, one per day. Typically 7 or 14 values. Includes daily highs/lows, sunrise/sunset, and precipitation totals. Used for the "7-day forecast" view.</p>
+
+<h3>What "2m" and "10m" mean</h3>
+<p>You'll see <code>temperature_2m</code>, <code>wind_speed_10m</code>, <code>dew_point_2m</code> throughout this file. These are standard meteorological measurement heights:</p>
+
+<ul>
+  <li><strong>2m</strong> = 2 meters above ground level. This is where temperature, humidity, and dew point are measured. Standard height for a weather station's thermometer -- high enough to avoid ground heat effects, low enough to represent what people actually feel.</li>
+  <li><strong>10m</strong> = 10 meters above ground level. This is where wind speed, direction, and gusts are measured. Standard anemometer height -- high enough to clear most ground obstructions (buildings, trees) for a representative wind reading.</li>
+</ul>
+
+<div class="callout callout-info">
+  <div class="callout-label">Why this matters</div>
+  <p>Wind at 2m height is much slower than at 10m due to ground friction. Temperature at 10m might differ from 2m on a hot day. The measurement heights are part of the field names because weather models track conditions at multiple altitudes. The <code>_2m</code> and <code>_10m</code> suffixes are not version numbers -- they're physical heights in meters.</p>
+</div>
+
+<h3>What the fields mean</h3>
+<ul>
+  <li><code>weather_code</code> -- WMO weather condition code (0 = clear sky, 1-3 = partly cloudy, 51-67 = drizzle/rain, 71-77 = snow, 95 = thunderstorm). Your app maps these codes to icons and descriptions.</li>
+  <li><code>apparent_temperature</code> -- "feels like" temperature, accounting for wind chill and heat index.</li>
+  <li><code>surface_pressure</code> -- barometric pressure at the ground (hPa). Important for weather trends.</li>
+  <li><code>precipitation_probability</code> -- percentage chance of rain/snow. Only available for some models.</li>
+  <li><code>uv_index</code> -- UV radiation intensity (0-11+). Important for health.</li>
+</ul>
+</div>
+</details>
+
+<!-- ======== ALIEN SYNTAX ======== -->
+<h2>Alien Syntax Quick Reference</h2>
+
+<div class="alien-ref">
+  <h3>If you know C but not Kotlin, here's the cheat sheet</h3>
+  <table>
+    <tr><th>Kotlin</th><th>C Equivalent</th><th>What it does</th></tr>
+    <tr><td><code>data class Foo(...)</code></td><td><code>typedef struct { ... } Foo;</code> + auto-generated utility functions</td><td>Defines a data container with equals, hashCode, toString, copy</td></tr>
+    <tr><td><code>val x: Double</code></td><td><code>const double x;</code></td><td>Immutable property (read-only, set once in constructor)</td></tr>
+    <tr><td><code>Double?</code></td><td><code>double*</code> (nullable pointer)</td><td>Value may be null; compiler forces you to check before use</td></tr>
+    <tr><td><code>= null</code></td><td>No C equivalent (default arg)</td><td>Default value if parameter not provided by caller</td></tr>
+    <tr><td><code>@SerializedName("x")</code></td><td><code>#pragma comment</code> / manual parse mapping</td><td>Tells Gson which JSON key maps to this field</td></tr>
+    <tr><td><code>List&lt;Double?&gt;</code></td><td><code>double* arr;</code> (array, elements may be NaN/sentinel)</td><td>Ordered collection where elements can be null</td></tr>
+    <tr><td><code>List&lt;Double?&gt;?</code></td><td><code>double** arr;</code> (pointer to array, pointer and elements nullable)</td><td>The entire list may be absent AND elements may be null</td></tr>
+    <tr><td><code>String</code></td><td><code>const char*</code></td><td>Immutable text (but null-safe, no buffer overflows)</td></tr>
+  </table>
+</div>
+
+<!-- ======== CONNECTIONS ======== -->
+<div class="connections">
+  <h3>Connections</h3>
+  <ul>
+    <li><strong>Created by:</strong> <code>OpenMeteoService</code> -- Retrofit interface that makes the HTTP call. Gson deserializes the JSON response into these DTO classes automatically.</li>
+    <li><strong>Consumed by:</strong> <code>WeatherRepository</code> -- maps these DTOs into clean domain models, replacing nulls with safe defaults and transforming raw values into app-friendly formats.</li>
+    <li><strong>API determines shape:</strong> The fields and structure of these classes mirror the <a href="https://open-meteo.com/en/docs">Open-Meteo API docs</a>. If the API adds new fields, we add them here first.</li>
+    <li><strong>Forecast model matters:</strong> Different Open-Meteo forecast models (GFS, ECMWF, ICON) return different subsets of these fields. That's why most fields are nullable.</li>
+  </ul>
+</div>
+
+</div>
+
+<script>
+// Copy button
+function copyCode(btn){
+  const pre = btn.closest('.source-block').querySelector('pre');
+  const lines = pre.textContent.split('\n');
+  // Strip line numbers
+  const code = lines.map(l => l.replace(/^\s*\d+\s?/, '')).join('\n');
+  navigator.clipboard.writeText(code).then(() => {
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 1500);
+  });
+}
+
+// Search
+const searchBox = document.getElementById('searchBox');
+searchBox.addEventListener('input', function() {
+  const query = this.value.toLowerCase().trim();
+  const sections = document.querySelectorAll('.concept-section, .alien-ref, .connections');
+  if (!query) {
+    sections.forEach(s => s.classList.remove('hidden'));
+    return;
+  }
+  sections.forEach(s => {
+    const text = s.textContent.toLowerCase();
+    if (text.includes(query)) {
+      s.classList.remove('hidden');
+      if (s.tagName === 'DETAILS') s.open = true;
+    } else {
+      s.classList.add('hidden');
+    }
+  });
+});
+
+// Smooth scroll for any anchor links
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', function(e) {
+    const target = document.querySelector(this.getAttribute('href'));
+    if (target) { e.preventDefault(); target.scrollIntoView({behavior:'smooth'}); }
+  });
+});
+</script>
+</body>
+</html>

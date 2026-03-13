@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>app/build.gradle.kts — Education</title>
+<style>
+  :root{--bg-primary:#1a1a2e;--bg-secondary:#16213e;--bg-card:#1e2a45;--bg-code:#0f1923;--text-primary:#e0e0e0;--text-secondary:#a0a0b8;--text-muted:#6b7280;--accent:#4fc3f7;--accent-dim:#2a6f8f;--keyword:#c792ea;--string:#c3e88d;--comment:#6b7280;--type:#80cbc4;--number:#f78c6c;--function:#82aaff;--annotation:#ffcb6b;--border:#2a3a5c;--success:#c3e88d;--warning:#ffcb6b;--line-num:#4a5568}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg-primary);color:var(--text-primary);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.7;padding:2rem 1rem}
+  .container{max-width:900px;margin:0 auto}
+  h1{font-size:2rem;color:var(--accent);margin-bottom:0.25rem}
+  .file-path{color:var(--text-muted);font-size:0.85rem;font-family:monospace;margin-bottom:0.5rem}
+  .summary{color:var(--text-secondary);font-size:1.05rem;margin-bottom:2rem;border-bottom:2px solid var(--accent-dim);padding-bottom:1rem}
+  h2{font-size:1.4rem;color:var(--accent);margin:2rem 0 0.75rem}
+  p{margin-bottom:0.75rem}
+  a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+  code{font-family:'Cascadia Code','Fira Code','JetBrains Mono',Consolas,monospace;background:var(--bg-code);padding:0.15rem 0.4rem;border-radius:3px;font-size:0.88em}
+  .prereq{background:var(--bg-card);border-left:4px solid var(--accent);padding:1rem 1.25rem;border-radius:0 8px 8px 0;margin-bottom:2rem}
+  .prereq-title{font-weight:600;color:var(--accent);margin-bottom:0.3rem}
+  .source-block{position:relative;background:var(--bg-code);border:1px solid var(--border);border-radius:8px;margin:1.5rem 0;overflow:hidden}
+  .source-header{background:var(--bg-secondary);padding:0.5rem 1rem;font-size:0.85rem;color:var(--text-secondary);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+  .source-block pre{padding:1rem 1.25rem;overflow-x:auto;font-family:'Cascadia Code','Fira Code','JetBrains Mono',Consolas,monospace;font-size:0.85rem;line-height:1.7}
+  .copy-btn{background:var(--bg-card);color:var(--text-secondary);border:1px solid var(--border);border-radius:4px;padding:0.2rem 0.5rem;font-size:0.75rem;cursor:pointer}.copy-btn:hover{background:var(--accent-dim);color:#fff}
+  .kw{color:var(--keyword)}.str{color:var(--string)}.cmt{color:var(--comment);font-style:italic}.tp{color:var(--type)}.num{color:var(--number)}.fn{color:var(--function)}.ann{color:var(--annotation)}
+  .line-num{display:inline-block;width:2rem;text-align:right;padding-right:1rem;color:var(--line-num);user-select:none}
+  details{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;margin:1rem 0;overflow:hidden}
+  summary{padding:0.75rem 1.25rem;cursor:pointer;font-weight:600;color:var(--text-primary);user-select:none;list-style:none;display:flex;align-items:center;gap:0.5rem}
+  summary::before{content:'\25B6';font-size:0.7rem;color:var(--accent);transition:transform 0.2s}
+  details[open]>summary::before{transform:rotate(90deg)}
+  summary:hover{background:rgba(79,195,247,0.05)}
+  .detail-content{padding:0 1.25rem 1.25rem;border-top:1px solid var(--border)}
+  .callout{padding:1rem 1.25rem;border-radius:8px;margin:1rem 0}
+  .callout-c{background:rgba(255,203,107,0.08);border-left:4px solid var(--warning)}
+  .callout-c .callout-label{color:var(--warning);font-weight:600;margin-bottom:0.3rem}
+  .dep-table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:0.85rem}
+  .dep-table th{background:var(--bg-secondary);color:var(--accent);padding:0.5rem 0.75rem;text-align:left;border-bottom:2px solid var(--border)}
+  .dep-table td{padding:0.5rem 0.75rem;border-bottom:1px solid var(--border);vertical-align:top}
+  .dep-table tr:hover td{background:rgba(79,195,247,0.03)}
+  .connections{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:1rem 1.25rem;margin-top:2rem}
+  .connections h3{color:var(--accent);margin-bottom:0.5rem}
+  .connections li{margin-bottom:0.4rem;color:var(--text-secondary)}
+  @media(max-width:600px){body{padding:1rem 0.5rem}h1{font-size:1.5rem}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>build.gradle.kts</h1>
+<div class="file-path">app/build.gradle.kts</div>
+<p class="summary">Configures how the app module is built — SDK targets, dependencies, Compose setup. The most-edited build file.</p>
+
+<div class="prereq">
+  <div class="prereq-title">Prerequisites</div>
+  <a href="../gradle/libs.versions.toml.html">libs.versions.toml</a> — where the version aliases come from.
+</div>
+
+<h2>Full Source</h2>
+
+<div class="source-block">
+  <div class="source-header"><span>app/build.gradle.kts</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><span class="line-num"> 1</span><span class="fn">plugins</span> {
+<span class="line-num"> 2</span>    <span class="fn">alias</span>(libs.plugins.android.application)
+<span class="line-num"> 3</span>    <span class="fn">alias</span>(libs.plugins.kotlin.compose)
+<span class="line-num"> 4</span>}
+<span class="line-num"> 5</span>
+<span class="line-num"> 6</span><span class="fn">android</span> {
+<span class="line-num"> 7</span>    namespace = <span class="str">"com.lucasvanhoever.weather"</span>
+<span class="line-num"> 8</span>    <span class="fn">compileSdk</span> {
+<span class="line-num"> 9</span>        version = <span class="fn">release</span>(<span class="num">36</span>) { minorApiLevel = <span class="num">1</span> }
+<span class="line-num">10</span>    }
+<span class="line-num">11</span>
+<span class="line-num">12</span>    <span class="fn">defaultConfig</span> {
+<span class="line-num">13</span>        applicationId = <span class="str">"com.lucasvanhoever.weather"</span>
+<span class="line-num">14</span>        minSdk = <span class="num">36</span>
+<span class="line-num">15</span>        targetSdk = <span class="num">36</span>
+<span class="line-num">16</span>        versionCode = <span class="num">1</span>
+<span class="line-num">17</span>        versionName = <span class="str">"1.0"</span>
+<span class="line-num">18</span>        testInstrumentationRunner = <span class="str">"androidx.test.runner.AndroidJUnitRunner"</span>
+<span class="line-num">19</span>    }
+<span class="line-num">20</span>
+<span class="line-num">21</span>    <span class="fn">buildTypes</span> {
+<span class="line-num">22</span>        <span class="fn">release</span> {
+<span class="line-num">23</span>            isMinifyEnabled = <span class="kw">false</span>
+<span class="line-num">24</span>            <span class="fn">proguardFiles</span>(
+<span class="line-num">25</span>                <span class="fn">getDefaultProguardFile</span>(<span class="str">"proguard-android-optimize.txt"</span>),
+<span class="line-num">26</span>                <span class="str">"proguard-rules.pro"</span>
+<span class="line-num">27</span>            )
+<span class="line-num">28</span>        }
+<span class="line-num">29</span>    }
+<span class="line-num">30</span>    <span class="fn">compileOptions</span> {
+<span class="line-num">31</span>        sourceCompatibility = <span class="tp">JavaVersion</span>.VERSION_11
+<span class="line-num">32</span>        targetCompatibility = <span class="tp">JavaVersion</span>.VERSION_11
+<span class="line-num">33</span>    }
+<span class="line-num">34</span>    <span class="fn">buildFeatures</span> {
+<span class="line-num">35</span>        compose = <span class="kw">true</span>
+<span class="line-num">36</span>    }
+<span class="line-num">37</span>}
+<span class="line-num">38</span>
+<span class="line-num">39</span><span class="fn">dependencies</span> {
+<span class="line-num">40</span>    <span class="fn">implementation</span>(libs.androidx.core.ktx)
+<span class="line-num">41</span>    <span class="fn">implementation</span>(libs.androidx.lifecycle.runtime.ktx)
+<span class="line-num">42</span>    <span class="fn">implementation</span>(libs.androidx.activity.compose)
+<span class="line-num">43</span>    <span class="fn">implementation</span>(<span class="fn">platform</span>(libs.androidx.compose.bom))
+<span class="line-num">44</span>    <span class="fn">implementation</span>(libs.androidx.compose.ui)
+<span class="line-num">45</span>    <span class="fn">implementation</span>(libs.androidx.compose.ui.graphics)
+<span class="line-num">46</span>    <span class="fn">implementation</span>(libs.androidx.compose.ui.tooling.preview)
+<span class="line-num">47</span>    <span class="fn">implementation</span>(libs.androidx.compose.material3)
+<span class="line-num">48</span>    <span class="fn">testImplementation</span>(libs.junit)
+<span class="line-num">49</span>    <span class="fn">androidTestImplementation</span>(libs.androidx.junit)
+<span class="line-num">50</span>    <span class="fn">androidTestImplementation</span>(libs.androidx.espresso.core)
+<span class="line-num">51</span>    <span class="fn">androidTestImplementation</span>(<span class="fn">platform</span>(libs.androidx.compose.bom))
+<span class="line-num">52</span>    <span class="fn">androidTestImplementation</span>(libs.androidx.compose.ui.test.junit4)
+<span class="line-num">53</span>    <span class="fn">debugImplementation</span>(libs.androidx.compose.ui.tooling)
+<span class="line-num">54</span>    <span class="fn">debugImplementation</span>(libs.androidx.compose.ui.test.manifest)
+<span class="line-num">55</span>}</pre>
+</div>
+
+<h2>Concepts</h2>
+
+<details class="concept-section">
+<summary>Gradle DSL — Why This Looks Like Code</summary>
+<div class="detail-content">
+<p>This file IS Kotlin code. Gradle's Kotlin DSL means your build config is a real program, not a declarative config file. The <code>android { }</code>, <code>dependencies { }</code> blocks are all Kotlin lambdas being passed to Gradle functions.</p>
+<div class="callout callout-c">
+  <div class="callout-label">Build System Equivalent</div>
+  If Make had you write build rules in C, that's what Gradle Kotlin DSL is. The <code>{ }</code> blocks are trailing lambdas (see <a href="../kotlin-intro.html">Kotlin Intro</a>) being passed to configuration functions.
+</div>
+</div>
+</details>
+
+<details class="concept-section">
+<summary>Plugins — What They Enable</summary>
+<div class="detail-content">
+<p><code>alias(libs.plugins.android.application)</code> — applies the Android Gradle Plugin. This is what makes Gradle understand APK packaging, resource processing, manifest merging, DEX compilation, etc. Without it, Gradle has no idea what an Android app is.</p>
+<p><code>alias(libs.plugins.kotlin.compose)</code> — enables the Compose compiler plugin, which transforms <code>@Composable</code> annotations into the runtime UI tree code. Without it, <code>@Composable</code> is just an annotation that does nothing.</p>
+</div>
+</details>
+
+<details class="concept-section">
+<summary>SDK Versions — compileSdk vs minSdk vs targetSdk</summary>
+<div class="detail-content">
+<table class="dep-table">
+  <tr><th>Setting</th><th>Value</th><th>What It Means</th></tr>
+  <tr><td><code>compileSdk</code></td><td>36</td><td>Which APIs you can <em>write code against</em>. Higher = more APIs available at compile time</td></tr>
+  <tr><td><code>minSdk</code></td><td>36</td><td>Lowest Android version that can install the app. Devices below this are blocked</td></tr>
+  <tr><td><code>targetSdk</code></td><td>36</td><td>Which Android version's behavior you've tested against. Android applies backward-compat shims for anything above this</td></tr>
+</table>
+<p>All three are 36 (Android 16) because this app only runs on your device. In a published app, <code>minSdk</code> would be lower to support older devices.</p>
+</div>
+</details>
+
+<details class="concept-section">
+<summary>Dependency Configurations</summary>
+<div class="detail-content">
+<table class="dep-table">
+  <tr><th>Keyword</th><th>When Available</th><th>In Release APK?</th></tr>
+  <tr><td><code>implementation</code></td><td>Compile + runtime</td><td>Yes</td></tr>
+  <tr><td><code>testImplementation</code></td><td>Unit tests only</td><td>No</td></tr>
+  <tr><td><code>androidTestImplementation</code></td><td>Instrumented tests only</td><td>No</td></tr>
+  <tr><td><code>debugImplementation</code></td><td>Debug builds only</td><td>No</td></tr>
+</table>
+<p><code>platform(libs.androidx.compose.bom)</code> — a BOM (Bill of Materials) that pins versions for all Compose libraries. Individual Compose dependencies don't need versions because the BOM handles consistency.</p>
+</div>
+</details>
+
+<details class="concept-section">
+<summary>What Each Dependency Does</summary>
+<div class="detail-content">
+<table class="dep-table">
+  <tr><th>Library</th><th>Purpose</th></tr>
+  <tr><td><code>core-ktx</code></td><td>Kotlin extensions making Android APIs more idiomatic</td></tr>
+  <tr><td><code>lifecycle-runtime-ktx</code></td><td>Coroutine-aware lifecycle utilities</td></tr>
+  <tr><td><code>activity-compose</code></td><td>The <code>setContent { }</code> bridge</td></tr>
+  <tr><td><code>compose-bom</code></td><td>Version alignment for all Compose libs</td></tr>
+  <tr><td><code>compose-ui</code></td><td>Core Compose UI framework</td></tr>
+  <tr><td><code>ui-graphics</code></td><td>Drawing, canvas, image APIs</td></tr>
+  <tr><td><code>ui-tooling-preview</code></td><td>@Preview support annotations</td></tr>
+  <tr><td><code>material3</code></td><td>Material Design 3 components</td></tr>
+  <tr><td><code>ui-tooling</code> (debug)</td><td>Layout inspector, preview rendering</td></tr>
+  <tr><td><code>ui-test-manifest</code> (debug)</td><td>Test infrastructure for Compose</td></tr>
+</table>
+</div>
+</details>
+
+<div class="connections">
+  <h3>Connections</h3>
+  <ul>
+    <li><strong>References:</strong> <a href="../gradle/libs.versions.toml.html">libs.versions.toml</a> for all aliases</li>
+    <li><strong>Parent:</strong> Root <code>build.gradle.kts</code> declares plugins; this file applies them</li>
+    <li><strong>Edit this file</strong> when adding new libraries to the app</li>
+  </ul>
+</div>
+
+</div>
+<script>function copyCode(btn){const code=btn.closest('.source-block').querySelector('pre').textContent;navigator.clipboard.writeText(code).then(()=>{btn.textContent='Copied!';setTimeout(()=>btn.textContent='Copy',1500)})}</script>
+</body>
+</html>

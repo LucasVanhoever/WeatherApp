@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PreferencesStore.kt — Education</title>
+<style>
+  :root { --bg-primary:#1a1a2e;--bg-secondary:#16213e;--bg-card:#1e2a45;--bg-code:#0f1923;--text-primary:#e0e0e0;--text-secondary:#a0a0b8;--text-muted:#6b7280;--accent:#4fc3f7;--accent-dim:#2a6f8f;--keyword:#c792ea;--string:#c3e88d;--comment:#6b7280;--type:#80cbc4;--number:#f78c6c;--function:#82aaff;--annotation:#ffcb6b;--border:#2a3a5c;--success:#c3e88d;--warning:#ffcb6b;--line-num:#4a5568; }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg-primary);color:var(--text-primary);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.7;padding:2rem 1rem}
+  .container{max-width:900px;margin:0 auto}
+  h1{font-size:2rem;color:var(--accent);margin-bottom:0.25rem}
+  .file-path{color:var(--text-muted);font-size:0.85rem;font-family:monospace;margin-bottom:0.5rem}
+  .summary{color:var(--text-secondary);font-size:1.05rem;margin-bottom:2rem;border-bottom:2px solid var(--accent-dim);padding-bottom:1rem}
+  h2{font-size:1.4rem;color:var(--accent);margin:2rem 0 0.75rem}
+  p{margin-bottom:0.75rem}
+  a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+  code{font-family:'Cascadia Code','Fira Code','JetBrains Mono',Consolas,monospace;background:var(--bg-code);padding:0.15rem 0.4rem;border-radius:3px;font-size:0.88em}
+  ul,ol{margin:0.5rem 0 0.75rem 1.5rem}
+  li{margin-bottom:0.4rem;color:var(--text-secondary)}
+  .prereq{background:var(--bg-card);border-left:4px solid var(--accent);padding:1rem 1.25rem;border-radius:0 8px 8px 0;margin-bottom:2rem}
+  .prereq-title{font-weight:600;color:var(--accent);margin-bottom:0.3rem}
+  .source-block{position:relative;background:var(--bg-code);border:1px solid var(--border);border-radius:8px;margin:1.5rem 0;overflow:hidden}
+  .source-header{background:var(--bg-secondary);padding:0.5rem 1rem;font-size:0.85rem;color:var(--text-secondary);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+  .source-block pre{padding:1rem 1.25rem;overflow-x:auto;font-family:'Cascadia Code','Fira Code','JetBrains Mono',Consolas,monospace;font-size:0.85rem;line-height:1.7}
+  .copy-btn{background:var(--bg-card);color:var(--text-secondary);border:1px solid var(--border);border-radius:4px;padding:0.2rem 0.5rem;font-size:0.75rem;cursor:pointer}.copy-btn:hover{background:var(--accent-dim);color:#fff}
+  .kw{color:var(--keyword)}.str{color:var(--string)}.cmt{color:var(--comment);font-style:italic}.tp{color:var(--type)}.num{color:var(--number)}.fn{color:var(--function)}.ann{color:var(--annotation)}
+  .line-num{display:inline-block;width:2.5rem;text-align:right;padding-right:1rem;color:var(--line-num);user-select:none}
+  details{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;margin:1rem 0;overflow:hidden}
+  summary{padding:0.75rem 1.25rem;cursor:pointer;font-weight:600;color:var(--text-primary);user-select:none;list-style:none;display:flex;align-items:center;gap:0.5rem}
+  summary::before{content:'\25B6';font-size:0.7rem;color:var(--accent);transition:transform 0.2s}
+  details[open]>summary::before{transform:rotate(90deg)}
+  summary:hover{background:rgba(79,195,247,0.05)}
+  .detail-content{padding:0 1.25rem 1.25rem;border-top:1px solid var(--border)}
+  .detail-content p:first-child{margin-top:1rem}
+  .callout{padding:1rem 1.25rem;border-radius:8px;margin:1rem 0}
+  .callout-c{background:rgba(255,203,107,0.08);border-left:4px solid var(--warning)}
+  .callout-c .callout-label{color:var(--warning);font-weight:600;margin-bottom:0.3rem}
+  .callout-info{background:rgba(79,195,247,0.08);border-left:4px solid var(--accent)}
+  .callout-info .callout-label{color:var(--accent);font-weight:600;margin-bottom:0.3rem}
+  .inline-code-block{background:var(--bg-code);border:1px solid var(--border);border-radius:6px;padding:0.75rem 1rem;margin:0.75rem 0;overflow-x:auto;font-family:'Cascadia Code','Fira Code','JetBrains Mono',Consolas,monospace;font-size:0.85rem;line-height:1.6}
+  .connections{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:1rem 1.25rem;margin-top:2rem}
+  .connections h3{color:var(--accent);margin-bottom:0.5rem}
+  .connections li{margin-bottom:0.4rem;color:var(--text-secondary)}
+  .alien-ref{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:1rem 1.25rem;margin:1rem 0}
+  .alien-ref h3{color:var(--accent);margin-bottom:0.75rem}
+  .alien-ref table{width:100%;border-collapse:collapse}
+  .alien-ref th{text-align:left;color:var(--accent);font-size:0.85rem;padding:0.4rem 0.75rem;border-bottom:1px solid var(--border)}
+  .alien-ref td{padding:0.4rem 0.75rem;font-size:0.88rem;border-bottom:1px solid var(--border);vertical-align:top}
+  .alien-ref td:first-child{font-family:monospace;color:var(--keyword);white-space:nowrap}
+  .alien-ref td:last-child{color:var(--text-secondary)}
+  .search-box{width:100%;padding:0.6rem 1rem;background:var(--bg-secondary);border:1px solid var(--border);border-radius:8px;color:var(--text-primary);font-size:0.95rem;margin-bottom:1.5rem;outline:none}
+  .search-box:focus{border-color:var(--accent)}
+  .search-box::placeholder{color:var(--text-muted)}
+  .hidden{display:none !important}
+  .nav-link{display:inline-block;margin-top:2rem;padding:0.5rem 1rem;background:var(--bg-card);border:1px solid var(--border);border-radius:6px;color:var(--accent);font-size:0.9rem}
+  .nav-link:hover{background:var(--accent-dim);color:#fff;text-decoration:none}
+  @media(max-width:600px){body{padding:1rem 0.5rem}h1{font-size:1.5rem}.alien-ref td,.alien-ref th{padding:0.3rem 0.4rem;font-size:0.8rem}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>PreferencesStore.kt</h1>
+<div class="file-path">app/src/main/java/com/lucasvanhoever/weather/data/local/PreferencesStore.kt</div>
+<p class="summary">Persistent key-value storage for user preferences &mdash; saves last location, forecast model, and advanced mode toggle. Data survives app restarts and is stored on-device only.</p>
+
+<div class="prereq">
+  <div class="prereq-title">Prerequisites</div>
+  <a href="../../../../../../../../../kotlin-intro.html">Kotlin Intro</a> &mdash; specifically <code>val</code>/<code>var</code>, classes, data classes, lambdas, extension functions, and <code>suspend</code> functions.
+</div>
+
+<input type="text" class="search-box" id="searchBox" placeholder="Search this page... (e.g. 'Flow', 'suspend', 'DataStore')">
+
+<h2>Full Source</h2>
+
+<div class="source-block">
+  <div class="source-header"><span>PreferencesStore.kt</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><span class="line-num"> 1</span><span class="kw">package</span> com.lucasvanhoever.weather.data.local
+<span class="line-num"> 2</span>
+<span class="line-num"> 3</span><span class="kw">import</span> android.content.Context
+<span class="line-num"> 4</span><span class="kw">import</span> androidx.datastore.core.<span class="tp">DataStore</span>
+<span class="line-num"> 5</span><span class="kw">import</span> androidx.datastore.preferences.core.<span class="tp">Preferences</span>
+<span class="line-num"> 6</span><span class="kw">import</span> androidx.datastore.preferences.core.booleanPreferencesKey
+<span class="line-num"> 7</span><span class="kw">import</span> androidx.datastore.preferences.core.doublePreferencesKey
+<span class="line-num"> 8</span><span class="kw">import</span> androidx.datastore.preferences.core.edit
+<span class="line-num"> 9</span><span class="kw">import</span> androidx.datastore.preferences.core.stringPreferencesKey
+<span class="line-num">10</span><span class="kw">import</span> androidx.datastore.preferences.preferencesDataStore
+<span class="line-num">11</span><span class="kw">import</span> kotlinx.coroutines.flow.<span class="tp">Flow</span>
+<span class="line-num">12</span><span class="kw">import</span> kotlinx.coroutines.flow.map
+<span class="line-num">13</span>
+<span class="line-num">14</span><span class="cmt">/**</span>
+<span class="line-num">15</span><span class="cmt"> * Local-only DataStore for user preferences and last-used state.</span>
+<span class="line-num">16</span><span class="cmt"> * Nothing here ever leaves the device.</span>
+<span class="line-num">17</span><span class="cmt"> *</span>
+<span class="line-num">18</span><span class="cmt"> * Schema:</span>
+<span class="line-num">19</span><span class="cmt"> *  - last_location_name: Display name of last selected location</span>
+<span class="line-num">20</span><span class="cmt"> *  - last_location_lat: Latitude of last selected location</span>
+<span class="line-num">21</span><span class="cmt"> *  - last_location_lon: Longitude of last selected location</span>
+<span class="line-num">22</span><span class="cmt"> *</span>
+<span class="line-num">23</span><span class="cmt"> * Future additions (when settings screen is built):</span>
+<span class="line-num">24</span><span class="cmt"> *  - temperature_unit: "fahrenheit" | "celsius"</span>
+<span class="line-num">25</span><span class="cmt"> *  - wind_speed_unit: "mph" | "kmh" | "ms" | "knots"</span>
+<span class="line-num">26</span><span class="cmt"> *  - precipitation_unit: "inch" | "mm"</span>
+<span class="line-num">27</span><span class="cmt"> *  - commute_schedule: JSON blob of weekly time windows (or migrate to Room)</span>
+<span class="line-num">28</span><span class="cmt"> */</span>
+<span class="line-num">29</span>
+<span class="line-num">30</span><span class="kw">private val</span> <span class="tp">Context</span>.dataStore: <span class="tp">DataStore</span>&lt;<span class="tp">Preferences</span>&gt; <span class="kw">by</span> <span class="fn">preferencesDataStore</span>(name = <span class="str">"weather_prefs"</span>)
+<span class="line-num">31</span>
+<span class="line-num">32</span><span class="kw">class</span> <span class="tp">PreferencesStore</span>(<span class="kw">private val</span> context: <span class="tp">Context</span>) {
+<span class="line-num">33</span>
+<span class="line-num">34</span>    <span class="kw">private object</span> <span class="tp">Keys</span> {
+<span class="line-num">35</span>        <span class="kw">val</span> LAST_LOCATION_NAME = <span class="fn">stringPreferencesKey</span>(<span class="str">"last_location_name"</span>)
+<span class="line-num">36</span>        <span class="kw">val</span> LAST_LOCATION_LAT = <span class="fn">doublePreferencesKey</span>(<span class="str">"last_location_lat"</span>)
+<span class="line-num">37</span>        <span class="kw">val</span> LAST_LOCATION_LON = <span class="fn">doublePreferencesKey</span>(<span class="str">"last_location_lon"</span>)
+<span class="line-num">38</span>        <span class="kw">val</span> FORECAST_MODEL = <span class="fn">stringPreferencesKey</span>(<span class="str">"forecast_model"</span>)
+<span class="line-num">39</span>        <span class="kw">val</span> ADVANCED_MODE = <span class="fn">booleanPreferencesKey</span>(<span class="str">"advanced_mode"</span>)
+<span class="line-num">40</span>    }
+<span class="line-num">41</span>
+<span class="line-num">42</span>    <span class="kw">data class</span> <span class="tp">SavedLocation</span>(
+<span class="line-num">43</span>        <span class="kw">val</span> name: <span class="tp">String</span>,
+<span class="line-num">44</span>        <span class="kw">val</span> latitude: <span class="tp">Double</span>,
+<span class="line-num">45</span>        <span class="kw">val</span> longitude: <span class="tp">Double</span>,
+<span class="line-num">46</span>    )
+<span class="line-num">47</span>
+<span class="line-num">48</span>    <span class="kw">val</span> lastLocation: <span class="tp">Flow</span>&lt;<span class="tp">SavedLocation</span>?&gt; = context.dataStore.data.<span class="fn">map</span> { prefs -&gt;
+<span class="line-num">49</span>        <span class="kw">val</span> name = prefs[<span class="tp">Keys</span>.LAST_LOCATION_NAME] ?: <span class="kw">return</span>@map <span class="kw">null</span>
+<span class="line-num">50</span>        <span class="kw">val</span> lat = prefs[<span class="tp">Keys</span>.LAST_LOCATION_LAT] ?: <span class="kw">return</span>@map <span class="kw">null</span>
+<span class="line-num">51</span>        <span class="kw">val</span> lon = prefs[<span class="tp">Keys</span>.LAST_LOCATION_LON] ?: <span class="kw">return</span>@map <span class="kw">null</span>
+<span class="line-num">52</span>        <span class="tp">SavedLocation</span>(name, lat, lon)
+<span class="line-num">53</span>    }
+<span class="line-num">54</span>
+<span class="line-num">55</span>    <span class="kw">suspend fun</span> <span class="fn">saveLastLocation</span>(name: <span class="tp">String</span>, latitude: <span class="tp">Double</span>, longitude: <span class="tp">Double</span>) {
+<span class="line-num">56</span>        context.dataStore.<span class="fn">edit</span> { prefs -&gt;
+<span class="line-num">57</span>            prefs[<span class="tp">Keys</span>.LAST_LOCATION_NAME] = name
+<span class="line-num">58</span>            prefs[<span class="tp">Keys</span>.LAST_LOCATION_LAT] = latitude
+<span class="line-num">59</span>            prefs[<span class="tp">Keys</span>.LAST_LOCATION_LON] = longitude
+<span class="line-num">60</span>        }
+<span class="line-num">61</span>    }
+<span class="line-num">62</span>
+<span class="line-num">63</span>    <span class="cmt">/** The user's selected forecast model endpoint (e.g., "forecast", "gfs", "ecmwf") */</span>
+<span class="line-num">64</span>    <span class="kw">val</span> forecastModel: <span class="tp">Flow</span>&lt;<span class="tp">String</span>&gt; = context.dataStore.data.<span class="fn">map</span> { prefs -&gt;
+<span class="line-num">65</span>        prefs[<span class="tp">Keys</span>.FORECAST_MODEL] ?: <span class="str">"forecast"</span>
+<span class="line-num">66</span>    }
+<span class="line-num">67</span>
+<span class="line-num">68</span>    <span class="kw">suspend fun</span> <span class="fn">saveForecastModel</span>(endpoint: <span class="tp">String</span>) {
+<span class="line-num">69</span>        context.dataStore.<span class="fn">edit</span> { prefs -&gt;
+<span class="line-num">70</span>            prefs[<span class="tp">Keys</span>.FORECAST_MODEL] = endpoint
+<span class="line-num">71</span>        }
+<span class="line-num">72</span>    }
+<span class="line-num">73</span>
+<span class="line-num">74</span>    <span class="cmt">/** Whether Advanced Mode is enabled (shows all models + extra data) */</span>
+<span class="line-num">75</span>    <span class="kw">val</span> advancedMode: <span class="tp">Flow</span>&lt;<span class="tp">Boolean</span>&gt; = context.dataStore.data.<span class="fn">map</span> { prefs -&gt;
+<span class="line-num">76</span>        prefs[<span class="tp">Keys</span>.ADVANCED_MODE] ?: <span class="kw">false</span>
+<span class="line-num">77</span>    }
+<span class="line-num">78</span>
+<span class="line-num">79</span>    <span class="kw">suspend fun</span> <span class="fn">saveAdvancedMode</span>(enabled: <span class="tp">Boolean</span>) {
+<span class="line-num">80</span>        context.dataStore.<span class="fn">edit</span> { prefs -&gt;
+<span class="line-num">81</span>            prefs[<span class="tp">Keys</span>.ADVANCED_MODE] = enabled
+<span class="line-num">82</span>        }
+<span class="line-num">83</span>    }
+<span class="line-num">84</span>}</pre>
+</div>
+
+<h2>Concepts</h2>
+
+<!-- Concept 1: DataStore -->
+<details class="concept-section" open>
+<summary>DataStore &mdash; Android's Modern Preferences</summary>
+<div class="detail-content">
+<p>DataStore is Android's replacement for <code>SharedPreferences</code>, the older key-value storage API. If you've used Android tutorials from before ~2020, you'll see SharedPreferences everywhere. DataStore fixes its biggest problems:</p>
+<ul>
+  <li><strong>Async by default</strong> &mdash; reads and writes use Kotlin coroutines, so they never block the main (UI) thread. SharedPreferences could freeze your UI on slow disk I/O.</li>
+  <li><strong>Type-safe keys</strong> &mdash; you declare a key as <code>stringPreferencesKey</code> or <code>doublePreferencesKey</code>, and the compiler enforces you read/write the correct type. SharedPreferences let you read a String key as an Int and crash at runtime.</li>
+  <li><strong>Transactional writes</strong> &mdash; all edits inside one <code>edit { }</code> block succeed or fail together. No partial writes.</li>
+  <li><strong>Flow-based reads</strong> &mdash; instead of getting a snapshot value, you get a <code>Flow</code> that emits the current value <em>and</em> all future changes. Any UI observing that Flow updates automatically when a value changes.</li>
+</ul>
+<p>There are two flavors of DataStore: <strong>Preferences DataStore</strong> (key-value pairs, what we use here) and <strong>Proto DataStore</strong> (Protocol Buffers, for complex structured data). Preferences DataStore is simpler &mdash; perfect for a handful of settings.</p>
+<div class="callout callout-c">
+  <div class="callout-label">Embedded Comparison</div>
+  Think of DataStore as a structured EEPROM/flash storage library. You define typed keys (like register addresses), write values, and they persist across power cycles (app restarts). The library handles file format, wear-leveling equivalent (atomic writes), and read caching. You never touch raw file I/O.
+</div>
+<p>The underlying file is stored in the app's private data directory at <code>/data/data/com.lucasvanhoever.weather/files/datastore/weather_prefs.preferences_pb</code>. No other app can read it. If the user clears app data or uninstalls, it's gone.</p>
+</div>
+</details>
+
+<!-- Concept 2: Extension Property -->
+<details class="concept-section">
+<summary>Extension Property for DataStore (Line 30)</summary>
+<div class="detail-content">
+<p>This single line packs in several Kotlin features at once. Let's break it apart:</p>
+<div class="inline-code-block"><span class="kw">private val</span> <span class="tp">Context</span>.dataStore: <span class="tp">DataStore</span>&lt;<span class="tp">Preferences</span>&gt; <span class="kw">by</span> <span class="fn">preferencesDataStore</span>(name = <span class="str">"weather_prefs"</span>)</div>
+
+<p><strong><code>Context.dataStore</code></strong> &mdash; This is an <strong>extension property</strong>. It adds a new property called <code>dataStore</code> to Android's <code>Context</code> class, without modifying its source code. After this line, any <code>Context</code> instance (like an Activity or Application) has a <code>.dataStore</code> property you can access.</p>
+<p>In C terms: imagine you could add a new field to a struct defined in a library header, without editing the header. That's what extension properties do. The compiler rewires access behind the scenes (it's syntactic sugar, not actually modifying the class).</p>
+
+<p><strong><code>by preferencesDataStore(...)</code></strong> &mdash; The <code>by</code> keyword is <strong>property delegation</strong>. Instead of this property storing a value directly, it delegates to another object that handles get (and optionally set). Here, <code>preferencesDataStore(name = "weather_prefs")</code> returns a delegate that:</p>
+<ol>
+  <li>Creates the DataStore lazily (only when first accessed)</li>
+  <li>Ensures only ONE instance exists per process (singleton behavior)</li>
+  <li>Uses the <code>name</code> parameter as the filename on disk</li>
+</ol>
+<p>In C terms: <code>by</code> is like a macro that replaces a variable's getter with a function call. The function creates the resource on first access (lazy initialization) and caches it.</p>
+
+<p><strong><code>name = "weather_prefs"</code></strong> &mdash; This is a <strong>named argument</strong>. The file will be saved as <code>weather_prefs.preferences_pb</code> in the app's private directory. You pick the name, the library handles the rest.</p>
+
+<p><strong><code>private val</code></strong> &mdash; <code>private</code> scopes this to the current file only (not even subclasses or other files in the same package). <code>val</code> means the property itself is read-only (though the DataStore contents are mutable via <code>edit</code>).</p>
+
+<div class="callout callout-c">
+  <div class="callout-label">Embedded Comparison</div>
+  This is like defining a flash sector for your config data. You pick a name/address (<code>"weather_prefs"</code>), and the library handles initialization, read/write buffering, and ensuring only one handle exists. The <code>private</code> scoping is like keeping the flash handle <code>static</code> to one .c file so nothing else can bypass your access functions.
+</div>
+
+<div class="callout callout-info">
+  <div class="callout-label">Why is this outside the class?</div>
+  The Jetpack DataStore documentation requires this delegate to be a top-level property (or at least at file level). If you put it inside a class, you could accidentally create multiple DataStore instances for the same file, which causes a runtime crash. Top-level ensures one instance per process.
+</div>
+</div>
+</details>
+
+<!-- Concept 3: Typed Preference Keys -->
+<details class="concept-section">
+<summary>Typed Preference Keys (Lines 34-40)</summary>
+<div class="detail-content">
+<div class="inline-code-block"><span class="kw">private object</span> <span class="tp">Keys</span> {
+    <span class="kw">val</span> LAST_LOCATION_NAME = <span class="fn">stringPreferencesKey</span>(<span class="str">"last_location_name"</span>)
+    <span class="kw">val</span> LAST_LOCATION_LAT  = <span class="fn">doublePreferencesKey</span>(<span class="str">"last_location_lat"</span>)
+    <span class="kw">val</span> LAST_LOCATION_LON  = <span class="fn">doublePreferencesKey</span>(<span class="str">"last_location_lon"</span>)
+    <span class="kw">val</span> FORECAST_MODEL     = <span class="fn">stringPreferencesKey</span>(<span class="str">"forecast_model"</span>)
+    <span class="kw">val</span> ADVANCED_MODE      = <span class="fn">booleanPreferencesKey</span>(<span class="str">"advanced_mode"</span>)
+}</div>
+
+<p><strong><code>object Keys</code></strong> &mdash; An <code>object</code> in Kotlin is a <strong>singleton</strong>. There's exactly one instance, created automatically. It's the Kotlin way to do what you'd use a <code>static</code> struct for in C. The <code>private</code> keyword means only code inside <code>PreferencesStore</code> can access it.</p>
+
+<p><strong>Typed key functions</strong> &mdash; Each key function returns a strongly-typed key object:</p>
+<ul>
+  <li><code>stringPreferencesKey("last_location_name")</code> &rarr; returns <code>Preferences.Key&lt;String&gt;</code></li>
+  <li><code>doublePreferencesKey("last_location_lat")</code> &rarr; returns <code>Preferences.Key&lt;Double&gt;</code></li>
+  <li><code>booleanPreferencesKey("advanced_mode")</code> &rarr; returns <code>Preferences.Key&lt;Boolean&gt;</code></li>
+</ul>
+<p>The type is encoded in the key itself. If you try <code>prefs[Keys.LAST_LOCATION_LAT] = "oops"</code>, the compiler refuses &mdash; <code>LAST_LOCATION_LAT</code> is a <code>Key&lt;Double&gt;</code>, so you can only assign a <code>Double</code>.</p>
+
+<p><strong>The string inside each call</strong> (e.g., <code>"last_location_name"</code>) is the actual key stored in the file on disk. The Kotlin variable name (<code>LAST_LOCATION_NAME</code>) is just for code readability &mdash; they don't have to match, but convention is to keep them aligned.</p>
+
+<div class="callout callout-c">
+  <div class="callout-label">Embedded Comparison</div>
+  This is like a C header that defines typed register addresses:
+  <div class="inline-code-block"><span class="cmt">// C equivalent concept</span>
+<span class="kw">#define</span> REG_LOCATION_NAME  <span class="num">0x00</span>  <span class="cmt">// char*</span>
+<span class="kw">#define</span> REG_LOCATION_LAT   <span class="num">0x04</span>  <span class="cmt">// double</span>
+<span class="kw">#define</span> REG_LOCATION_LON   <span class="num">0x0C</span>  <span class="cmt">// double</span></div>
+  The difference: in C, the type is a comment that the programmer has to remember. In Kotlin, the compiler enforces it. You literally cannot read a Double key as a String.
+</div>
+</div>
+</details>
+
+<!-- Concept 4: Flow-Based Reading -->
+<details class="concept-section">
+<summary>Flow-Based Reading (Lines 48-53, 64-66, 75-77)</summary>
+<div class="detail-content">
+<div class="inline-code-block"><span class="kw">val</span> lastLocation: <span class="tp">Flow</span>&lt;<span class="tp">SavedLocation</span>?&gt; = context.dataStore.data.<span class="fn">map</span> { prefs -&gt;
+    <span class="kw">val</span> name = prefs[<span class="tp">Keys</span>.LAST_LOCATION_NAME] ?: <span class="kw">return</span>@map <span class="kw">null</span>
+    <span class="kw">val</span> lat  = prefs[<span class="tp">Keys</span>.LAST_LOCATION_LAT]  ?: <span class="kw">return</span>@map <span class="kw">null</span>
+    <span class="kw">val</span> lon  = prefs[<span class="tp">Keys</span>.LAST_LOCATION_LON]  ?: <span class="kw">return</span>@map <span class="kw">null</span>
+    <span class="tp">SavedLocation</span>(name, lat, lon)
+}</div>
+
+<p><strong><code>Flow&lt;SavedLocation?&gt;</code></strong> &mdash; A <code>Flow</code> is a stream of values over time. Unlike a regular variable that holds one value, a Flow <em>emits</em> values. When someone <strong>collects</strong> a Flow (subscribes to it), they receive:</p>
+<ol>
+  <li>The current value immediately</li>
+  <li>Any future updates, automatically, whenever the data changes</li>
+</ol>
+<p>So if another part of the app calls <code>saveLastLocation("Denver", 39.7, -104.9)</code>, any UI component collecting <code>lastLocation</code> instantly receives the new <code>SavedLocation</code>. No polling. No manual refresh.</p>
+
+<p>The <code>?</code> in <code>SavedLocation?</code> means the Flow can emit <code>null</code> &mdash; which happens when no location has been saved yet (first app launch).</p>
+
+<p><strong><code>context.dataStore.data</code></strong> &mdash; The <code>.data</code> property on DataStore is itself a <code>Flow&lt;Preferences&gt;</code>. It emits the entire preferences map every time anything changes.</p>
+
+<div class="callout callout-c">
+  <div class="callout-label">Embedded Comparison</div>
+  Think of a Flow as an interrupt-driven read. Instead of polling a register in a loop, you register a callback (collector) and the hardware (DataStore) notifies you when the value changes. It's reactive, not poll-based. The Flow infrastructure handles threading, buffering, and lifecycle &mdash; like a well-written ISR + ring buffer.
+</div>
+
+<p>The simpler reads (lines 64-66, 75-77) follow the same pattern but return non-nullable Flows because they have defaults:</p>
+<div class="inline-code-block"><span class="kw">val</span> forecastModel: <span class="tp">Flow</span>&lt;<span class="tp">String</span>&gt; = context.dataStore.data.<span class="fn">map</span> { prefs -&gt;
+    prefs[<span class="tp">Keys</span>.FORECAST_MODEL] ?: <span class="str">"forecast"</span>   <span class="cmt">// default if not set</span>
+}
+
+<span class="kw">val</span> advancedMode: <span class="tp">Flow</span>&lt;<span class="tp">Boolean</span>&gt; = context.dataStore.data.<span class="fn">map</span> { prefs -&gt;
+    prefs[<span class="tp">Keys</span>.ADVANCED_MODE] ?: <span class="kw">false</span>         <span class="cmt">// default: off</span>
+}</div>
+<p>The <code>?:</code> (elvis operator) provides a fallback if the key doesn't exist yet. Since there's always a fallback, the return type is <code>Flow&lt;String&gt;</code> (not nullable), and <code>Flow&lt;Boolean&gt;</code> (not nullable).</p>
+</div>
+</details>
+
+<!-- Concept 5: The map Transform -->
+<details class="concept-section">
+<summary>The <code>map</code> Transform</summary>
+<div class="detail-content">
+<p><code>map</code> on a Flow works just like <code>map</code> on a list &mdash; it transforms each emitted value. But because it's on a Flow, the transformation runs every time a new value is emitted.</p>
+
+<div class="inline-code-block">context.dataStore.data  <span class="cmt">// Flow&lt;Preferences&gt;  (the raw map of all keys)</span>
+    .<span class="fn">map</span> { prefs -&gt;     <span class="cmt">// transforms each emission</span>
+        <span class="cmt">// prefs is a Preferences object (like a Map&lt;Key, Any&gt;)</span>
+        <span class="cmt">// return whatever type you want</span>
+    }                    <span class="cmt">// result: Flow&lt;YourType&gt;</span></div>
+
+<p>The chain is: <code>Flow&lt;Preferences&gt;</code> &rarr; <code>.map { ... }</code> &rarr; <code>Flow&lt;SavedLocation?&gt;</code>. The raw preferences get transformed into a clean domain object.</p>
+
+<p><strong><code>return@map null</code></strong> &mdash; This is a <strong>labeled return</strong>. In Kotlin, <code>return</code> inside a lambda is ambiguous: does it return from the lambda, or from the enclosing function? The <code>@map</code> label says "return from the <code>map</code> lambda specifically." The value after it (<code>null</code>) becomes the emitted value for this particular transformation.</p>
+
+<p>The three <code>return@map null</code> lines are <strong>guard clauses</strong>. Each one says: "if this key is missing, the whole location is incomplete &mdash; emit <code>null</code> and stop." It's a clean pattern for validating that all required fields exist before constructing the object.</p>
+
+<div class="callout callout-c">
+  <div class="callout-label">C Equivalent</div>
+  The guard clause pattern is like early returns in a C function:
+  <div class="inline-code-block"><span class="tp">location_t</span>* <span class="fn">read_saved_location</span>(<span class="tp">prefs_t</span>* prefs) {
+    <span class="kw">const char</span>* name = <span class="fn">prefs_get_string</span>(prefs, <span class="str">"name"</span>);
+    <span class="kw">if</span> (!name) <span class="kw">return</span> NULL;
+    <span class="kw">double</span>* lat = <span class="fn">prefs_get_double</span>(prefs, <span class="str">"lat"</span>);
+    <span class="kw">if</span> (!lat) <span class="kw">return</span> NULL;
+    <span class="cmt">// ...</span>
+}</div>
+  Same logic, different syntax. The <code>?:</code> operator replaces the null check, and <code>return@map</code> replaces <code>return</code>.
+</div>
+</div>
+</details>
+
+<!-- Concept 6: Suspend Functions for Writing -->
+<details class="concept-section">
+<summary>Suspend Functions for Writing (Lines 55-61, 68-72, 79-83)</summary>
+<div class="detail-content">
+<div class="inline-code-block"><span class="kw">suspend fun</span> <span class="fn">saveLastLocation</span>(name: <span class="tp">String</span>, latitude: <span class="tp">Double</span>, longitude: <span class="tp">Double</span>) {
+    context.dataStore.<span class="fn">edit</span> { prefs -&gt;
+        prefs[<span class="tp">Keys</span>.LAST_LOCATION_NAME] = name
+        prefs[<span class="tp">Keys</span>.LAST_LOCATION_LAT] = latitude
+        prefs[<span class="tp">Keys</span>.LAST_LOCATION_LON] = longitude
+    }
+}</div>
+
+<p><strong><code>suspend fun</code></strong> &mdash; The <code>suspend</code> keyword marks this function as a <strong>coroutine function</strong>. It means: "this function does something that might take time (disk I/O), so it can pause without blocking the thread." You can only call a <code>suspend</code> function from another <code>suspend</code> function or from a coroutine scope (like <code>viewModelScope.launch { }</code>).</p>
+
+<p>Why does writing to preferences need <code>suspend</code>? Because it writes to disk. On a slow device or with a large file, disk I/O could take milliseconds. On Android, the main thread has a strict budget (16ms per frame for 60fps). If you block it, the UI stutters or shows an "App Not Responding" dialog. <code>suspend</code> ensures the write happens on a background thread, with the calling code resuming when it's done.</p>
+
+<p><strong><code>context.dataStore.edit { prefs -> ... }</code></strong> &mdash; The <code>edit</code> function is <strong>transactional</strong>. Everything inside the lambda happens atomically:</p>
+<ul>
+  <li>All three key writes (name, lat, lon) succeed together</li>
+  <li>If something fails mid-way, none of them are written</li>
+  <li>Other readers see the old values until the entire edit completes</li>
+</ul>
+<p>This prevents a scenario where the app crashes after writing the name but before writing the coordinates, leaving you with mismatched data.</p>
+
+<div class="callout callout-c">
+  <div class="callout-label">Embedded Comparison</div>
+  <code>suspend</code> is like a non-blocking I/O call. In embedded, if you do <code>flash_write()</code> synchronously, your main loop stalls. The coroutine equivalent is like using DMA: you kick off the write, your code yields, and when the DMA interrupt fires (write complete), your code resumes right where it left off. The <code>edit { }</code> block is a transaction/critical section &mdash; like disabling interrupts around a multi-register write to prevent partial updates.
+</div>
+
+<p>The pattern repeats for all write functions: <code>saveForecastModel</code> and <code>saveAdvancedMode</code> each edit a single key. They're simpler but use the exact same mechanism.</p>
+</div>
+</details>
+
+<!-- Concept 7: SavedLocation Data Class -->
+<details class="concept-section">
+<summary>SavedLocation Data Class (Lines 42-46)</summary>
+<div class="detail-content">
+<div class="inline-code-block"><span class="kw">data class</span> <span class="tp">SavedLocation</span>(
+    <span class="kw">val</span> name: <span class="tp">String</span>,
+    <span class="kw">val</span> latitude: <span class="tp">Double</span>,
+    <span class="kw">val</span> longitude: <span class="tp">Double</span>,
+)</div>
+
+<p>A <code>data class</code> is Kotlin's way of creating a simple container for data. The compiler auto-generates:</p>
+<ul>
+  <li><code>equals()</code> / <code>hashCode()</code> &mdash; based on all properties (so two <code>SavedLocation</code>s with the same name/lat/lon are equal)</li>
+  <li><code>toString()</code> &mdash; outputs <code>SavedLocation(name=Denver, latitude=39.7, longitude=-104.9)</code></li>
+  <li><code>copy()</code> &mdash; creates a clone with optional property overrides</li>
+  <li>Destructuring &mdash; <code>val (name, lat, lon) = location</code></li>
+</ul>
+
+<p>All properties are <code>val</code> (immutable). Once created, a <code>SavedLocation</code> can't be modified. This is intentional &mdash; in Android/Kotlin, immutable data classes are the standard way to represent state. If the data changes, you create a new instance.</p>
+
+<p><strong>Nested inside <code>PreferencesStore</code></strong> &mdash; This data class is defined inside the <code>PreferencesStore</code> class. It's accessed as <code>PreferencesStore.SavedLocation</code> from outside. This scoping communicates that <code>SavedLocation</code> is specific to preference storage. If other parts of the app needed a location type, it would be a top-level class in the <code>model/</code> package instead.</p>
+
+<p>Note the <strong>trailing comma</strong> after <code>longitude: Double,</code> on line 45. This is a Kotlin style preference &mdash; it makes adding new properties produce cleaner git diffs (only one line changes instead of two).</p>
+
+<div class="callout callout-c">
+  <div class="callout-label">C Equivalent</div>
+  <div class="inline-code-block"><span class="kw">typedef struct</span> {
+    <span class="kw">const char</span>* name;
+    <span class="kw">double</span> latitude;
+    <span class="kw">double</span> longitude;
+} <span class="tp">saved_location_t</span>;</div>
+  Same concept, but <code>data class</code> gives you equality checking, hashing, and string formatting for free. In C you'd hand-write those.
+</div>
+</div>
+</details>
+
+<!-- Concept 8: What Gets Persisted -->
+<details class="concept-section">
+<summary>What Gets Persisted &mdash; The Full Schema</summary>
+<div class="detail-content">
+<p>Here's every preference this class manages, why it exists, and when it's read/written:</p>
+
+<table style="width:100%;border-collapse:collapse;margin:1rem 0">
+  <tr style="border-bottom:1px solid var(--border)">
+    <th style="text-align:left;padding:0.5rem;color:var(--accent)">Key</th>
+    <th style="text-align:left;padding:0.5rem;color:var(--accent)">Type</th>
+    <th style="text-align:left;padding:0.5rem;color:var(--accent)">Default</th>
+    <th style="text-align:left;padding:0.5rem;color:var(--accent)">Purpose</th>
+  </tr>
+  <tr style="border-bottom:1px solid var(--border)">
+    <td style="padding:0.5rem;font-family:monospace;color:var(--string);font-size:0.85rem">last_location_name</td>
+    <td style="padding:0.5rem;color:var(--type)">String</td>
+    <td style="padding:0.5rem;color:var(--text-muted)">null</td>
+    <td style="padding:0.5rem;color:var(--text-secondary)">Display name of the last viewed city (e.g., "Denver, CO"). Shown immediately on app open so the user sees their location without waiting for GPS.</td>
+  </tr>
+  <tr style="border-bottom:1px solid var(--border)">
+    <td style="padding:0.5rem;font-family:monospace;color:var(--string);font-size:0.85rem">last_location_lat</td>
+    <td style="padding:0.5rem;color:var(--type)">Double</td>
+    <td style="padding:0.5rem;color:var(--text-muted)">null</td>
+    <td style="padding:0.5rem;color:var(--text-secondary)">Latitude of last location. Used to immediately fetch weather on app open, before GPS resolves.</td>
+  </tr>
+  <tr style="border-bottom:1px solid var(--border)">
+    <td style="padding:0.5rem;font-family:monospace;color:var(--string);font-size:0.85rem">last_location_lon</td>
+    <td style="padding:0.5rem;color:var(--type)">Double</td>
+    <td style="padding:0.5rem;color:var(--text-muted)">null</td>
+    <td style="padding:0.5rem;color:var(--text-secondary)">Longitude of last location. Same reason as latitude &mdash; they're always read/written as a group.</td>
+  </tr>
+  <tr style="border-bottom:1px solid var(--border)">
+    <td style="padding:0.5rem;font-family:monospace;color:var(--string);font-size:0.85rem">forecast_model</td>
+    <td style="padding:0.5rem;color:var(--type)">String</td>
+    <td style="padding:0.5rem;color:var(--string)">"forecast"</td>
+    <td style="padding:0.5rem;color:var(--text-secondary)">The Open-Meteo endpoint for the selected weather model (e.g., "forecast" for their best blend, "gfs" for US GFS, "ecmwf" for European). Remembers the user's choice across app restarts.</td>
+  </tr>
+  <tr>
+    <td style="padding:0.5rem;font-family:monospace;color:var(--string);font-size:0.85rem">advanced_mode</td>
+    <td style="padding:0.5rem;color:var(--type)">Boolean</td>
+    <td style="padding:0.5rem;color:var(--keyword)">false</td>
+    <td style="padding:0.5rem;color:var(--text-secondary)">Toggles between simple view (one model, clean UI) and advanced view (all models, extra data fields). Off by default so new users aren't overwhelmed.</td>
+  </tr>
+</table>
+
+<p><strong>Location is nullable, others are not</strong> &mdash; Notice that <code>lastLocation</code> returns <code>Flow&lt;SavedLocation?&gt;</code> (nullable), while <code>forecastModel</code> and <code>advancedMode</code> return non-nullable Flows with defaults. This is because on first launch, there's no saved location &mdash; the app needs to handle that case (show a "pick your location" prompt). But the model and advanced mode always have sensible defaults.</p>
+
+<p><strong>Future preferences</strong> are documented in the KDoc comment at the top of the file: temperature units, wind speed units, precipitation units, and commute schedule. When those are added, you just define new keys and new read/write pairs following the same pattern.</p>
+</div>
+</details>
+
+<h2>Alien Syntax Quick Reference</h2>
+
+<div class="alien-ref">
+  <h3>New Kotlin/Android Syntax in This File</h3>
+  <table>
+    <tr><th>Syntax</th><th>What It Means</th></tr>
+    <tr>
+      <td>by</td>
+      <td>Property delegation &mdash; hands off get/set to another object. Here, the DataStore delegate handles lazy creation and singleton access.</td>
+    </tr>
+    <tr>
+      <td>Context.dataStore</td>
+      <td>Extension property &mdash; adds <code>dataStore</code> to the <code>Context</code> type without modifying its source. Like adding a field to an external struct.</td>
+    </tr>
+    <tr>
+      <td>Flow&lt;T&gt;</td>
+      <td>A reactive stream that emits values over time. Collectors receive the current value and all future updates. Like interrupt-driven reads vs. polling.</td>
+    </tr>
+    <tr>
+      <td>.map { }</td>
+      <td>Transforms each value emitted by a Flow. Returns a new Flow of the transformed type.</td>
+    </tr>
+    <tr>
+      <td>return@map</td>
+      <td>Labeled return &mdash; exits the <code>map</code> lambda (not the enclosing function) with a specific value.</td>
+    </tr>
+    <tr>
+      <td>suspend fun</td>
+      <td>A function that can pause without blocking the thread. Must be called from a coroutine scope. Used for I/O operations.</td>
+    </tr>
+    <tr>
+      <td>edit { }</td>
+      <td>Atomic/transactional write to DataStore. All mutations inside the lambda happen together or not at all.</td>
+    </tr>
+    <tr>
+      <td>preferencesDataStore()</td>
+      <td>Factory function that creates a DataStore property delegate. Handles file creation, singleton management, and lazy init.</td>
+    </tr>
+    <tr>
+      <td>stringPreferencesKey()</td>
+      <td>Creates a typed key for DataStore. The type (String, Double, Boolean) is enforced at compile time.</td>
+    </tr>
+    <tr>
+      <td>object Keys</td>
+      <td>Singleton declaration. One instance, created automatically. Used here to group related constants.</td>
+    </tr>
+    <tr>
+      <td>data class (nested)</td>
+      <td>A data container defined inside another class. Accessed as <code>PreferencesStore.SavedLocation</code> from outside. Gets auto-generated equals/hashCode/toString/copy.</td>
+    </tr>
+    <tr>
+      <td>?:</td>
+      <td>Elvis operator &mdash; if left side is null, use right side. <code>prefs[key] ?: "default"</code> means "use the stored value, or 'default' if not found."</td>
+    </tr>
+  </table>
+</div>
+
+<h2>Connections</h2>
+
+<div class="connections">
+  <h3>How This File Connects to the Rest of the App</h3>
+  <ul>
+    <li><strong>WeatherViewModel</strong> &mdash; The primary consumer. The ViewModel reads <code>lastLocation</code> on startup to fetch weather immediately, reads <code>forecastModel</code> and <code>advancedMode</code> to configure API requests, and writes all three when the user changes settings or selects a new location.</li>
+    <li><strong>Context</strong> &mdash; Android's <code>Context</code> is required because DataStore needs access to the app's private file directory. The <code>PreferencesStore</code> takes a Context in its constructor, which is typically the Application context (long-lived, outlasts any Activity).</li>
+    <li><strong>ForecastModel</strong> &mdash; The <code>forecast_model</code> preference stores the Open-Meteo endpoint string. When the ViewModel builds the API URL, it reads this preference to pick which model to query.</li>
+    <li><strong>Coroutine scopes</strong> &mdash; The <code>suspend</code> write functions must be called from a coroutine scope. In MVVM architecture, that's typically <code>viewModelScope</code> in the ViewModel. The Flow-based read properties are collected using <code>.collectAsState()</code> in Compose UI or <code>.collect { }</code> in the ViewModel.</li>
+  </ul>
+</div>
+
+<a class="nav-link" href="../../../../../../INDEX.html">Back to Education Hub</a>
+
+</div>
+
+<script>
+function copyCode(btn) {
+  const pre = btn.closest('.source-block').querySelector('pre');
+  const lines = pre.innerText.split('\n').map(l => l.replace(/^\s*\d+/, ''));
+  navigator.clipboard.writeText(lines.join('\n').trim()).then(() => {
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 2000);
+  });
+}
+
+// Search functionality
+const searchBox = document.getElementById('searchBox');
+searchBox.addEventListener('input', function() {
+  const query = this.value.toLowerCase().trim();
+  const sections = document.querySelectorAll('.concept-section, .alien-ref, .connections, .source-block');
+
+  if (!query) {
+    sections.forEach(s => s.classList.remove('hidden'));
+    document.querySelectorAll('h2').forEach(h => h.classList.remove('hidden'));
+    return;
+  }
+
+  sections.forEach(section => {
+    const text = section.textContent.toLowerCase();
+    if (text.includes(query)) {
+      section.classList.remove('hidden');
+      if (section.tagName === 'DETAILS') {
+        section.setAttribute('open', '');
+      }
+    } else {
+      section.classList.add('hidden');
+    }
+  });
+});
+
+// Smooth scroll for anchor links
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', function(e) {
+    e.preventDefault();
+    const target = document.querySelector(this.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+</script>
+</body>
+</html>

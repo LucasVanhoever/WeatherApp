@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather Forecast Models — A Practical Guide</title>
+<style>
+:root{--bg-primary:#1a1a2e;--bg-secondary:#16213e;--bg-card:#1e2a45;--bg-code:#0f1923;--text-primary:#e0e0e0;--text-secondary:#a0a0b8;--text-muted:#6b7280;--accent:#4fc3f7;--accent-dim:#2a6f8f;--border:#2a3a5c;--success:#c3e88d;--warning:#ffcb6b;--keyword:#c792ea;--red:#ef9a9a;--orange:#ffab40;--green:#a5d6a7;--teal:#80cbc4}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg-primary);color:var(--text-primary);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.7;padding:2rem 1rem}
+.container{max-width:900px;margin:0 auto}
+h1{font-size:2.2rem;color:var(--accent);margin-bottom:0.25rem}
+.subtitle{color:var(--text-secondary);font-size:1.1rem;margin-bottom:2rem;border-bottom:2px solid var(--accent-dim);padding-bottom:1rem}
+h2{font-size:1.5rem;color:var(--accent);margin:2.5rem 0 1rem;padding-bottom:0.3rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.15rem;color:var(--text-primary);margin:1.5rem 0 0.5rem}
+p{margin-bottom:0.8rem}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+strong{color:var(--text-primary)}
+em{color:var(--text-secondary);font-style:italic}
+
+.nav-back{display:inline-block;margin-bottom:1.5rem;color:var(--accent);font-size:0.9rem}
+.nav-back:before{content:"← "}
+
+/* Model cards */
+.model-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;transition:border-color 0.2s}
+.model-card:hover{border-color:var(--accent-dim)}
+.model-header{display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap;margin-bottom:0.75rem}
+.model-name{font-size:1.4rem;font-weight:700;color:var(--accent)}
+.model-org{font-size:0.9rem;color:var(--keyword);background:var(--bg-primary);padding:0.1rem 0.6rem;border-radius:4px}
+.model-tagline{color:var(--text-secondary);font-size:0.95rem;margin-bottom:1rem;font-style:italic}
+
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.5rem 1.5rem;margin-bottom:1rem}
+@media(max-width:600px){.info-grid{grid-template-columns:1fr}}
+.info-label{font-size:0.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em}
+.info-value{font-size:0.95rem;margin-bottom:0.25rem}
+
+.strength-bar{display:flex;align-items:center;gap:0.5rem;margin-bottom:0.3rem}
+.strength-label{font-size:0.85rem;width:140px;color:var(--text-secondary)}
+.bar-track{flex:1;height:8px;background:var(--bg-primary);border-radius:4px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:4px;transition:width 0.6s ease}
+.bar-fill.excellent{background:var(--green)}
+.bar-fill.good{background:var(--teal)}
+.bar-fill.average{background:var(--warning)}
+.bar-fill.weak{background:var(--orange)}
+.strength-note{font-size:0.75rem;color:var(--text-muted);min-width:60px;text-align:right}
+
+details{margin-bottom:0.75rem}
+details>summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:0.95rem;padding:0.4rem 0;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"▶ ";font-size:0.7rem;transition:transform 0.2s;display:inline-block;margin-right:0.3rem}
+details[open]>summary::before{transform:rotate(90deg)}
+details .detail-content{padding:0.5rem 0 0.5rem 1.2rem;color:var(--text-secondary);font-size:0.92rem}
+details .detail-content p{margin-bottom:0.5rem}
+
+/* Comparison table */
+.comparison-table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:0.85rem;overflow-x:auto;display:block}
+.comparison-table th{background:var(--bg-secondary);color:var(--accent);padding:0.6rem 0.5rem;text-align:left;border-bottom:2px solid var(--border);white-space:nowrap}
+.comparison-table td{padding:0.5rem;border-bottom:1px solid var(--border);vertical-align:top}
+.comparison-table tr:hover td{background:var(--bg-card)}
+.cell-excellent{color:var(--green)}
+.cell-good{color:var(--teal)}
+.cell-average{color:var(--warning)}
+.cell-weak{color:var(--orange)}
+
+.callout{background:var(--bg-secondary);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:1rem 1.25rem;margin:1.5rem 0;font-size:0.92rem}
+.callout-title{color:var(--accent);font-weight:600;margin-bottom:0.3rem}
+.callout p{margin-bottom:0.3rem}
+
+.tag{display:inline-block;font-size:0.75rem;padding:0.1rem 0.5rem;border-radius:4px;margin-right:0.3rem}
+.tag-global{background:#1b3a4b;color:var(--accent)}
+.tag-regional{background:#2a1b4b;color:var(--keyword)}
+.tag-res{background:#1b4b2a;color:var(--success)}
+.tag-freq{background:#4b3a1b;color:var(--warning)}
+
+.toc{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:1.25rem;margin-bottom:2rem}
+.toc h3{margin:0 0 0.75rem;font-size:1rem;color:var(--accent)}
+.toc-list{list-style:none;columns:2;gap:1rem}
+@media(max-width:600px){.toc-list{columns:1}}
+.toc-list li{margin-bottom:0.4rem}
+.toc-list a{font-size:0.9rem}
+
+.section-intro{color:var(--text-secondary);margin-bottom:1.5rem;font-size:1rem;line-height:1.8}
+
+@media(max-width:600px){body{padding:1rem 0.5rem}h1{font-size:1.6rem}.model-header{flex-direction:column;gap:0.3rem}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<a class="nav-back" href="INDEX.html">Education Hub</a>
+
+<h1>Weather Forecast Models</h1>
+<p class="subtitle">What they are, who runs them, and which ones to trust — a practical guide for understanding the models in your app</p>
+
+<div class="callout">
+  <div class="callout-title">What is a Numerical Weather Prediction (NWP) model?</div>
+  <p>Think of it like a physics simulation of the entire atmosphere. These models divide the Earth into a 3D grid of cells (like voxels), then solve fluid dynamics equations for each cell — tracking temperature, pressure, humidity, wind — and step forward in time. The finer the grid and the better the initial observations, the more accurate the forecast.</p>
+  <p>Every weather app you've ever used is just a UI on top of one or more of these models. Your app fetches data from <strong>9 different models</strong> via Open-Meteo and lets users compare them.</p>
+</div>
+
+<div class="toc">
+  <h3>Models in This App</h3>
+  <ul class="toc-list">
+    <li><a href="#best-match">Best Match</a> — Open-Meteo blend</li>
+    <li><a href="#model-average">Model Average</a> — your ensemble</li>
+    <li><a href="#gfs">GFS</a> — NOAA (USA)</li>
+    <li><a href="#ecmwf">ECMWF</a> — European Centre</li>
+    <li><a href="#icon">ICON</a> — DWD (Germany)</li>
+    <li><a href="#gem">GEM</a> — Environment Canada</li>
+    <li><a href="#jma">JMA</a> — Japan Met Agency</li>
+    <li><a href="#metno">MET Norway</a> — Norwegian Met</li>
+    <li><a href="#arpege">ARPEGE</a> — Météo-France</li>
+  </ul>
+</div>
+
+<!-- ─── HOW NWP WORKS ──────────────────────────────────── -->
+
+<h2>How Numerical Weather Prediction Works</h2>
+<p class="section-intro">Before diving into individual models, it helps to understand what they all share — and why they produce different forecasts from the same atmosphere.</p>
+
+<details>
+  <summary>The 4-Step Forecast Cycle</summary>
+  <div class="detail-content">
+    <p><strong>1. Observation ingestion</strong> — Weather stations, radiosondes (weather balloons), satellites, aircraft sensors, ocean buoys, and radar all report current conditions. There are ~10,000+ surface stations, ~1,500 radiosonde sites, and dozens of weather satellites feeding data continuously.</p>
+    <p><strong>2. Data assimilation</strong> — The raw observations are combined with the previous forecast to create a best-estimate "initial state" of the atmosphere. This is the hardest and most important step. Small errors here cascade into large forecast errors later — this is the famous "butterfly effect."</p>
+    <p><strong>3. Forward integration</strong> — The model runs the equations of fluid dynamics, thermodynamics, and radiative transfer forward in time steps (typically 5-15 minutes). Each step computes new temperature, pressure, humidity, wind for every grid cell.</p>
+    <p><strong>4. Post-processing</strong> — The raw model output is statistically corrected using historical accuracy data (called MOS — Model Output Statistics). This is where models are tuned for specific regions.</p>
+  </div>
+</details>
+
+<details>
+  <summary>Why Different Models Give Different Forecasts</summary>
+  <div class="detail-content">
+    <p><strong>Grid resolution</strong> — A model with 13km grid cells sees terrain details (mountains, coastlines, urban heat islands) that a 25km model literally cannot represent. Weather is strongly affected by terrain.</p>
+    <p><strong>Physics parameterizations</strong> — Many processes (convection, cloud formation, turbulence) happen at scales smaller than a grid cell. Each model uses different mathematical approximations ("parameterizations") for these sub-grid processes. This is the single biggest source of model disagreement.</p>
+    <p><strong>Initial conditions</strong> — Different agencies have access to different observation networks. European stations are densely packed; Pacific Ocean coverage is sparse. The model that starts with better observations for your region will likely produce a better forecast.</p>
+    <p><strong>Run timing</strong> — Models run at different times (00Z, 06Z, 12Z, 18Z). A model that ran 6 hours more recently has newer observations and is usually more accurate for the next few hours.</p>
+  </div>
+</details>
+
+<details>
+  <summary>Resolution: What the Numbers Mean</summary>
+  <div class="detail-content">
+    <p>When you see "13km resolution" or "0.25° grid," it means the model has one data point every 13km (or every 0.25° of latitude/longitude, which is ~28km at the equator). Everything between those points is interpolated.</p>
+    <p><strong>9-13 km</strong> = high-res global. Can see large valleys, metropolitan areas, major terrain features.</p>
+    <p><strong>22-25 km</strong> = standard global. Good for broad weather patterns, misses some terrain effects.</p>
+    <p><strong>1-4 km</strong> = regional/convection-permitting. Can explicitly simulate individual thunderstorm cells. None of the global models in this app operate at this scale (you'd need HRRR, AROME, or similar).</p>
+  </div>
+</details>
+
+<details>
+  <summary>Forecast Horizon: Why Accuracy Degrades</summary>
+  <div class="detail-content">
+    <p>The atmosphere is chaotic — small measurement errors double roughly every 2-3 days. This sets a hard physical limit on predictability:</p>
+    <p><strong>Day 1-3</strong>: All major models are quite accurate. Differences are small.</p>
+    <p><strong>Day 4-7</strong>: Models start to diverge. Timing of fronts may differ by 12-24 hours. This is where multi-model confidence becomes very useful.</p>
+    <p><strong>Day 8-10</strong>: Useful for trends (warm/cold, wet/dry) but specific day forecasts are unreliable. If models disagree here, that's expected.</p>
+    <p><strong>Day 11-16</strong>: Only GFS goes this far. Treat it as a rough trend, not a forecast. Accuracy is barely better than climatology (historical averages).</p>
+  </div>
+</details>
+
+<!-- ─── INDIVIDUAL MODELS ──────────────────────────────── -->
+
+<h2>The Models</h2>
+
+<!-- BEST MATCH -->
+<div class="model-card" id="best-match">
+  <div class="model-header">
+    <span class="model-name">Best Match</span>
+    <span class="model-org">Open-Meteo</span>
+    <span class="tag tag-global">Blend</span>
+  </div>
+  <div class="model-tagline">Open-Meteo's curated blend — the smart default</div>
+
+  <div class="info-grid">
+    <div><div class="info-label">Operated by</div><div class="info-value">Open-Meteo (Switzerland)</div></div>
+    <div><div class="info-label">What it actually is</div><div class="info-value">Not a model — it's a selector</div></div>
+    <div><div class="info-label">Forecast range</div><div class="info-value">Up to 16 days</div></div>
+    <div><div class="info-label">Update frequency</div><div class="info-value">Varies by region</div></div>
+  </div>
+
+  <details>
+    <summary>How it works</summary>
+    <div class="detail-content">
+      <p>Best Match isn't a forecast model at all. It's Open-Meteo's server-side logic that picks the <strong>most appropriate model for your location</strong>. For the US, it might use GFS + HRRR. For Europe, ICON-EU + ICON-D2. For the Nordics, MET Norway.</p>
+      <p>Think of it like a smart multiplexer — it knows which model has the highest resolution and best track record for your specific lat/lon, and serves that data. It may also blend multiple models together for certain variables.</p>
+      <p><strong>Pros:</strong> Easiest default. Usually the best single-model choice for any location. Zero user knowledge required.</p>
+      <p><strong>Cons:</strong> Opaque — you can't tell which underlying model(s) it used. May switch models between forecast runs, causing sudden jumps in the forecast.</p>
+    </div>
+  </details>
+</div>
+
+<!-- MODEL AVERAGE -->
+<div class="model-card" id="model-average">
+  <div class="model-header">
+    <span class="model-name">Model Average</span>
+    <span class="model-org">Your App</span>
+    <span class="tag tag-global">Ensemble</span>
+  </div>
+  <div class="model-tagline">Your app's own multi-model ensemble — averages all models with outlier detection</div>
+
+  <div class="info-grid">
+    <div><div class="info-label">Source</div><div class="info-value">Computed locally from all models</div></div>
+    <div><div class="info-label">Models included</div><div class="info-value">All 8 (GFS, ECMWF, ICON, GEM, JMA, MET Norway, ARPEGE, Best Match)</div></div>
+    <div><div class="info-label">Outlier detection</div><div class="info-value">MAD-based, per-variable, max 2 removed</div></div>
+  </div>
+
+  <details>
+    <summary>Why ensembles usually outperform individual models</summary>
+    <div class="detail-content">
+      <p>Multi-model ensembles consistently beat individual models in verification studies. The reason is intuitive: each model has its own biases and weaknesses. When you average them, the biases tend to cancel out while the signal (the actual weather) reinforces.</p>
+      <p>This is the same principle behind ensemble methods in machine learning (random forests, boosting) — aggregation reduces variance.</p>
+      <p>Your app goes a step further with <strong>outlier detection</strong>: if one model is wildly different from the consensus (detected via Median Absolute Deviation), it gets thrown out before averaging. This prevents a single rogue model from corrupting the ensemble mean.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>When the average is NOT the best choice</summary>
+    <div class="detail-content">
+      <p><strong>Extreme events:</strong> When a hurricane or severe storm is approaching, the average can smooth out the extremes. If ECMWF shows the storm hitting you directly and GFS shows it passing 100 miles away, the average puts it 50 miles away — which is wrong no matter what. In these cases, you're better off watching individual models.</p>
+      <p><strong>Sharp boundaries:</strong> Rain/no-rain boundaries, cold fronts, sea breezes — averaging across a sharp boundary smears it out. You might get "30% chance of rain" when reality is either 0% or 80% depending on exactly where a front lands.</p>
+    </div>
+  </details>
+</div>
+
+<!-- GFS -->
+<div class="model-card" id="gfs">
+  <div class="model-header">
+    <span class="model-name">GFS</span>
+    <span class="model-org">NOAA / NWS</span>
+    <span class="tag tag-global">Global</span>
+    <span class="tag tag-res">13km</span>
+    <span class="tag tag-freq">4x/day</span>
+  </div>
+  <div class="model-tagline">The American workhorse — the most widely used model in the world</div>
+
+  <div class="info-grid">
+    <div><div class="info-label">Full name</div><div class="info-value">Global Forecast System</div></div>
+    <div><div class="info-label">Operated by</div><div class="info-value">NOAA / National Weather Service (USA)</div></div>
+    <div><div class="info-label">Resolution</div><div class="info-value">13 km (0.25° up to day 10, then 0.5° through day 16)</div></div>
+    <div><div class="info-label">Forecast range</div><div class="info-value">16 days (384 hours)</div></div>
+    <div><div class="info-label">Update cycle</div><div class="info-value">Every 6 hours (00Z, 06Z, 12Z, 18Z)</div></div>
+    <div><div class="info-label">Computing</div><div class="info-value">NOAA supercomputers (WCOSS2), ~5.7 petaflops</div></div>
+  </div>
+
+  <h3>Strengths & Weaknesses</h3>
+  <div class="strength-bar"><span class="strength-label">US weather</span><div class="bar-track"><div class="bar-fill good" style="width:78%"></div></div><span class="strength-note">Very good</span></div>
+  <div class="strength-bar"><span class="strength-label">Tropical systems</span><div class="bar-track"><div class="bar-fill good" style="width:72%"></div></div><span class="strength-note">Good</span></div>
+  <div class="strength-bar"><span class="strength-label">Europe/Asia</span><div class="bar-track"><div class="bar-fill average" style="width:58%"></div></div><span class="strength-note">Average</span></div>
+  <div class="strength-bar"><span class="strength-label">Temperature (days 1-3)</span><div class="bar-track"><div class="bar-fill good" style="width:75%"></div></div><span class="strength-note">Good</span></div>
+  <div class="strength-bar"><span class="strength-label">Precipitation amount</span><div class="bar-track"><div class="bar-fill average" style="width:55%"></div></div><span class="strength-note">Average</span></div>
+  <div class="strength-bar"><span class="strength-label">Wind speed</span><div class="bar-track"><div class="bar-fill good" style="width:70%"></div></div><span class="strength-note">Good</span></div>
+  <div class="strength-bar"><span class="strength-label">Extended range (day 10+)</span><div class="bar-track"><div class="bar-fill average" style="width:50%"></div></div><span class="strength-note">Only model</span></div>
+
+  <details>
+    <summary>Deep dive</summary>
+    <div class="detail-content">
+      <p>GFS is the backbone of American weather forecasting. It was first run in 1980 and has been continuously upgraded since. The current version (GFSv16, 2021) uses the FV3 dynamical core — a finite-volume cubed-sphere grid that's more mathematically elegant than the old spectral approach.</p>
+      <p><strong>Historically known weaknesses:</strong> GFS has had a reputation for being too aggressive with precipitation — it tends to overforecast rain amounts compared to ECMWF. It also struggles with the exact timing and placement of mid-latitude weather systems beyond day 5. Meteorologists sometimes joke that "the GFS always wants to develop storms."</p>
+      <p><strong>Goes the distance:</strong> GFS is the only model in this app that forecasts out to 16 days. The extended range (days 10-16) drops to 0.5° resolution and should be treated as trends only, not specific forecasts.</p>
+      <p><strong>Free and open:</strong> All GFS data is public domain with no restrictions. This is why it's the most widely consumed model globally — any weather company can use it for free.</p>
+    </div>
+  </details>
+</div>
+
+<!-- ECMWF -->
+<div class="model-card" id="ecmwf">
+  <div class="model-header">
+    <span class="model-name">ECMWF IFS</span>
+    <span class="model-org">European Centre</span>
+    <span class="tag tag-global">Global</span>
+    <span class="tag tag-res">9km</span>
+    <span class="tag tag-freq">2x/day</span>
+  </div>
+  <div class="model-tagline">The gold standard — consistently the most accurate global model in the world</div>
+
+  <div class="info-grid">
+    <div><div class="info-label">Full name</div><div class="info-value">Integrated Forecasting System (IFS)</div></div>
+    <div><div class="info-label">Operated by</div><div class="info-value">European Centre for Medium-Range Weather Forecasts (35 member states)</div></div>
+    <div><div class="info-label">Resolution</div><div class="info-value">9 km (0.1° HRES) — highest of any global model</div></div>
+    <div><div class="info-label">Forecast range</div><div class="info-value">10 days (240 hours) for deterministic</div></div>
+    <div><div class="info-label">Update cycle</div><div class="info-value">Every 12 hours (00Z, 12Z)</div></div>
+    <div><div class="info-label">Computing</div><div class="info-value">Four Atos supercomputers in Bologna, Italy — among the world's most powerful weather computers</div></div>
+    <div><div class="info-label">Headquarters</div><div class="info-value">Reading, UK (HQ) + Bologna, Italy (data center)</div></div>
+    <div><div class="info-label">Annual budget</div><div class="info-value">~€400M, funded by 35 European member states</div></div>
+  </div>
+
+  <h3>Strengths & Weaknesses</h3>
+  <div class="strength-bar"><span class="strength-label">Overall accuracy</span><div class="bar-track"><div class="bar-fill excellent" style="width:92%"></div></div><span class="strength-note">Best</span></div>
+  <div class="strength-bar"><span class="strength-label">Europe</span><div class="bar-track"><div class="bar-fill excellent" style="width:95%"></div></div><span class="strength-note">Excellent</span></div>
+  <div class="strength-bar"><span class="strength-label">US weather</span><div class="bar-track"><div class="bar-fill good" style="width:80%"></div></div><span class="strength-note">Very good</span></div>
+  <div class="strength-bar"><span class="strength-label">Tropical cyclones</span><div class="bar-track"><div class="bar-fill excellent" style="width:88%"></div></div><span class="strength-note">Excellent</span></div>
+  <div class="strength-bar"><span class="strength-label">Precipitation</span><div class="bar-track"><div class="bar-fill excellent" style="width:85%"></div></div><span class="strength-note">Excellent</span></div>
+  <div class="strength-bar"><span class="strength-label">Temperature</span><div class="bar-track"><div class="bar-fill excellent" style="width:88%"></div></div><span class="strength-note">Excellent</span></div>
+  <div class="strength-bar"><span class="strength-label">Medium range (day 4-7)</span><div class="bar-track"><div class="bar-fill excellent" style="width:90%"></div></div><span class="strength-note">Best</span></div>
+
+  <details>
+    <summary>Deep dive — Why ECMWF is #1</summary>
+    <div class="detail-content">
+      <p>ECMWF consistently tops independent verification rankings. It was famously the model that correctly predicted Hurricane Sandy's left turn into New Jersey in 2012, when GFS had it curving out to sea. That moment cemented ECMWF's reputation in the public eye, though meteorologists already knew.</p>
+      <p><strong>What makes it better?</strong></p>
+      <p>1. <strong>Data assimilation leadership:</strong> ECMWF's 4D-Var data assimilation system is widely considered the most sophisticated in the world. It optimally combines ~800 million observations per day with the model's previous forecast to create the best possible starting point.</p>
+      <p>2. <strong>Resolution:</strong> At 9km (TCo1279 spectral truncation), it resolves terrain and weather features that coarser models miss. Mountains, coastlines, and mesoscale features are better represented.</p>
+      <p>3. <strong>Institutional focus:</strong> ECMWF's entire mission is medium-range weather prediction. They have ~350 scientists and ~100 of the world's top atmospheric physicists solely focused on improving this one model.</p>
+      <p>4. <strong>Ensemble system (ENS):</strong> Their 51-member ensemble (each run at 18km) is the best tool for quantifying forecast uncertainty.</p>
+      <p><strong>Limitations in your app:</strong> Via Open-Meteo, ECMWF doesn't support "current conditions" or "past_days" parameters, so your app synthesizes current data from the first hourly forecast when using ECMWF directly.</p>
+      <p><strong>The catch:</strong> ECMWF data used to be expensive and restricted (member states paid for it). Since 2023, they've been opening up free access, which is how Open-Meteo can serve it.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>ECMWF vs GFS — the great rivalry</summary>
+    <div class="detail-content">
+      <p>This is the Ford vs Chevy of meteorology. In objective verification (comparing forecasts against actual observations), ECMWF leads GFS by about <strong>12-24 hours of forecast skill</strong> — meaning ECMWF's day-5 forecast is about as accurate as GFS's day-4 forecast. The gap has narrowed over the past decade but persists.</p>
+      <p>For <strong>your app's confidence system</strong>: if GFS and ECMWF agree on something, that's a very strong signal. If they disagree, ECMWF is right more often, but GFS shouldn't be ignored — it sometimes catches patterns that ECMWF misses, especially for US-centric weather.</p>
+    </div>
+  </details>
+</div>
+
+<!-- ICON -->
+<div class="model-card" id="icon">
+  <div class="model-header">
+    <span class="model-name">ICON</span>
+    <span class="model-org">DWD (Germany)</span>
+    <span class="tag tag-global">Global</span>
+    <span class="tag tag-res">13km</span>
+    <span class="tag tag-freq">4x/day</span>
+  </div>
+  <div class="model-tagline">The German powerhouse — uses a unique icosahedral grid instead of lat/lon</div>
+
+  <div class="info-grid">
+    <div><div class="info-label">Full name</div><div class="info-value">ICOsahedral Nonhydrostatic model</div></div>
+    <div><div class="info-label">Operated by</div><div class="info-value">Deutscher Wetterdienst (German Weather Service)</div></div>
+    <div><div class="info-label">Resolution</div><div class="info-value">13 km global, plus nested ICON-EU (7km) and ICON-D2 (2km Germany)</div></div>
+    <div><div class="info-label">Forecast range</div><div class="info-value">7.5 days (180 hours)</div></div>
+    <div><div class="info-label">Update cycle</div><div class="info-value">Every 6 hours (00Z, 06Z, 12Z, 18Z)</div></div>
+    <div><div class="info-label">Grid type</div><div class="info-value">Icosahedral — triangular cells, not rectangular</div></div>
+  </div>
+
+  <h3>Strengths & Weaknesses</h3>
+  <div class="strength-bar"><span class="strength-label">Europe</span><div class="bar-track"><div class="bar-fill excellent" style="width:88%"></div></div><span class="strength-note">Excellent</span></div>
+  <div class="strength-bar"><span class="strength-label">US weather</span><div class="bar-track"><div class="bar-fill average" style="width:62%"></div></div><span class="strength-note">Good</span></div>
+  <div class="strength-bar"><span class="strength-label">Convection (storms)</span><div class="bar-track"><div class="bar-fill excellent" style="width:85%"></div></div><span class="strength-note">Very good</span></div>
+  <div class="strength-bar"><span class="strength-label">Wind speed</span><div class="bar-track"><div class="bar-fill good" style="width:75%"></div></div><span class="strength-note">Good</span></div>
+  <div class="strength-bar"><span class="strength-label">Precipitation</span><div class="bar-track"><div class="bar-fill good" style="width:78%"></div></div><span class="strength-note">Very good</span></div>
+  <div class="strength-bar"><span class="strength-label">Short range (day 1-2)</span><div class="bar-track"><div class="bar-fill excellent" style="width:85%"></div></div><span class="strength-note">Very good</span></div>
+
+  <details>
+    <summary>Deep dive — The icosahedral grid</summary>
+    <div class="detail-content">
+      <p>ICON's most distinctive feature is its grid. Instead of dividing the Earth into a lat/lon grid (which creates a "pole problem" — grid cells get absurdly tiny near the poles and waste computing), ICON uses an <strong>icosahedral grid</strong>: start with a 20-sided polyhedron, subdivide each triangular face, and project it onto the sphere.</p>
+      <p>The result: nearly uniform cell sizes everywhere on Earth. No pole singularity. More efficient use of computational resources. It's a mathematically elegant approach that avoids the distortions of traditional grids.</p>
+      <p><strong>Nesting:</strong> ICON has a clever nesting system — the global 13km model automatically feeds boundary conditions to ICON-EU (7km over Europe) and ICON-D2 (2km over Germany). When you select ICON in your app via Open-Meteo, you may be getting the nested higher-resolution data if you're in Europe.</p>
+      <p><strong>"Nonhydrostatic" in the name</strong> means it doesn't assume the atmosphere is in hydrostatic balance (the simplification that pressure at any point is just the weight of air above it). This matters for steep terrain and vigorous convection, where vertical accelerations are significant.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Why ICON is one of your three confidence models</summary>
+    <div class="detail-content">
+      <p>Your app uses GFS, ECMWF, and ICON as the three confidence models. This is a strong choice because they represent three independent modeling traditions:</p>
+      <p>- <strong>GFS:</strong> American spectral/FV3, emphasis on North America observations</p>
+      <p>- <strong>ECMWF:</strong> European spectral, most observations globally, best data assimilation</p>
+      <p>- <strong>ICON:</strong> German icosahedral, nonhydrostatic physics, strong European observations</p>
+      <p>When all three agree, you can be quite confident. When they disagree, it usually means the atmospheric situation is genuinely uncertain — not that the models are broken.</p>
+    </div>
+  </details>
+</div>
+
+<!-- GEM -->
+<div class="model-card" id="gem">
+  <div class="model-header">
+    <span class="model-name">GEM</span>
+    <span class="model-org">Environment Canada</span>
+    <span class="tag tag-global">Global</span>
+    <span class="tag tag-res">25km</span>
+    <span class="tag tag-freq">2x/day</span>
+  </div>
+  <div class="model-tagline">Canada's global model — strong for North America, especially winter weather</div>
+
+  <div class="info-grid">
+    <div><div class="info-label">Full name</div><div class="info-value">Global Environmental Multiscale model</div></div>
+    <div><div class="info-label">Operated by</div><div class="info-value">Canadian Meteorological Centre (CMC), Environment and Climate Change Canada</div></div>
+    <div><div class="info-label">Resolution</div><div class="info-value">25 km global (also has 10km regional and 2.5km HRDPS nests)</div></div>
+    <div><div class="info-label">Forecast range</div><div class="info-value">10 days (240 hours)</div></div>
+    <div><div class="info-label">Update cycle</div><div class="info-value">Every 12 hours (00Z, 12Z)</div></div>
+  </div>
+
+  <h3>Strengths & Weaknesses</h3>
+  <div class="strength-bar"><span class="strength-label">Canada & N. America</span><div class="bar-track"><div class="bar-fill good" style="width:80%"></div></div><span class="strength-note">Very good</span></div>
+  <div class="strength-bar"><span class="strength-label">Winter storms / snow</span><div class="bar-track"><div class="bar-fill excellent" style="width:85%"></div></div><span class="strength-note">Very good</span></div>
+  <div class="strength-bar"><span class="strength-label">Arctic / polar</span><div class="bar-track"><div class="bar-fill excellent" style="width:88%"></div></div><span class="strength-note">Excellent</span></div>
+  <div class="strength-bar"><span class="strength-label">Precipitation type</span><div class="bar-track"><div class="bar-fill good" style="width:78%"></div></div><span class="strength-note">Good</span></div>
+  <div class="strength-bar"><span class="strength-label">Tropics</span><div class="bar-track"><div class="bar-fill weak" style="width:45%"></div></div><span class="strength-note">Below avg</span></div>
+  <div class="strength-bar"><span class="strength-label">Europe / Asia</span><div class="bar-track"><div class="bar-fill average" style="width:50%"></div></div><span class="strength-note">Average</span></div>
+
+  <details>
+    <summary>Deep dive</summary>
+    <div class="detail-content">
+      <p>GEM is well-regarded in North American meteorology circles. It provides an independent perspective from GFS and is particularly valued for:</p>
+      <p><strong>Snow and ice:</strong> Canada has an enormous stake in getting winter weather right. GEM has sophisticated snow physics and ice/freeze parameterizations developed through decades of Canadian winter experience.</p>
+      <p><strong>Nor'easters and winter storms:</strong> For the US East Coast and Great Lakes region, GEM is often a useful counterpoint to GFS. It tends to handle the interaction between Arctic air masses and oceanic moisture well.</p>
+      <p><strong>Lower resolution:</strong> At 25km, GEM is coarser than GFS (13km) or ECMWF (9km). This means it misses some terrain-driven weather details. Its regional nest (HRDPS at 2.5km) is outstanding for Canada, but that level of detail isn't available through Open-Meteo's global endpoint.</p>
+      <p><strong>In your app:</strong> GEM is a standard (non-advanced) model, always available. It adds value to the ensemble especially if you're in the northern US or Canada.</p>
+    </div>
+  </details>
+</div>
+
+<!-- JMA -->
+<div class="model-card" id="jma">
+  <div class="model-header">
+    <span class="model-name">JMA GSM</span>
+    <span class="model-org">Japan Met Agency</span>
+    <span class="tag tag-global">Global</span>
+    <span class="tag tag-res">20km</span>
+    <span class="tag tag-freq">4x/day</span>
+    <span class="tag tag-regional">Advanced</span>
+  </div>
+  <div class="model-tagline">Japan's global model — excellent for East Asia and the Pacific</div>
+
+  <div class="info-grid">
+    <div><div class="info-label">Full name</div><div class="info-value">Global Spectral Model (GSM)</div></div>
+    <div><div class="info-label">Operated by</div><div class="info-value">Japan Meteorological Agency</div></div>
+    <div><div class="info-label">Resolution</div><div class="info-value">20 km (TL959)</div></div>
+    <div><div class="info-label">Forecast range</div><div class="info-value">11 days (264 hours)</div></div>
+    <div><div class="info-label">Update cycle</div><div class="info-value">Every 6 hours</div></div>
+    <div><div class="info-label">In your app</div><div class="info-value">Advanced Mode only</div></div>
+  </div>
+
+  <h3>Strengths & Weaknesses</h3>
+  <div class="strength-bar"><span class="strength-label">East Asia / Japan</span><div class="bar-track"><div class="bar-fill excellent" style="width:90%"></div></div><span class="strength-note">Excellent</span></div>
+  <div class="strength-bar"><span class="strength-label">Pacific typhoons</span><div class="bar-track"><div class="bar-fill excellent" style="width:92%"></div></div><span class="strength-note">Excellent</span></div>
+  <div class="strength-bar"><span class="strength-label">Precipitation (Asia)</span><div class="bar-track"><div class="bar-fill good" style="width:80%"></div></div><span class="strength-note">Very good</span></div>
+  <div class="strength-bar"><span class="strength-label">N. America</span><div class="bar-track"><div class="bar-fill weak" style="width:45%"></div></div><span class="strength-note">Below avg</span></div>
+  <div class="strength-bar"><span class="strength-label">Europe</span><div class="bar-track"><div class="bar-fill weak" style="width:42%"></div></div><span class="strength-note">Below avg</span></div>
+
+  <details>
+    <summary>Deep dive</summary>
+    <div class="detail-content">
+      <p>JMA is the <strong>World Meteorological Organization's designated Regional Specialized Meteorological Centre for the Western Pacific</strong> — they're the authoritative source for typhoon tracking and warnings in the Pacific.</p>
+      <p>Their model excels at tropical cyclone prediction in the Western Pacific and has sophisticated moisture parameterizations for the monsoon season (Japan's rainy season, "tsuyu", is critically important).</p>
+      <p><strong>Why it's in Advanced Mode:</strong> For users outside East Asia, JMA adds less value. Its observation network is dense in Asia and sparse elsewhere, so its forecasts for the Americas or Europe are less reliable than GFS, ECMWF, or ICON. But if you're forecasting for Tokyo or tracking a Pacific typhoon, JMA is essential.</p>
+    </div>
+  </details>
+</div>
+
+<!-- MET NORWAY -->
+<div class="model-card" id="metno">
+  <div class="model-header">
+    <span class="model-name">MET Norway</span>
+    <span class="model-org">Norwegian Met Institute</span>
+    <span class="tag tag-regional">Regional</span>
+    <span class="tag tag-res">1-2.5km</span>
+    <span class="tag tag-freq">4x/day</span>
+    <span class="tag tag-regional">Advanced</span>
+  </div>
+  <div class="model-tagline">Ultra high-res Nordic model — incredible detail for Scandinavia</div>
+
+  <div class="info-grid">
+    <div><div class="info-label">Full name</div><div class="info-value">MetCoOp Ensemble Prediction System (MEPS) / AROME-Arctic</div></div>
+    <div><div class="info-label">Operated by</div><div class="info-value">Norwegian Meteorological Institute</div></div>
+    <div><div class="info-label">Resolution</div><div class="info-value">2.5 km (some areas 1km) — convection-permitting</div></div>
+    <div><div class="info-label">Coverage</div><div class="info-value">Nordics + northern Europe + Arctic</div></div>
+    <div><div class="info-label">Forecast range</div><div class="info-value">2.5 days (66 hours)</div></div>
+    <div><div class="info-label">In your app</div><div class="info-value">Advanced Mode only, limited API support</div></div>
+  </div>
+
+  <h3>Strengths & Weaknesses</h3>
+  <div class="strength-bar"><span class="strength-label">Scandinavia</span><div class="bar-track"><div class="bar-fill excellent" style="width:95%"></div></div><span class="strength-note">Outstanding</span></div>
+  <div class="strength-bar"><span class="strength-label">Coastal weather</span><div class="bar-track"><div class="bar-fill excellent" style="width:90%"></div></div><span class="strength-note">Excellent</span></div>
+  <div class="strength-bar"><span class="strength-label">Mountain weather</span><div class="bar-track"><div class="bar-fill excellent" style="width:88%"></div></div><span class="strength-note">Excellent</span></div>
+  <div class="strength-bar"><span class="strength-label">Short range (hrs)</span><div class="bar-track"><div class="bar-fill excellent" style="width:92%"></div></div><span class="strength-note">Outstanding</span></div>
+  <div class="strength-bar"><span class="strength-label">Outside Nordics</span><div class="bar-track"><div class="bar-fill weak" style="width:20%"></div></div><span class="strength-note">N/A</span></div>
+  <div class="strength-bar"><span class="strength-label">Forecast length</span><div class="bar-track"><div class="bar-fill weak" style="width:25%"></div></div><span class="strength-note">~2.5 days</span></div>
+
+  <details>
+    <summary>Deep dive</summary>
+    <div class="detail-content">
+      <p>MET Norway is a special case — it's not a global model but an ultra high-resolution regional model. At 2.5km, it can <strong>explicitly resolve individual thunderstorm cells and convective processes</strong> that global models can only approximate with parameterizations.</p>
+      <p>Norway's complex terrain (deep fjords, steep mountains, thousands of islands) makes weather forecasting extremely challenging. The standard 13-25km global models literally cannot see most Norwegian terrain features. MET Norway was built specifically to handle this.</p>
+      <p><strong>Powers yr.no:</strong> This is the model behind yr.no, one of the world's most popular weather websites (and the best source for Scandinavian weather).</p>
+      <p><strong>Limitations in your app:</strong> MET Norway doesn't support <code>past_days</code>, precipitation probability, wind gusts, or feels-like temperature through the Open-Meteo API. It's essentially a temperature + wind + basic conditions source. Also, it only forecasts ~2.5 days ahead, so it won't contribute to extended forecasts.</p>
+      <p><strong>When to use it:</strong> If you're in Scandinavia, MET Norway is almost certainly the most accurate model for the next 24-48 hours. Elsewhere, it either has no data or falls back to coarser data that isn't better than GFS/ECMWF.</p>
+    </div>
+  </details>
+</div>
+
+<!-- ARPEGE -->
+<div class="model-card" id="arpege">
+  <div class="model-header">
+    <span class="model-name">ARPEGE</span>
+    <span class="model-org">Météo-France</span>
+    <span class="tag tag-global">Global (variable)</span>
+    <span class="tag tag-res">5-24km</span>
+    <span class="tag tag-freq">4x/day</span>
+    <span class="tag tag-regional">Advanced</span>
+  </div>
+  <div class="model-tagline">The French model — unique variable-resolution grid, finest over Europe</div>
+
+  <div class="info-grid">
+    <div><div class="info-label">Full name</div><div class="info-value">Action de Recherche Petite Échelle Grande Échelle (Small-to-Large Scale Research)</div></div>
+    <div><div class="info-label">Operated by</div><div class="info-value">Météo-France</div></div>
+    <div><div class="info-label">Resolution</div><div class="info-value">5 km over France/Europe, degrading to 24 km in the Southern Hemisphere</div></div>
+    <div><div class="info-label">Forecast range</div><div class="info-value">4 days (102 hours)</div></div>
+    <div><div class="info-label">Update cycle</div><div class="info-value">Every 6 hours</div></div>
+    <div><div class="info-label">In your app</div><div class="info-value">Advanced Mode only</div></div>
+  </div>
+
+  <h3>Strengths & Weaknesses</h3>
+  <div class="strength-bar"><span class="strength-label">France & W. Europe</span><div class="bar-track"><div class="bar-fill excellent" style="width:88%"></div></div><span class="strength-note">Excellent</span></div>
+  <div class="strength-bar"><span class="strength-label">Mediterranean</span><div class="bar-track"><div class="bar-fill excellent" style="width:85%"></div></div><span class="strength-note">Very good</span></div>
+  <div class="strength-bar"><span class="strength-label">N. Africa / Sahel</span><div class="bar-track"><div class="bar-fill good" style="width:75%"></div></div><span class="strength-note">Good</span></div>
+  <div class="strength-bar"><span class="strength-label">Precipitation (Europe)</span><div class="bar-track"><div class="bar-fill good" style="width:80%"></div></div><span class="strength-note">Very good</span></div>
+  <div class="strength-bar"><span class="strength-label">N. America</span><div class="bar-track"><div class="bar-fill weak" style="width:40%"></div></div><span class="strength-note">Weak</span></div>
+  <div class="strength-bar"><span class="strength-label">East Asia</span><div class="bar-track"><div class="bar-fill weak" style="width:35%"></div></div><span class="strength-note">Weak</span></div>
+
+  <details>
+    <summary>Deep dive — Variable resolution</summary>
+    <div class="detail-content">
+      <p>ARPEGE has a unique trick: its <strong>grid stretches</strong>. Instead of uniform resolution everywhere, it uses a "Schmidt transformation" to concentrate grid cells over France and Europe (5km) while letting them spread out over the rest of the globe (24km). It's like a magnifying glass permanently focused on Europe.</p>
+      <p>This is computationally efficient — you get near-regional resolution over your area of interest while still being a global model (so it handles boundary conditions correctly, unlike pure regional models).</p>
+      <p><strong>AROME:</strong> Météo-France also runs AROME, a 1.3km convection-permitting model nested inside ARPEGE over France. This isn't directly available in your app, but it's one of the best storm-resolving models in the world.</p>
+      <p><strong>Historically strong at:</strong> Mediterranean weather, Mistral and Tramontane wind events, Saharan dust intrusions, and European precipitation patterns. The French observation network is very dense and feeds ARPEGE well.</p>
+      <p><strong>In your app:</strong> ARPEGE is most useful if you're in Europe (especially Western Europe). For North American users, its coarse 24km resolution means it adds less value than GFS or GEM.</p>
+    </div>
+  </details>
+</div>
+
+<!-- ─── COMPARISON TABLE ──────────────────────────────── -->
+
+<h2>Quick Comparison Table</h2>
+
+<table class="comparison-table">
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>Operator</th>
+      <th>Resolution</th>
+      <th>Range</th>
+      <th>Runs/Day</th>
+      <th>Best For</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>GFS</strong></td>
+      <td>NOAA (USA)</td>
+      <td>13 km</td>
+      <td>16 days</td>
+      <td>4</td>
+      <td>US, long-range, general purpose</td>
+    </tr>
+    <tr>
+      <td><strong class="cell-excellent">ECMWF</strong></td>
+      <td>European Centre</td>
+      <td class="cell-excellent">9 km</td>
+      <td>10 days</td>
+      <td>2</td>
+      <td class="cell-excellent">Everything (gold standard)</td>
+    </tr>
+    <tr>
+      <td><strong>ICON</strong></td>
+      <td>DWD (Germany)</td>
+      <td>13 km</td>
+      <td>7.5 days</td>
+      <td>4</td>
+      <td>Europe, convective storms</td>
+    </tr>
+    <tr>
+      <td><strong>GEM</strong></td>
+      <td>Environment Canada</td>
+      <td>25 km</td>
+      <td>10 days</td>
+      <td>2</td>
+      <td>Canada, winter weather, Arctic</td>
+    </tr>
+    <tr>
+      <td><strong>JMA</strong></td>
+      <td>Japan Met Agency</td>
+      <td>20 km</td>
+      <td>11 days</td>
+      <td>4</td>
+      <td>East Asia, Pacific typhoons</td>
+    </tr>
+    <tr>
+      <td><strong>MET Norway</strong></td>
+      <td>Norwegian Met</td>
+      <td class="cell-excellent">2.5 km</td>
+      <td class="cell-weak">2.5 days</td>
+      <td>4</td>
+      <td>Scandinavia, coastal, mountains</td>
+    </tr>
+    <tr>
+      <td><strong>ARPEGE</strong></td>
+      <td>Météo-France</td>
+      <td>5-24 km</td>
+      <td>4 days</td>
+      <td>4</td>
+      <td>France/W. Europe, Mediterranean</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ─── PRACTICAL GUIDANCE ──────────────────────────────── -->
+
+<h2>Practical Guidance</h2>
+
+<div class="callout">
+  <div class="callout-title">Which model should I use?</div>
+  <p><strong>If you don't know or care:</strong> Best Match. It's the right choice 90% of the time.</p>
+  <p><strong>If you want the most accurate single model:</strong> ECMWF.</p>
+  <p><strong>If you want the best consensus view:</strong> Model Average — smooths out individual model quirks.</p>
+  <p><strong>If you want to explore model uncertainty:</strong> Pick any model and check the confidence dots. Green = models agree, orange/red = they don't.</p>
+</div>
+
+<details>
+  <summary>Rules of thumb for model selection by region</summary>
+  <div class="detail-content">
+    <p><strong>United States:</strong> Best Match (uses GFS + HRRR internally). For comparison, check ECMWF and GFS side by side.</p>
+    <p><strong>Canada:</strong> GEM for short range, Best Match for general use. GEM excels at Canadian winter weather.</p>
+    <p><strong>Western Europe:</strong> ECMWF or ARPEGE (both are excellent). ICON is also very good via its nested ICON-EU.</p>
+    <p><strong>Scandinavia:</strong> MET Norway for the next 2 days (nothing beats its resolution). ECMWF for longer range.</p>
+    <p><strong>East Asia:</strong> JMA for Japan/Korea/Taiwan. ECMWF for broader Asia.</p>
+    <p><strong>Southern Hemisphere:</strong> ECMWF is the clear winner — most other models focus their resources on the Northern Hemisphere.</p>
+    <p><strong>Tropics / Hurricanes:</strong> ECMWF for track, GFS for a second opinion. JMA for Pacific typhoons specifically.</p>
+  </div>
+</details>
+
+<details>
+  <summary>Rules of thumb for model selection by weather variable</summary>
+  <div class="detail-content">
+    <p><strong>Temperature:</strong> ECMWF is most accurate globally. GFS is good for the US. All models handle temperature reasonably well — it's the easiest variable to forecast.</p>
+    <p><strong>Precipitation amount:</strong> ECMWF leads. GFS tends to overforecast rain amounts. GEM is good for snow in northern climates. ICON handles convective (shower/thunderstorm) precip well.</p>
+    <p><strong>Precipitation timing:</strong> This is where models diverge most. If models disagree on when rain starts/stops, the truth is probably somewhere in between. Check the confidence dots.</p>
+    <p><strong>Wind:</strong> All global models handle synoptic-scale wind (driven by pressure systems) similarly. For local wind effects (mountain gaps, coastal sea breezes), higher-resolution models (MET Norway, ICON-EU) are much better.</p>
+    <p><strong>Wind gusts:</strong> Poorly handled by all models — gusts are inherently chaotic and sub-grid. Treat gust forecasts as rough estimates. If models disagree on gusts, that's normal.</p>
+    <p><strong>Severe weather:</strong> No global model reliably forecasts individual thunderstorms beyond ~6 hours. They can indicate "conditions favorable for severe weather," but pinpointing where and when requires convection-permitting resolution (1-3km) that these global models don't have.</p>
+  </div>
+</details>
+
+<details>
+  <summary>Understanding your app's confidence system</summary>
+  <div class="detail-content">
+    <p>Your app compares GFS, ECMWF, and ICON for each forecast hour and calculates per-variable confidence:</p>
+    <p><strong style="color:var(--green)">Green dot (≥80%)</strong> — All three models agree closely. High confidence the forecast is accurate.</p>
+    <p><strong style="color:var(--orange)">Orange dot (50-79%)</strong> — Models show some spread. The forecast is reasonable but could be off.</p>
+    <p><strong style="color:var(--red)">Red dot (&lt;50%)</strong> — Models disagree significantly. The atmosphere is genuinely uncertain — be prepared for a range of outcomes.</p>
+    <p><strong>Outlier detection:</strong> If one model is wildly different from the other two (e.g., GFS says 45°F while ECMWF and ICON both say 60°F), the outlier is detected via MAD (Median Absolute Deviation) and excluded from the confidence calculation. In the model comparison dialog, outlier values appear in <strong style="color:var(--red)">red</strong>.</p>
+    <p>Confidence generally decreases with forecast range — it's normal to see green dots for tomorrow and orange/red dots for next week.</p>
+  </div>
+</details>
+
+<!-- ─── FURTHER READING ──────────────────────────────── -->
+
+<h2>Further Reading</h2>
+<div class="callout">
+  <div class="callout-title">Want to go deeper?</div>
+  <p>These education files cover the code side of model handling:</p>
+  <p>• <a href="app/src/main/java/com/lucasvanhoever/weather/data/model/ForecastModel.html">ForecastModel.kt</a> — the enum that defines these models in code</p>
+  <p>• <a href="app/src/main/java/com/lucasvanhoever/weather/data/repository/WeatherRepository.html">WeatherRepository.kt</a> — how multi-model fetching, confidence, and outlier detection work</p>
+  <p>• <a href="app/src/main/java/com/lucasvanhoever/weather/data/api/OpenMeteoService.html">OpenMeteoService.kt</a> — the actual API calls to Open-Meteo</p>
+</div>
+
+</div>
+</body>
+</html>

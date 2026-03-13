@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Color.kt — Education</title>
+<style>
+  :root { --bg-primary:#1a1a2e;--bg-secondary:#16213e;--bg-card:#1e2a45;--bg-code:#0f1923;--text-primary:#e0e0e0;--text-secondary:#a0a0b8;--text-muted:#6b7280;--accent:#4fc3f7;--accent-dim:#2a6f8f;--keyword:#c792ea;--string:#c3e88d;--comment:#6b7280;--type:#80cbc4;--number:#f78c6c;--function:#82aaff;--annotation:#ffcb6b;--border:#2a3a5c;--success:#c3e88d;--warning:#ffcb6b;--line-num:#4a5568; }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg-primary);color:var(--text-primary);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.7;padding:2rem 1rem}
+  .container{max-width:900px;margin:0 auto}
+  h1{font-size:2rem;color:var(--accent);margin-bottom:0.25rem}
+  .file-path{color:var(--text-muted);font-size:0.85rem;font-family:monospace;margin-bottom:0.5rem}
+  .summary{color:var(--text-secondary);font-size:1.05rem;margin-bottom:2rem;border-bottom:2px solid var(--accent-dim);padding-bottom:1rem}
+  h2{font-size:1.4rem;color:var(--accent);margin:2rem 0 0.75rem}
+  p{margin-bottom:0.75rem}
+  a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+  code{font-family:'Cascadia Code','Fira Code','JetBrains Mono',Consolas,monospace;background:var(--bg-code);padding:0.15rem 0.4rem;border-radius:3px;font-size:0.88em}
+  .prereq{background:var(--bg-card);border-left:4px solid var(--accent);padding:1rem 1.25rem;border-radius:0 8px 8px 0;margin-bottom:2rem}
+  .prereq-title{font-weight:600;color:var(--accent);margin-bottom:0.3rem}
+  .source-block{position:relative;background:var(--bg-code);border:1px solid var(--border);border-radius:8px;margin:1.5rem 0;overflow:hidden}
+  .source-header{background:var(--bg-secondary);padding:0.5rem 1rem;font-size:0.85rem;color:var(--text-secondary);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+  .source-block pre{padding:1rem 1.25rem;overflow-x:auto;font-family:'Cascadia Code','Fira Code','JetBrains Mono',Consolas,monospace;font-size:0.85rem;line-height:1.7}
+  .copy-btn{background:var(--bg-card);color:var(--text-secondary);border:1px solid var(--border);border-radius:4px;padding:0.2rem 0.5rem;font-size:0.75rem;cursor:pointer}.copy-btn:hover{background:var(--accent-dim);color:#fff}
+  .kw{color:var(--keyword)}.str{color:var(--string)}.cmt{color:var(--comment);font-style:italic}.tp{color:var(--type)}.num{color:var(--number)}.fn{color:var(--function)}.ann{color:var(--annotation)}
+  .line-num{display:inline-block;width:2rem;text-align:right;padding-right:1rem;color:var(--line-num);user-select:none}
+  details{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;margin:1rem 0;overflow:hidden}
+  summary{padding:0.75rem 1.25rem;cursor:pointer;font-weight:600;color:var(--text-primary);user-select:none;list-style:none;display:flex;align-items:center;gap:0.5rem}
+  summary::before{content:'\25B6';font-size:0.7rem;color:var(--accent);transition:transform 0.2s}
+  details[open]>summary::before{transform:rotate(90deg)}
+  summary:hover{background:rgba(79,195,247,0.05)}
+  .detail-content{padding:0 1.25rem 1.25rem;border-top:1px solid var(--border)}
+  .callout{padding:1rem 1.25rem;border-radius:8px;margin:1rem 0}
+  .callout-c{background:rgba(255,203,107,0.08);border-left:4px solid var(--warning)}
+  .callout-c .callout-label{color:var(--warning);font-weight:600;margin-bottom:0.3rem}
+  .color-swatch{display:inline-block;width:2rem;height:2rem;border-radius:4px;vertical-align:middle;margin-right:0.5rem;border:1px solid var(--border)}
+  .color-row{display:flex;align-items:center;gap:0.75rem;padding:0.5rem 0;border-bottom:1px solid var(--border)}
+  .color-row:last-child{border:none}
+  .connections{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:1rem 1.25rem;margin-top:2rem}
+  .connections h3{color:var(--accent);margin-bottom:0.5rem}
+  .connections li{margin-bottom:0.4rem;color:var(--text-secondary)}
+  @media(max-width:600px){body{padding:1rem 0.5rem}h1{font-size:1.5rem}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>Color.kt</h1>
+<div class="file-path">app/src/main/java/com/lucasvanhoever/weather/ui/theme/Color.kt</div>
+<p class="summary">Defines the color palette for the app as reusable constants. Material 3 themes reference these named colors.</p>
+
+<div class="prereq">
+  <div class="prereq-title">Prerequisites</div>
+  <a href="../../../../../../../../../kotlin-intro.html">Kotlin Intro</a> — specifically <code>val</code>, type inference, and hex literals.
+</div>
+
+<h2>Full Source</h2>
+
+<div class="source-block">
+  <div class="source-header"><span>Color.kt</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><span class="line-num"> 1</span><span class="kw">package</span> com.lucasvanhoever.weather.ui.theme
+<span class="line-num"> 2</span>
+<span class="line-num"> 3</span><span class="kw">import</span> androidx.compose.ui.graphics.Color
+<span class="line-num"> 4</span>
+<span class="line-num"> 5</span><span class="kw">val</span> Purple80 = <span class="tp">Color</span>(<span class="num">0xFFD0BCFF</span>)
+<span class="line-num"> 6</span><span class="kw">val</span> PurpleGrey80 = <span class="tp">Color</span>(<span class="num">0xFFCCC2DC</span>)
+<span class="line-num"> 7</span><span class="kw">val</span> Pink80 = <span class="tp">Color</span>(<span class="num">0xFFEFB8C8</span>)
+<span class="line-num"> 8</span>
+<span class="line-num"> 9</span><span class="kw">val</span> Purple40 = <span class="tp">Color</span>(<span class="num">0xFF6650a4</span>)
+<span class="line-num">10</span><span class="kw">val</span> PurpleGrey40 = <span class="tp">Color</span>(<span class="num">0xFF625b71</span>)
+<span class="line-num">11</span><span class="kw">val</span> Pink40 = <span class="tp">Color</span>(<span class="num">0xFF7D5260</span>)</pre>
+</div>
+
+<h2>Color Preview</h2>
+
+<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:1rem 1.25rem;margin:1rem 0">
+  <p style="color:var(--accent);font-weight:600;margin-bottom:0.75rem">Light tones (used in dark theme)</p>
+  <div class="color-row"><span class="color-swatch" style="background:#D0BCFF"></span><code>Purple80</code> <span style="color:var(--text-muted)">#D0BCFF — primary accent on dark backgrounds</span></div>
+  <div class="color-row"><span class="color-swatch" style="background:#CCC2DC"></span><code>PurpleGrey80</code> <span style="color:var(--text-muted)">#CCC2DC — secondary accent on dark backgrounds</span></div>
+  <div class="color-row"><span class="color-swatch" style="background:#EFB8C8"></span><code>Pink80</code> <span style="color:var(--text-muted)">#EFB8C8 — tertiary accent on dark backgrounds</span></div>
+
+  <p style="color:var(--accent);font-weight:600;margin:1rem 0 0.75rem">Dark tones (used in light theme)</p>
+  <div class="color-row"><span class="color-swatch" style="background:#6650a4"></span><code>Purple40</code> <span style="color:var(--text-muted)">#6650a4 — primary accent on light backgrounds</span></div>
+  <div class="color-row"><span class="color-swatch" style="background:#625b71"></span><code>PurpleGrey40</code> <span style="color:var(--text-muted)">#625b71 — secondary accent on light backgrounds</span></div>
+  <div class="color-row"><span class="color-swatch" style="background:#7D5260"></span><code>Pink40</code> <span style="color:var(--text-muted)">#7D5260 — tertiary accent on light backgrounds</span></div>
+</div>
+
+<h2>Concepts</h2>
+
+<details class="concept-section">
+<summary>Top-Level val Declarations</summary>
+<div class="detail-content">
+<p>These are <strong>top-level properties</strong> — defined outside any class, directly in the file. In C terms, like <code>static const</code> globals. They're accessible anywhere you import them. <code>val</code> makes them immutable.</p>
+</div>
+</details>
+
+<details class="concept-section">
+<summary>Color(0xFF...) — Hex Color Format</summary>
+<div class="detail-content">
+<p><code>Color</code> is from <code>androidx.compose.ui.graphics</code> — Compose's color type (not <code>android.graphics.Color</code>).</p>
+<p>Format: <code>0xAARRGGBB</code></p>
+<ul>
+  <li><code>AA</code> = alpha. <code>FF</code> = fully opaque, <code>80</code> = 50%, <code>00</code> = invisible</li>
+  <li><code>RRGGBB</code> = standard RGB hex</li>
+</ul>
+<p>So <code>Color(0xFFD0BCFF)</code> = fully opaque, R:208, G:188, B:255 (a light purple).</p>
+<div class="callout callout-c">
+  <div class="callout-label">C Equivalent</div>
+  Same as <code>0xFFD0BCFF</code> in C — a 32-bit unsigned int with ARGB packing. You've probably seen this in display driver code.
+</div>
+</div>
+</details>
+
+<details class="concept-section">
+<summary>Why 80 = Dark Theme and 40 = Light Theme?</summary>
+<div class="detail-content">
+<p>Counter-intuitive naming. The number indicates <strong>tonal lightness</strong> in Material 3's tonal palette system (0 = black, 100 = white). The <strong>80 (light)</strong> colors are used in the <strong>dark</strong> theme because you need light-colored accents to contrast against dark backgrounds. And vice versa.</p>
+<p>These are Android Studio template defaults — we'll replace them with weather-appropriate colors.</p>
+</div>
+</details>
+
+<div class="connections">
+  <h3>Connections</h3>
+  <ul>
+    <li><strong>Used by:</strong> <a href="Theme.html">Theme.kt</a> — assigns these to Material 3 color roles (primary, secondary, tertiary)</li>
+    <li><strong>Will change:</strong> Replace template purples/pinks with weather-appropriate palette</li>
+  </ul>
+</div>
+
+</div>
+<script>
+function copyCode(btn){const code=btn.closest('.source-block').querySelector('pre').textContent;navigator.clipboard.writeText(code).then(()=>{btn.textContent='Copied!';setTimeout(()=>btn.textContent='Copy',1500)})}
+</script>
+</body>
+</html>

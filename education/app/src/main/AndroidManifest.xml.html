@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AndroidManifest.xml — Education</title>
+<style>
+  :root{--bg-primary:#1a1a2e;--bg-secondary:#16213e;--bg-card:#1e2a45;--bg-code:#0f1923;--text-primary:#e0e0e0;--text-secondary:#a0a0b8;--text-muted:#6b7280;--accent:#4fc3f7;--accent-dim:#2a6f8f;--keyword:#c792ea;--string:#c3e88d;--comment:#6b7280;--type:#80cbc4;--number:#f78c6c;--function:#82aaff;--annotation:#ffcb6b;--border:#2a3a5c;--success:#c3e88d;--warning:#ffcb6b;--line-num:#4a5568}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg-primary);color:var(--text-primary);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.7;padding:2rem 1rem}
+  .container{max-width:900px;margin:0 auto}
+  h1{font-size:2rem;color:var(--accent);margin-bottom:0.25rem}
+  .file-path{color:var(--text-muted);font-size:0.85rem;font-family:monospace;margin-bottom:0.5rem}
+  .summary{color:var(--text-secondary);font-size:1.05rem;margin-bottom:2rem;border-bottom:2px solid var(--accent-dim);padding-bottom:1rem}
+  h2{font-size:1.4rem;color:var(--accent);margin:2rem 0 0.75rem}
+  p{margin-bottom:0.75rem}
+  a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+  code{font-family:'Cascadia Code','Fira Code','JetBrains Mono',Consolas,monospace;background:var(--bg-code);padding:0.15rem 0.4rem;border-radius:3px;font-size:0.88em}
+  .prereq{background:var(--bg-card);border-left:4px solid var(--accent);padding:1rem 1.25rem;border-radius:0 8px 8px 0;margin-bottom:2rem}
+  .prereq-title{font-weight:600;color:var(--accent);margin-bottom:0.3rem}
+  .source-block{position:relative;background:var(--bg-code);border:1px solid var(--border);border-radius:8px;margin:1.5rem 0;overflow:hidden}
+  .source-header{background:var(--bg-secondary);padding:0.5rem 1rem;font-size:0.85rem;color:var(--text-secondary);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+  .source-block pre{padding:1rem 1.25rem;overflow-x:auto;font-family:'Cascadia Code','Fira Code','JetBrains Mono',Consolas,monospace;font-size:0.85rem;line-height:1.7}
+  .copy-btn{background:var(--bg-card);color:var(--text-secondary);border:1px solid var(--border);border-radius:4px;padding:0.2rem 0.5rem;font-size:0.75rem;cursor:pointer}.copy-btn:hover{background:var(--accent-dim);color:#fff}
+  .kw{color:var(--keyword)}.str{color:var(--string)}.cmt{color:var(--comment);font-style:italic}.tp{color:var(--type)}.num{color:var(--number)}.fn{color:var(--function)}.ann{color:var(--annotation)}
+  .line-num{display:inline-block;width:2rem;text-align:right;padding-right:1rem;color:var(--line-num);user-select:none}
+  details{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;margin:1rem 0;overflow:hidden}
+  summary{padding:0.75rem 1.25rem;cursor:pointer;font-weight:600;color:var(--text-primary);user-select:none;list-style:none;display:flex;align-items:center;gap:0.5rem}
+  summary::before{content:'\25B6';font-size:0.7rem;color:var(--accent);transition:transform 0.2s}
+  details[open]>summary::before{transform:rotate(90deg)}
+  summary:hover{background:rgba(79,195,247,0.05)}
+  .detail-content{padding:0 1.25rem 1.25rem;border-top:1px solid var(--border)}
+  .callout{padding:1rem 1.25rem;border-radius:8px;margin:1rem 0}
+  .callout-c{background:rgba(255,203,107,0.08);border-left:4px solid var(--warning)}
+  .callout-c .callout-label{color:var(--warning);font-weight:600;margin-bottom:0.3rem}
+  .callout-tip{background:rgba(195,232,141,0.08);border-left:4px solid var(--success)}
+  .callout-tip .callout-label{color:var(--success);font-weight:600;margin-bottom:0.3rem}
+  .attr-table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:0.85rem}
+  .attr-table th{background:var(--bg-secondary);color:var(--accent);padding:0.5rem 0.75rem;text-align:left;border-bottom:2px solid var(--border)}
+  .attr-table td{padding:0.5rem 0.75rem;border-bottom:1px solid var(--border);vertical-align:top}
+  .connections{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:1rem 1.25rem;margin-top:2rem}
+  .connections h3{color:var(--accent);margin-bottom:0.5rem}
+  .connections li{margin-bottom:0.4rem;color:var(--text-secondary)}
+  @media(max-width:600px){body{padding:1rem 0.5rem}h1{font-size:1.5rem}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>AndroidManifest.xml</h1>
+<div class="file-path">app/src/main/AndroidManifest.xml</div>
+<p class="summary">The app's identity card for the Android OS. Declares what the app is, what it needs, and how to launch it. Android reads this before running any of your code.</p>
+
+<div class="prereq">
+  <div class="prereq-title">Prerequisites</div>
+  Basic XML knowledge (tags, attributes). If you've ever looked at an SVG or HTML file, you can read this.
+</div>
+
+<h2>Full Source</h2>
+
+<div class="source-block">
+  <div class="source-header"><span>AndroidManifest.xml</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><span class="line-num"> 1</span><span class="cmt">&lt;?xml version="1.0" encoding="utf-8"?&gt;</span>
+<span class="line-num"> 2</span>&lt;<span class="kw">manifest</span> <span class="tp">xmlns:android</span>=<span class="str">"http://schemas.android.com/apk/res/android"</span>
+<span class="line-num"> 3</span>    <span class="tp">xmlns:tools</span>=<span class="str">"http://schemas.android.com/tools"</span>&gt;
+<span class="line-num"> 4</span>
+<span class="line-num"> 5</span>    &lt;<span class="kw">application</span>
+<span class="line-num"> 6</span>        <span class="tp">android:allowBackup</span>=<span class="str">"true"</span>
+<span class="line-num"> 7</span>        <span class="tp">android:dataExtractionRules</span>=<span class="str">"@xml/data_extraction_rules"</span>
+<span class="line-num"> 8</span>        <span class="tp">android:fullBackupContent</span>=<span class="str">"@xml/backup_rules"</span>
+<span class="line-num"> 9</span>        <span class="tp">android:icon</span>=<span class="str">"@mipmap/ic_launcher"</span>
+<span class="line-num">10</span>        <span class="tp">android:label</span>=<span class="str">"@string/app_name"</span>
+<span class="line-num">11</span>        <span class="tp">android:roundIcon</span>=<span class="str">"@mipmap/ic_launcher_round"</span>
+<span class="line-num">12</span>        <span class="tp">android:supportsRtl</span>=<span class="str">"true"</span>
+<span class="line-num">13</span>        <span class="tp">android:theme</span>=<span class="str">"@style/Theme.WeatherApp"</span>&gt;
+<span class="line-num">14</span>        &lt;<span class="kw">activity</span>
+<span class="line-num">15</span>            <span class="tp">android:name</span>=<span class="str">".MainActivity"</span>
+<span class="line-num">16</span>            <span class="tp">android:exported</span>=<span class="str">"true"</span>
+<span class="line-num">17</span>            <span class="tp">android:label</span>=<span class="str">"@string/app_name"</span>
+<span class="line-num">18</span>            <span class="tp">android:theme</span>=<span class="str">"@style/Theme.WeatherApp"</span>&gt;
+<span class="line-num">19</span>            &lt;<span class="kw">intent-filter</span>&gt;
+<span class="line-num">20</span>                &lt;<span class="kw">action</span> <span class="tp">android:name</span>=<span class="str">"android.intent.action.MAIN"</span> /&gt;
+<span class="line-num">21</span>                &lt;<span class="kw">category</span> <span class="tp">android:name</span>=<span class="str">"android.intent.category.LAUNCHER"</span> /&gt;
+<span class="line-num">22</span>            &lt;/<span class="kw">intent-filter</span>&gt;
+<span class="line-num">23</span>        &lt;/<span class="kw">activity</span>&gt;
+<span class="line-num">24</span>    &lt;/<span class="kw">application</span>&gt;
+<span class="line-num">25</span>
+<span class="line-num">26</span>&lt;/<span class="kw">manifest</span>&gt;</pre>
+</div>
+
+<h2>Concepts</h2>
+
+<details class="concept-section">
+<summary>The @ Resource Reference System</summary>
+<div class="detail-content">
+<p>The <code>@</code> prefix means "reference to a resource." Android resources live in the <code>res/</code> directory:</p>
+<table class="attr-table">
+  <tr><th>Reference</th><th>Resolves To</th></tr>
+  <tr><td><code>@string/app_name</code></td><td><code>res/values/strings.xml</code> &rarr; the string named "app_name"</td></tr>
+  <tr><td><code>@mipmap/ic_launcher</code></td><td><code>res/mipmap-*/ic_launcher.png</code> &rarr; app icon at various densities</td></tr>
+  <tr><td><code>@style/Theme.WeatherApp</code></td><td><code>res/values/themes.xml</code> &rarr; the XML theme (base, before Compose takes over)</td></tr>
+  <tr><td><code>@xml/backup_rules</code></td><td><code>res/xml/backup_rules.xml</code> &rarr; backup configuration</td></tr>
+</table>
+<p>This indirection lets you localize strings, provide different assets for screen densities, and swap themes — all without changing code.</p>
+</div>
+</details>
+
+<details class="concept-section">
+<summary>The &lt;activity&gt; Tag — Registering MainActivity</summary>
+<div class="detail-content">
+<table class="attr-table">
+  <tr><th>Attribute</th><th>Value</th><th>Meaning</th></tr>
+  <tr><td><code>android:name</code></td><td><code>.MainActivity</code></td><td>The <code>.</code> = shorthand for full package (<code>com.lucasvanhoever.weather.MainActivity</code>)</td></tr>
+  <tr><td><code>android:exported</code></td><td><code>true</code></td><td>Other apps (including the launcher) can start this Activity. Required for launch activities</td></tr>
+  <tr><td><code>android:theme</code></td><td><code>@style/Theme.WeatherApp</code></td><td>Base XML theme applied before Compose renders</td></tr>
+</table>
+<p><strong>What breaks if you remove this tag:</strong> The app installs but has no entry point. Tapping the icon does nothing (or the icon doesn't appear at all).</p>
+</div>
+</details>
+
+<details class="concept-section">
+<summary>Intent Filters — How Android Knows This Is the Launcher</summary>
+<div class="detail-content">
+<p>Android apps communicate through <strong>Intents</strong> — message objects that say "I want to do X." An intent filter declares what intents a component responds to.</p>
+<ul>
+  <li><code>android.intent.action.MAIN</code> = "I am a main entry point"</li>
+  <li><code>android.intent.category.LAUNCHER</code> = "Show me in the app drawer"</li>
+</ul>
+<p>Together: "When the user taps this app's icon, launch <code>MainActivity</code>."</p>
+<div class="callout callout-c">
+  <div class="callout-label">Embedded Analogy</div>
+  Think of the manifest as a device tree or linker script. It tells the OS what's inside, where the entry point is, and what hardware (permissions) the app needs. The OS reads it at install time, like a bootloader reading a device tree blob.
+</div>
+</div>
+</details>
+
+<details class="concept-section">
+<summary>What Will Be Added Here</summary>
+<div class="detail-content">
+<p>As we build the app, this file will grow with:</p>
+<ul>
+  <li><code>&lt;uses-permission android:name="android.permission.INTERNET" /&gt;</code> — for API calls</li>
+  <li><code>&lt;uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" /&gt;</code> — for weather location</li>
+  <li><code>&lt;uses-permission android:name="android.permission.POST_NOTIFICATIONS" /&gt;</code> — for tornado alerts</li>
+  <li><code>&lt;receiver&gt;</code> tags for the home screen widget</li>
+  <li><code>&lt;service&gt;</code> tags if we need foreground services for location</li>
+</ul>
+</div>
+</details>
+
+<div class="connections">
+  <h3>Connections</h3>
+  <ul>
+    <li><strong>Registers:</strong> <a href="java/com/lucasvanhoever/weather/MainActivity.html">MainActivity.kt</a> as the launcher Activity</li>
+    <li><strong>References:</strong> Resources in <code>res/</code> (strings, icons, themes, XML configs)</li>
+    <li><strong>Read by:</strong> Android OS at install time and app launch</li>
+  </ul>
+</div>
+
+</div>
+<script>function copyCode(btn){const code=btn.closest('.source-block').querySelector('pre').textContent;navigator.clipboard.writeText(code).then(()=>{btn.textContent='Copied!';setTimeout(()=>btn.textContent='Copy',1500)})}</script>
+</body>
+</html>

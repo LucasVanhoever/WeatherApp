@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MainActivity.kt — Education</title>
+<style>
+  :root {
+    --bg-primary: #1a1a2e;
+    --bg-secondary: #16213e;
+    --bg-card: #1e2a45;
+    --bg-code: #0f1923;
+    --bg-highlight: #1e3a5f;
+    --text-primary: #e0e0e0;
+    --text-secondary: #a0a0b8;
+    --text-muted: #6b7280;
+    --accent: #4fc3f7;
+    --accent-dim: #2a6f8f;
+    --keyword: #c792ea;
+    --string: #c3e88d;
+    --comment: #6b7280;
+    --type: #80cbc4;
+    --number: #f78c6c;
+    --function: #82aaff;
+    --annotation: #ffcb6b;
+    --border: #2a3a5c;
+    --success: #c3e88d;
+    --warning: #ffcb6b;
+    --line-num: #4a5568;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.7;
+    padding: 2rem 1rem;
+  }
+  .container { max-width: 960px; margin: 0 auto; }
+  h1 { font-size: 2rem; color: var(--accent); margin-bottom: 0.25rem; }
+  .file-path { color: var(--text-muted); font-size: 0.85rem; font-family: monospace; margin-bottom: 0.5rem; }
+  .summary { color: var(--text-secondary); font-size: 1.05rem; margin-bottom: 2rem; border-bottom: 2px solid var(--accent-dim); padding-bottom: 1rem; }
+  h2 { font-size: 1.4rem; color: var(--accent); margin: 2rem 0 0.75rem; }
+  p { margin-bottom: 0.75rem; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { font-family: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'Consolas', monospace; background: var(--bg-code); padding: 0.15rem 0.4rem; border-radius: 3px; font-size: 0.88em; }
+
+  .prereq { background: var(--bg-card); border-left: 4px solid var(--accent); padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; margin-bottom: 2rem; }
+  .prereq-title { font-weight: 600; color: var(--accent); margin-bottom: 0.3rem; }
+
+  /* Source code display */
+  .source-block { position: relative; background: var(--bg-code); border: 1px solid var(--border); border-radius: 8px; margin: 1.5rem 0; overflow: hidden; }
+  .source-header { background: var(--bg-secondary); padding: 0.5rem 1rem; font-size: 0.85rem; color: var(--text-secondary); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+  .source-block pre { padding: 1rem 0; overflow-x: auto; font-family: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'Consolas', monospace; font-size: 0.85rem; line-height: 1.7; counter-reset: line; }
+  .source-line { display: block; padding: 0 1rem 0 0; cursor: default; }
+  .source-line:hover { background: rgba(79, 195, 247, 0.05); }
+  .source-line.highlighted { background: var(--bg-highlight); border-left: 3px solid var(--accent); }
+  .line-num { display: inline-block; width: 3rem; text-align: right; padding-right: 1rem; color: var(--line-num); user-select: none; }
+  .line-content { padding-left: 0.5rem; }
+
+  .annotation-marker {
+    display: inline-block;
+    background: var(--accent-dim);
+    color: #fff;
+    font-size: 0.65rem;
+    padding: 0 0.35rem;
+    border-radius: 3px;
+    margin-left: 0.5rem;
+    cursor: pointer;
+    vertical-align: middle;
+  }
+  .annotation-marker:hover { background: var(--accent); }
+
+  /* Inline annotation panel */
+  .annotation-panel {
+    display: none;
+    background: var(--bg-card);
+    border-left: 3px solid var(--accent);
+    margin: 0 1rem 0.25rem 4.5rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0 6px 6px 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+  .annotation-panel.visible { display: block; }
+  .annotation-panel strong { color: var(--accent); }
+
+  .copy-btn { background: var(--bg-card); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 4px; padding: 0.2rem 0.5rem; font-size: 0.75rem; cursor: pointer; }
+  .copy-btn:hover { background: var(--accent-dim); color: #fff; }
+
+  details { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; margin: 1rem 0; overflow: hidden; }
+  summary { padding: 0.75rem 1.25rem; cursor: pointer; font-weight: 600; color: var(--text-primary); user-select: none; list-style: none; display: flex; align-items: center; gap: 0.5rem; }
+  summary::before { content: '\25B6'; font-size: 0.7rem; color: var(--accent); transition: transform 0.2s; }
+  details[open] > summary::before { transform: rotate(90deg); }
+  summary:hover { background: rgba(79, 195, 247, 0.05); }
+  .detail-content { padding: 0 1.25rem 1.25rem; border-top: 1px solid var(--border); }
+
+  .code-block { position: relative; background: var(--bg-code); border: 1px solid var(--border); border-radius: 8px; margin: 0.75rem 0; overflow: hidden; }
+  .code-block pre { padding: 0.75rem 1rem; overflow-x: auto; font-family: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'Consolas', monospace; font-size: 0.85rem; line-height: 1.6; }
+
+  .kw { color: var(--keyword); }
+  .str { color: var(--string); }
+  .cmt { color: var(--comment); font-style: italic; }
+  .tp { color: var(--type); }
+  .num { color: var(--number); }
+  .fn { color: var(--function); }
+  .ann { color: var(--annotation); }
+
+  .alien-ref { position: fixed; top: 1rem; right: 1rem; max-width: 280px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem; font-size: 0.8rem; z-index: 100; max-height: 90vh; overflow-y: auto; }
+  .alien-ref h3 { color: var(--accent); font-size: 0.85rem; margin-bottom: 0.5rem; }
+  .alien-ref-toggle { position: fixed; top: 1rem; right: 1rem; background: var(--accent-dim); color: #fff; border: none; border-radius: 6px; padding: 0.4rem 0.8rem; cursor: pointer; z-index: 101; font-size: 0.8rem; }
+  .alien-entry { margin-bottom: 0.4rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--border); }
+  .alien-entry:last-child { border: none; margin: 0; padding: 0; }
+  .alien-code { color: var(--keyword); font-family: monospace; }
+  .alien-desc { color: var(--text-secondary); }
+
+  .connections { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.25rem; margin-top: 2rem; }
+  .connections h3 { color: var(--accent); margin-bottom: 0.5rem; }
+  .connections li { margin-bottom: 0.4rem; color: var(--text-secondary); }
+
+  .search-box { width: 100%; padding: 0.6rem 1rem; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 0.95rem; margin-bottom: 1.5rem; outline: none; }
+  .search-box:focus { border-color: var(--accent); }
+  .search-box::placeholder { color: var(--text-muted); }
+  .hidden { display: none !important; }
+
+  @media (max-width: 768px) {
+    .alien-ref { display: none; }
+    .alien-ref-toggle { display: block; }
+    body { padding: 1rem 0.5rem; }
+    .container { max-width: 100%; }
+  }
+  @media (min-width: 769px) {
+    .alien-ref-toggle { display: none; }
+    /* alien panel floats over margin, container stays centered */
+  }
+</style>
+</head>
+<body>
+
+<button class="alien-ref-toggle" onclick="toggleAlienRef()">Syntax Reference</button>
+
+<div class="alien-ref" id="alienRef">
+  <h3>Alien Syntax Quick Ref</h3>
+  <div class="alien-entry"><span class="alien-code">class Foo : Bar()</span><br><span class="alien-desc">Inheritance — Foo extends Bar</span></div>
+  <div class="alien-entry"><span class="alien-code">override fun</span><br><span class="alien-desc">Required when overriding parent method</span></div>
+  <div class="alien-entry"><span class="alien-code">Bundle?</span><br><span class="alien-desc">Nullable type — can be null</span></div>
+  <div class="alien-entry"><span class="alien-code">setContent { ... }</span><br><span class="alien-desc">Trailing lambda — block is a function parameter</span></div>
+  <div class="alien-entry"><span class="alien-code">{ innerPadding -> }</span><br><span class="alien-desc">Lambda with named parameter</span></div>
+  <div class="alien-entry"><span class="alien-code">Modifier.fillMaxSize()</span><br><span class="alien-desc">Chained builder for UI properties</span></div>
+  <div class="alien-entry"><span class="alien-code">modifier: Modifier = Modifier</span><br><span class="alien-desc">Default parameter value</span></div>
+  <div class="alien-entry"><span class="alien-code">"Hello $name!"</span><br><span class="alien-desc">String template / interpolation</span></div>
+  <div class="alien-entry"><span class="alien-code">@Composable</span><br><span class="alien-desc">Marks function as a UI component</span></div>
+  <div class="alien-entry"><span class="alien-code">@Preview</span><br><span class="alien-desc">Render in Android Studio without running app</span></div>
+</div>
+
+<div class="container">
+
+<h1>MainActivity.kt</h1>
+<div class="file-path">app/src/main/java/com/lucasvanhoever/weather/MainActivity.kt</div>
+<p class="summary">The single entry point of the app. Android launches this Activity, which sets up the Compose UI tree. Everything the user sees flows from here.</p>
+
+<div class="prereq">
+  <div class="prereq-title">Prerequisites</div>
+  Read <a href="../../../../../../../kotlin-intro.html">Kotlin Intro</a> first — especially trailing lambdas, string templates, and the Compose section.
+</div>
+
+<h2>Full Source</h2>
+
+<div class="source-block">
+  <div class="source-header">
+    <span>MainActivity.kt</span>
+    <button class="copy-btn" onclick="copySource()">Copy</button>
+  </div>
+  <pre id="sourceCode"><span class="source-line" id="L1"><span class="line-num"> 1</span><span class="line-content"><span class="kw">package</span> com.lucasvanhoever.weather</span></span>
+<span class="source-line" id="L2"><span class="line-num"> 2</span><span class="line-content"></span></span>
+<span class="source-line" id="L3"><span class="line-num"> 3</span><span class="line-content"><span class="kw">import</span> android.os.Bundle</span></span>
+<span class="source-line" id="L4"><span class="line-num"> 4</span><span class="line-content"><span class="kw">import</span> androidx.activity.ComponentActivity</span></span>
+<span class="source-line" id="L5"><span class="line-num"> 5</span><span class="line-content"><span class="kw">import</span> androidx.activity.compose.setContent</span></span>
+<span class="source-line" id="L6"><span class="line-num"> 6</span><span class="line-content"><span class="kw">import</span> androidx.activity.enableEdgeToEdge</span></span>
+<span class="source-line" id="L7"><span class="line-num"> 7</span><span class="line-content"><span class="kw">import</span> androidx.compose.foundation.layout.fillMaxSize</span></span>
+<span class="source-line" id="L8"><span class="line-num"> 8</span><span class="line-content"><span class="kw">import</span> androidx.compose.foundation.layout.padding</span></span>
+<span class="source-line" id="L9"><span class="line-num"> 9</span><span class="line-content"><span class="kw">import</span> androidx.compose.material3.Scaffold</span></span>
+<span class="source-line" id="L10"><span class="line-num">10</span><span class="line-content"><span class="kw">import</span> androidx.compose.material3.Text</span></span>
+<span class="source-line" id="L11"><span class="line-num">11</span><span class="line-content"><span class="kw">import</span> androidx.compose.runtime.Composable</span></span>
+<span class="source-line" id="L12"><span class="line-num">12</span><span class="line-content"><span class="kw">import</span> androidx.compose.ui.Modifier</span></span>
+<span class="source-line" id="L13"><span class="line-num">13</span><span class="line-content"><span class="kw">import</span> androidx.compose.ui.tooling.preview.Preview</span></span>
+<span class="source-line" id="L14"><span class="line-num">14</span><span class="line-content"><span class="kw">import</span> com.lucasvanhoever.weather.ui.theme.WeatherAppTheme</span></span>
+<span class="source-line" id="L15"><span class="line-num">15</span><span class="line-content"></span></span>
+<span class="source-line highlighted" id="L16"><span class="line-num">16</span><span class="line-content"><span class="kw">class</span> <span class="tp">MainActivity</span> : <span class="tp">ComponentActivity</span>() {<span class="annotation-marker" onclick="toggleAnnotation('ann-class')">?</span></span></span></pre>
+
+  <div class="annotation-panel" id="ann-class">
+    <strong>class MainActivity : ComponentActivity()</strong><br>
+    Kotlin inheritance syntax. <code>:</code> replaces Java's <code>extends</code>. The <code>()</code> after <code>ComponentActivity</code> calls its no-arg constructor — in Kotlin you call the parent constructor right in the class header. <code>ComponentActivity</code> is the modern Activity base class that supports Compose, lifecycle, and permissions APIs.
+  </div>
+
+  <pre><span class="source-line highlighted" id="L17"><span class="line-num">17</span><span class="line-content">    <span class="kw">override fun</span> <span class="fn">onCreate</span>(savedInstanceState: <span class="tp">Bundle?</span>) {<span class="annotation-marker" onclick="toggleAnnotation('ann-oncreate')">?</span></span></span></pre>
+
+  <div class="annotation-panel" id="ann-oncreate">
+    <strong>override fun onCreate(savedInstanceState: Bundle?)</strong><br>
+    Android calls this when the Activity is created. <code>override</code> is mandatory in Kotlin (compiler error without it). <code>Bundle?</code> is nullable — it's <code>null</code> on first launch, non-null when recreating after rotation/process death. This is your <code>main()</code> equivalent.
+  </div>
+
+  <pre><span class="source-line" id="L18"><span class="line-num">18</span><span class="line-content">        <span class="kw">super</span>.<span class="fn">onCreate</span>(savedInstanceState)</span></span>
+<span class="source-line highlighted" id="L19"><span class="line-num">19</span><span class="line-content">        <span class="fn">enableEdgeToEdge</span>()<span class="annotation-marker" onclick="toggleAnnotation('ann-edge')">?</span></span></span></pre>
+
+  <div class="annotation-panel" id="ann-edge">
+    <strong>enableEdgeToEdge()</strong><br>
+    Draws the app content behind the system bars (status bar at top, nav bar at bottom) for a modern full-bleed look. Without it, your content stops at the status bar. With it, content goes edge-to-edge — but you need padding to keep text from hiding behind system bars. That's what Scaffold's <code>innerPadding</code> handles.
+  </div>
+
+  <pre><span class="source-line highlighted" id="L20"><span class="line-num">20</span><span class="line-content">        <span class="fn">setContent</span> {<span class="annotation-marker" onclick="toggleAnnotation('ann-setcontent')">?</span></span></span></pre>
+
+  <div class="annotation-panel" id="ann-setcontent">
+    <strong>setContent { ... }</strong><br>
+    The bridge from Activity world to Compose world. Everything inside this trailing lambda is a Composable tree. This is the only place Activity code directly touches Compose. The <code>{ }</code> is a trailing lambda — <code>setContent</code> takes a <code>@Composable () -> Unit</code> parameter.
+  </div>
+
+  <pre><span class="source-line highlighted" id="L21"><span class="line-num">21</span><span class="line-content">            <span class="fn">WeatherAppTheme</span> {<span class="annotation-marker" onclick="toggleAnnotation('ann-theme')">?</span></span></span></pre>
+
+  <div class="annotation-panel" id="ann-theme">
+    <strong>WeatherAppTheme { ... }</strong><br>
+    Wraps all content in the app's Material 3 theme (colors, typography). Another trailing lambda — the <code>{ }</code> is the <code>content</code> parameter. Every screen should be wrapped in this. See <a href="ui/theme/Theme.html">Theme.html</a> for the theme definition.
+  </div>
+
+  <pre><span class="source-line highlighted" id="L22"><span class="line-num">22</span><span class="line-content">                <span class="fn">Scaffold</span>(modifier = <span class="tp">Modifier</span>.<span class="fn">fillMaxSize</span>()) { innerPadding -><span class="annotation-marker" onclick="toggleAnnotation('ann-scaffold')">?</span></span></span></pre>
+
+  <div class="annotation-panel" id="ann-scaffold">
+    <strong>Scaffold(...) { innerPadding -> }</strong><br>
+    Material 3 layout shell. Handles top/bottom bars, FABs, snackbars, and — critically — system inset padding. Even without using those features, Scaffold calculates <code>innerPadding</code> (type <code>PaddingValues</code>) — the safe area that avoids system bars.<br><br>
+    <code>Modifier.fillMaxSize()</code> makes the Scaffold fill the entire screen. <code>{ innerPadding -> ... }</code> is the content lambda where <code>innerPadding</code> is the calculated safe insets.
+  </div>
+
+  <pre><span class="source-line" id="L23"><span class="line-num">23</span><span class="line-content">                    <span class="fn">Greeting</span>(</span></span>
+<span class="source-line" id="L24"><span class="line-num">24</span><span class="line-content">                        name = <span class="str">"Android"</span>,</span></span>
+<span class="source-line" id="L25"><span class="line-num">25</span><span class="line-content">                        modifier = <span class="tp">Modifier</span>.<span class="fn">padding</span>(innerPadding)</span></span>
+<span class="source-line" id="L26"><span class="line-num">26</span><span class="line-content">                    )</span></span>
+<span class="source-line" id="L27"><span class="line-num">27</span><span class="line-content">                }</span></span>
+<span class="source-line" id="L28"><span class="line-num">28</span><span class="line-content">            }</span></span>
+<span class="source-line" id="L29"><span class="line-num">29</span><span class="line-content">        }</span></span>
+<span class="source-line" id="L30"><span class="line-num">30</span><span class="line-content">    }</span></span>
+<span class="source-line" id="L31"><span class="line-num">31</span><span class="line-content">}</span></span>
+<span class="source-line" id="L32"><span class="line-num">32</span><span class="line-content"></span></span>
+<span class="source-line highlighted" id="L33"><span class="line-num">33</span><span class="line-content"><span class="ann">@Composable</span></span></span>
+<span class="source-line highlighted" id="L34"><span class="line-num">34</span><span class="line-content"><span class="kw">fun</span> <span class="fn">Greeting</span>(name: <span class="tp">String</span>, modifier: <span class="tp">Modifier</span> = <span class="tp">Modifier</span>) {<span class="annotation-marker" onclick="toggleAnnotation('ann-greeting')">?</span></span></span></pre>
+
+  <div class="annotation-panel" id="ann-greeting">
+    <strong>@Composable fun Greeting(name: String, modifier: Modifier = Modifier)</strong><br>
+    A Composable UI component. Key conventions:<br>
+    - <code>@Composable</code> marks it as a UI function (can only be called from other Composables)<br>
+    - <code>PascalCase</code> name — convention for Composables (they act like components)<br>
+    - <code>modifier: Modifier = Modifier</code> — every UI Composable should accept an optional Modifier. The default <code>Modifier</code> (capital M) is the empty modifier. Callers can pass in padding, sizing, etc.
+  </div>
+
+  <pre><span class="source-line" id="L35"><span class="line-num">35</span><span class="line-content">    <span class="fn">Text</span>(</span></span>
+<span class="source-line" id="L36"><span class="line-num">36</span><span class="line-content">        text = <span class="str">"Hello $name!"</span>,</span></span>
+<span class="source-line" id="L37"><span class="line-num">37</span><span class="line-content">        modifier = modifier</span></span>
+<span class="source-line" id="L38"><span class="line-num">38</span><span class="line-content">    )</span></span>
+<span class="source-line" id="L39"><span class="line-num">39</span><span class="line-content">}</span></span>
+<span class="source-line" id="L40"><span class="line-num">40</span><span class="line-content"></span></span>
+<span class="source-line highlighted" id="L41"><span class="line-num">41</span><span class="line-content"><span class="ann">@Preview</span>(showBackground = <span class="kw">true</span>)<span class="annotation-marker" onclick="toggleAnnotation('ann-preview')">?</span></span></span>
+<span class="source-line" id="L42"><span class="line-num">42</span><span class="line-content"><span class="ann">@Composable</span></span></span>
+<span class="source-line" id="L43"><span class="line-num">43</span><span class="line-content"><span class="kw">fun</span> <span class="fn">GreetingPreview</span>() {</span></span>
+<span class="source-line" id="L44"><span class="line-num">44</span><span class="line-content">    <span class="fn">WeatherAppTheme</span> {</span></span>
+<span class="source-line" id="L45"><span class="line-num">45</span><span class="line-content">        <span class="fn">Greeting</span>(<span class="str">"Android"</span>)</span></span>
+<span class="source-line" id="L46"><span class="line-num">46</span><span class="line-content">    }</span></span>
+<span class="source-line" id="L47"><span class="line-num">47</span><span class="line-content">}</span></span></pre>
+
+  <div class="annotation-panel" id="ann-preview">
+    <strong>@Preview(showBackground = true)</strong><br>
+    Tells Android Studio to render this Composable in the design pane without running the app on an emulator. <code>showBackground = true</code> adds a background so you can see the component bounds. Preview functions are stripped from release builds. Convention: suffix with <code>Preview</code>, wrap in the theme.
+  </div>
+</div>
+
+<h2>Deep Dive</h2>
+
+<input type="text" class="search-box" id="searchBox" placeholder="Search concepts...">
+
+<details class="concept-section" data-keywords="componentactivity activity entry point launch">
+<summary>ComponentActivity — Why This Base Class?</summary>
+<div class="detail-content">
+<p>Android has several Activity base classes, each adding more features:</p>
+<ul>
+  <li><code>Activity</code> — the raw base. No modern features.</li>
+  <li><code>FragmentActivity</code> — adds Fragment support</li>
+  <li><code>AppCompatActivity</code> — adds backward-compatible Material theming</li>
+  <li><code>ComponentActivity</code> — adds Compose support, lifecycle, permissions, result APIs</li>
+</ul>
+<p>For a Compose app, <code>ComponentActivity</code> is the right choice. It's the thinnest Activity that supports <code>setContent { }</code>. You <em>could</em> use <code>AppCompatActivity</code> (which extends it), but you'd be pulling in Fragment/XML baggage you don't need.</p>
+</div>
+</details>
+
+<details class="concept-section" data-keywords="setcontent compose bridge tree recomposition">
+<summary>setContent — The Activity-to-Compose Bridge</summary>
+<div class="detail-content">
+<p><code>setContent</code> is an extension function on <code>ComponentActivity</code>. It:</p>
+<ol>
+  <li>Creates a <code>ComposeView</code> (an Android View that hosts Compose)</li>
+  <li>Sets it as the Activity's content view</li>
+  <li>Starts the Compose runtime, which manages the UI tree</li>
+</ol>
+<p>After this call, you're fully in Compose land. The Activity's only job is to be alive and provide a window. Everything else — layout, rendering, state — is handled by Compose.</p>
+<p><strong>What breaks if you remove it:</strong> A blank screen. The Activity exists but has no UI.</p>
+</div>
+</details>
+
+<details class="concept-section" data-keywords="scaffold innerpadding insets system bars status navigation">
+<summary>Scaffold &amp; innerPadding — System Bar Safety</summary>
+<div class="detail-content">
+<p>With <code>enableEdgeToEdge()</code>, your content draws behind system bars. Without handling insets, text would be hidden behind the status bar and navigation bar.</p>
+<p><code>Scaffold</code> automatically calculates the safe area and passes it as <code>innerPadding</code> to its content lambda. Applying <code>Modifier.padding(innerPadding)</code> pushes your content into the safe zone.</p>
+<div class="code-block">
+<pre><span class="cmt">// Without innerPadding: text hides behind status bar</span>
+<span class="cmt">// With innerPadding: text starts below status bar</span>
+<span class="fn">Scaffold</span> { innerPadding ->
+    <span class="fn">Content</span>(modifier = <span class="tp">Modifier</span>.<span class="fn">padding</span>(innerPadding))
+}</pre>
+</div>
+<p><strong>What breaks if you skip it:</strong> Content renders under the status bar. Looks wrong, might be unreadable.</p>
+</div>
+</details>
+
+<details class="concept-section" data-keywords="modifier convention pattern composable parameter">
+<summary>The Modifier Convention</summary>
+<div class="detail-content">
+<p>Every Composable that emits visible UI should accept a <code>modifier: Modifier = Modifier</code> parameter. This is a core Compose convention because:</p>
+<ol>
+  <li>It lets the <strong>caller</strong> control layout (padding, size, alignment) rather than the component itself</li>
+  <li>The default <code>= Modifier</code> means "no modification" so callers don't have to pass anything</li>
+  <li>The component applies the modifier to its root element</li>
+</ol>
+<p><strong>What breaks if you skip it:</strong> The component becomes a black box — callers can't add padding, sizing, or click handlers from the outside. You'd have to add separate parameters for each, which doesn't scale.</p>
+</div>
+</details>
+
+<div class="connections">
+  <h3>Connections</h3>
+  <ul>
+    <li><strong>Declared in:</strong> <code>AndroidManifest.xml</code> — registered as the launcher Activity</li>
+    <li><strong>Uses:</strong> <a href="ui/theme/Theme.html">WeatherAppTheme</a> for theming</li>
+    <li><strong>Will eventually use:</strong> Navigation Compose for screen routing, ViewModels for state</li>
+  </ul>
+</div>
+
+</div>
+
+<script>
+function toggleAnnotation(id) {
+  const panel = document.getElementById(id);
+  panel.classList.toggle('visible');
+}
+
+function copySource() {
+  const lines = document.querySelectorAll('.source-line .line-content');
+  const text = Array.from(lines).map(l => l.textContent).join('\n');
+  navigator.clipboard.writeText(text).then(() => {
+    event.target.textContent = 'Copied!';
+    setTimeout(() => event.target.textContent = 'Copy', 1500);
+  });
+}
+
+function toggleAlienRef() {
+  const ref = document.getElementById('alienRef');
+  ref.classList.toggle('hidden');
+}
+
+document.getElementById('searchBox').addEventListener('input', function(e) {
+  const query = e.target.value.toLowerCase();
+  document.querySelectorAll('.concept-section').forEach(section => {
+    const keywords = section.dataset.keywords || '';
+    const text = section.textContent.toLowerCase();
+    section.classList.toggle('hidden', query && !keywords.includes(query) && !text.includes(query));
+  });
+});
+</script>
+
+</body>
+</html>
