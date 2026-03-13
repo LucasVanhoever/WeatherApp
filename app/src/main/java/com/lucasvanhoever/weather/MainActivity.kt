@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -81,6 +82,7 @@ import com.lucasvanhoever.weather.data.model.ForecastModel
 import com.lucasvanhoever.weather.data.model.HourlyConfidence
 import com.lucasvanhoever.weather.data.model.HourlyForecast
 import com.lucasvanhoever.weather.data.model.LocationResult
+import com.lucasvanhoever.weather.data.model.NwsAlert
 import com.lucasvanhoever.weather.data.model.WeatherData
 import com.lucasvanhoever.weather.ui.learn.LearnScreen
 import com.lucasvanhoever.weather.ui.main.WeatherUiState
@@ -145,6 +147,7 @@ fun WeatherScreen(
     val isSearchActive by viewModel.isSearchActive.collectAsState()
     val selectedModel by viewModel.selectedModel.collectAsState()
     val advancedMode by viewModel.advancedMode.collectAsState()
+    val alerts by viewModel.alerts.collectAsState()
     var debugMode by remember { mutableStateOf(false) }
 
     Column(
@@ -152,20 +155,20 @@ fun WeatherScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState()),
     ) {
-        Row(
+        SearchBar(
+            query = searchQuery,
+            onQueryChange = viewModel::onSearchQueryChanged,
+            onTap = viewModel::onSearchBarTapped,
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
+        )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.Start,
         ) {
-            SearchBar(
-                query = searchQuery,
-                onQueryChange = viewModel::onSearchQueryChanged,
-                onTap = viewModel::onSearchBarTapped,
-                modifier = Modifier.weight(1f),
-            )
-            IconButton(
-                onClick = onNavigateToLearn,
-                modifier = Modifier.padding(end = 4.dp),
-            ) {
+            IconButton(onClick = onNavigateToLearn) {
                 Icon(
                     Icons.AutoMirrored.Rounded.MenuBook,
                     contentDescription = "Learn",
@@ -238,6 +241,7 @@ fun WeatherScreen(
                 WeatherContent(
                     weather = state.weather,
                     locationName = state.locationName,
+                    alerts = alerts,
                     debugMode = debugMode,
                 )
             }
@@ -363,6 +367,7 @@ fun SearchResults(
 fun WeatherContent(
     weather: WeatherData,
     locationName: String,
+    alerts: List<NwsAlert> = emptyList(),
     debugMode: Boolean = false,
 ) {
     // Track which day is selected for the detail sheet
@@ -382,6 +387,12 @@ fun WeatherContent(
 
         // Detail grid
         DetailGrid(weather.current)
+
+        // NWS Alerts (only shown when there are active alerts)
+        if (alerts.isNotEmpty()) {
+            Spacer(Modifier.height(24.dp))
+            AlertsSection(alerts)
+        }
 
         Spacer(Modifier.height(24.dp))
 
@@ -596,6 +607,144 @@ fun DetailCell(
                 )
             }
         }
+    }
+}
+
+// ─── NWS Alerts ───────────────────────────────────────────────
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AlertsSection(alerts: List<NwsAlert>) {
+    var expandedAlert by remember { mutableStateOf<NwsAlert?>(null) }
+
+    SectionLabel("ALERTS")
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        // Scrollable column so multiple alerts don't blow out the layout
+        val scrollState = rememberScrollState()
+        Column(
+            modifier = Modifier
+                .heightIn(max = 200.dp)
+                .verticalScroll(scrollState),
+        ) {
+            alerts.forEachIndexed { index, alert ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { expandedAlert = alert }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    // Severity color dot
+                    val dotColor = when (alert.severity) {
+                        "Extreme" -> Color(0xFFFF1744)
+                        "Severe" -> Color(0xFFFF9100)
+                        "Moderate" -> Color(0xFFFFD600)
+                        else -> MaterialTheme.colorScheme.outline
+                    }
+                    Canvas(modifier = Modifier.size(8.dp)) {
+                        drawCircle(color = dotColor)
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Text(
+                        text = alert.event,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Icon(
+                        Icons.Rounded.ChevronRight,
+                        contentDescription = "View details",
+                        modifier = Modifier.size(18.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (index < alerts.lastIndex) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
+                    )
+                }
+            }
+        }
+    }
+
+    // Alert detail bottom sheet
+    expandedAlert?.let { alert ->
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(
+            onDismissRequest = { expandedAlert = null },
+            sheetState = sheetState,
+            containerColor = MaterialTheme.colorScheme.background,
+            dragHandle = {
+                Surface(
+                    modifier = Modifier.padding(vertical = 12.dp),
+                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
+                    shape = RoundedCornerShape(2.dp),
+                ) {
+                    Spacer(Modifier.size(width = 32.dp, height = 4.dp))
+                }
+            },
+        ) {
+            AlertDetailSheet(alert)
+        }
+    }
+}
+
+@Composable
+fun AlertDetailSheet(alert: NwsAlert) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp, vertical = 16.dp)
+            .padding(bottom = 32.dp),
+    ) {
+        Text(
+            text = alert.event,
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = alert.headline,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            AlertChip(label = alert.severity)
+            AlertChip(label = alert.urgency)
+            AlertChip(label = alert.certainty)
+        }
+        Spacer(Modifier.height(16.dp))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
+        Spacer(Modifier.height(16.dp))
+        Text(
+            text = alert.description,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+    }
+}
+
+@Composable
+fun AlertChip(label: String) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        shape = RoundedCornerShape(8.dp),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+        )
     }
 }
 
