@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- **NWS Alerts panel** — Active weather alerts from the National Weather Service now appear between the detail grid and today's summary. Shows each alert's short title (e.g. "Tornado Warning") with a severity-colored dot. Panel scrolls when there are multiple alerts. Tap any alert to open a bottom sheet with the full headline, description, severity/urgency/certainty chips. Alerts fetch in parallel with weather data and gracefully degrade to empty for non-US locations.
+- **Radar screen v2 — multi-layer overlays + timeline scrubber** — Complete rewrite of the radar screen. Timeline scrubber replaces play/pause, letting you scrub from past radar observations through nowcast forecasts (as far as RainViewer provides). Layer picker chips toggle overlays: Radar (RainViewer, free), plus Temperature, Wind, Clouds, Pressure, and Precipitation overlays (OpenWeatherMap tiles, free API key required — set in `util/ApiKeys.kt`). "NOW" marker on the scrubber separates observed vs forecast frames. Proper Gson-based JSON parsing replaces fragile regex. Dark CartoDB base map, pinch-zoom, pan.
 - **Debug mode: model comparison dialog** — When debug mode is active (bug icon at bottom of screen), tapping any hour in the day detail sheet opens a dialog showing every model's raw prediction for that hour (temp, wind, gusts, precip probability) plus the displayed value, alongside per-variable confidence scores and spreads.
 - `modelHourlyData` field on `WeatherData` — stores raw per-model hourly predictions so the debug dialog can display them without additional API calls.
 - `ModelComparisonDialog`, `ModelPredictionRow`, `ConfidenceRow` composables for the debug UI.
@@ -22,6 +24,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Bottom navigation bar — Learn is now accessed via a book icon next to the search bar that scrolls with content instead of being fixed on screen
 
 ### Changed
+- **Progressive weather loading** — Primary model data now displays immediately while confidence models (GFS, ECMWF, ICON comparison) load in the background. Reduces time-to-first-temperature significantly. Confidence scores and model comparison data appear seamlessly once ready. `WeatherRepository.getWeather()` split into `getPrimaryWeather()` (fast, single model) and `enrichWithConfidence()` (background, multi-model). Model Average mode is unchanged since it inherently requires all models.
+- **Learn button moved below search bar** — Search bar now spans the full width of the screen. Learn icon sits in a tab row underneath, leaving room for additional tab icons in the future.
 - `CurrentConditions` — `humidity`, `windGusts`, `pressure`, `cloudCover`, `visibility`, `uvIndex`, `dewPoint` are now nullable (`Int?`/`Double?`).
 - `HourlyForecast` — `feelsLike`, `precipitationProbability`, `precipitation`, `windGusts` are now nullable.
 - `DailyForecast` — `feelsLikeHigh`, `feelsLikeLow`, `precipitationSum`, `precipitationProbability`, `windGustsMax`, `uvIndexMax` are now nullable.
