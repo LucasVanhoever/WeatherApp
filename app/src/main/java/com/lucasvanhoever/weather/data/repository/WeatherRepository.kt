@@ -31,25 +31,50 @@ class WeatherRepository {
         .create(OpenMeteoService::class.java)
 
     /**
-     * Fetches weather from the selected model and calculates confidence
-     * by querying GFS, ECMWF, and ICON in parallel.
+     * Fetches weather from the selected model only — no confidence data.
+     * Returns immediately so the UI can show results while confidence
+     * models load in the background.
+     *
+     * For Model Average, this still fetches all models (inherent to the mode)
+     * but returns as soon as the average is computed with confidence included.
      */
-    suspend fun getWeather(
+    suspend fun getPrimaryWeather(
         latitude: Double,
         longitude: Double,
         model: ForecastModel = ForecastModel.BEST_MATCH,
-    ): WeatherData = coroutineScope {
-        // Model Average: fetch all major models in parallel, average the results
+    ): WeatherData {
+        // Model Average needs all models — confidence comes for free
         if (model == ForecastModel.MODEL_AVERAGE) {
-            return@coroutineScope getModelAverage(latitude, longitude)
+            return getModelAverage(latitude, longitude)
         }
 
-        // Fire primary forecast + confidence models in parallel
+        val response = fetchForModel(model, latitude, longitude)
+        return mapToWeatherData(response, model)
+    }
+
+    /**
+     * Enriches already-fetched primary weather data with confidence scores
+     * by querying additional models. Called after the UI is already showing
+     * the primary data.
+     *
+     * For Model Average, returns the data as-is (confidence was already included).
+     */
+    suspend fun enrichWithConfidence(
+        primaryWeather: WeatherData,
+        latitude: Double,
+        longitude: Double,
+    ): WeatherData = coroutineScope {
+        val model = primaryWeather.model
+
+        // Model Average already has confidence baked in
+        if (model == ForecastModel.MODEL_AVERAGE) return@coroutineScope primaryWeather
+
+        // Re-fetch primary response for confidence comparison
         val primaryDeferred = async {
-            fetchForModel(model, latitude, longitude)
+            model to fetchForModel(model, latitude, longitude)
         }
 
-        // Query confidence models (skip any that match the primary to avoid duplicate work)
+        // Query confidence models (skip any that match the primary)
         val confidenceModels = ForecastModel.CONFIDENCE_MODELS.filter { it != model }
         val confidenceDeferreds = confidenceModels.map { confidenceModel ->
             async {
@@ -65,16 +90,11 @@ class WeatherRepository {
             }
         }
 
-        val primaryResponse = primaryDeferred.await()
-        val weatherData = mapToWeatherData(primaryResponse, model)
-
-        // Also include the primary model's data in confidence calculation
-        val allResponses = mutableListOf(model to primaryResponse)
+        val allResponses = mutableListOf(primaryDeferred.await())
         confidenceDeferreds.awaitAll().filterNotNull().forEach { allResponses.add(it) }
 
         // Need at least 2 models to calculate meaningful confidence
         if (allResponses.size >= 2) {
-            // Map each response's hourly/daily to domain objects for the unified confidence function
             val modelHourlyPairs = allResponses.mapNotNull { (m, resp) ->
                 resp.hourly?.let { m to mapHourlyForecast(it) }
             }
@@ -84,13 +104,13 @@ class WeatherRepository {
                 }
             }
 
-            weatherData.copy(
+            primaryWeather.copy(
                 dailyConfidence = computeDailyConfidence(modelDailyPairs),
                 hourlyConfidence = computeHourlyConfidence(modelHourlyPairs),
                 modelHourlyData = modelHourlyPairs.toMap(),
             )
         } else {
-            weatherData
+            primaryWeather
         }
     }
 

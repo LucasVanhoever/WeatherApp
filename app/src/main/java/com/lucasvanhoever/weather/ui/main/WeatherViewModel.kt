@@ -6,8 +6,10 @@ import androidx.lifecycle.viewModelScope
 import com.lucasvanhoever.weather.data.local.PreferencesStore
 import com.lucasvanhoever.weather.data.model.ForecastModel
 import com.lucasvanhoever.weather.data.model.LocationResult
+import com.lucasvanhoever.weather.data.model.NwsAlert
 import com.lucasvanhoever.weather.data.model.WeatherData
 import com.lucasvanhoever.weather.data.repository.GeocodingRepository
+import com.lucasvanhoever.weather.data.repository.NwsRepository
 import com.lucasvanhoever.weather.data.repository.WeatherRepository
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,6 +42,7 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
 
     private val weatherRepository = WeatherRepository()
     private val geocodingRepository = GeocodingRepository()
+    private val nwsRepository = NwsRepository()
     private val preferencesStore = PreferencesStore(application)
 
     private val _uiState = MutableStateFlow<WeatherUiState>(WeatherUiState.Loading)
@@ -69,6 +72,10 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
     private var currentLocationName: String? = null
     private var currentLatitude: Double? = null
     private var currentLongitude: Double? = null
+
+    /** Active NWS alerts for the current location */
+    private val _alerts = MutableStateFlow<List<NwsAlert>>(emptyList())
+    val alerts: StateFlow<List<NwsAlert>> = _alerts
 
     init {
         // Load saved preferences
@@ -176,18 +183,46 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
         currentLatitude = latitude
         currentLongitude = longitude
 
+        // Fetch NWS alerts in parallel — non-blocking, non-critical
+        viewModelScope.launch {
+            _alerts.value = nwsRepository.getAlerts(latitude, longitude)
+        }
+
         viewModelScope.launch {
             _uiState.value = WeatherUiState.Loading
             try {
-                val weather = weatherRepository.getWeather(
+                // Step 1: Fetch just the primary model — show results immediately
+                val primaryWeather = weatherRepository.getPrimaryWeather(
                     latitude = latitude,
                     longitude = longitude,
                     model = _selectedModel.value,
                 )
                 _uiState.value = WeatherUiState.Success(
-                    weather = weather,
+                    weather = primaryWeather,
                     locationName = locationName,
                 )
+
+                // Step 2: Fetch confidence models in the background and
+                // enrich the already-displayed data when they arrive
+                try {
+                    val enriched = weatherRepository.enrichWithConfidence(
+                        primaryWeather = primaryWeather,
+                        latitude = latitude,
+                        longitude = longitude,
+                    )
+                    // Only update if the user hasn't navigated away or changed location
+                    if (currentLatitude == latitude &&
+                        currentLongitude == longitude &&
+                        _selectedModel.value == primaryWeather.model
+                    ) {
+                        _uiState.value = WeatherUiState.Success(
+                            weather = enriched,
+                            locationName = locationName,
+                        )
+                    }
+                } catch (_: Exception) {
+                    // Confidence enrichment is non-critical — primary data is already showing
+                }
             } catch (e: Exception) {
                 _uiState.value = WeatherUiState.Error(
                     e.message ?: "Unknown error fetching weather",
