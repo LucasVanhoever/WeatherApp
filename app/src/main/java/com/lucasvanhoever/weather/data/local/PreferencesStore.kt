@@ -8,6 +8,8 @@ import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -37,6 +39,7 @@ class PreferencesStore(private val context: Context) {
         val LAST_LOCATION_LON = doublePreferencesKey("last_location_lon")
         val FORECAST_MODEL = stringPreferencesKey("forecast_model")
         val ADVANCED_MODE = booleanPreferencesKey("advanced_mode")
+        val FAVORITES = stringPreferencesKey("favorite_locations")
     }
 
     data class SavedLocation(
@@ -79,6 +82,50 @@ class PreferencesStore(private val context: Context) {
     suspend fun saveAdvancedMode(enabled: Boolean) {
         context.dataStore.edit { prefs ->
             prefs[Keys.ADVANCED_MODE] = enabled
+        }
+    }
+
+    // ─── Favorite Locations ───────────────────────────────────
+
+    private val gson = Gson()
+    private val favoritesType = object : TypeToken<List<SavedLocation>>() {}.type
+
+    val favorites: Flow<List<SavedLocation>> = context.dataStore.data.map { prefs ->
+        val json = prefs[Keys.FAVORITES] ?: return@map emptyList()
+        try {
+            gson.fromJson<List<SavedLocation>>(json, favoritesType)
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    suspend fun addFavorite(name: String, latitude: Double, longitude: Double) {
+        context.dataStore.edit { prefs ->
+            val current = parseFavorites(prefs[Keys.FAVORITES])
+            val newFav = SavedLocation(name, latitude, longitude)
+            // Don't add duplicates (same lat/lon)
+            if (current.none { it.latitude == latitude && it.longitude == longitude }) {
+                prefs[Keys.FAVORITES] = gson.toJson(current + newFav)
+            }
+        }
+    }
+
+    suspend fun removeFavorite(latitude: Double, longitude: Double) {
+        context.dataStore.edit { prefs ->
+            val current = parseFavorites(prefs[Keys.FAVORITES])
+            val updated = current.filter {
+                it.latitude != latitude || it.longitude != longitude
+            }
+            prefs[Keys.FAVORITES] = gson.toJson(updated)
+        }
+    }
+
+    private fun parseFavorites(json: String?): List<SavedLocation> {
+        if (json == null) return emptyList()
+        return try {
+            gson.fromJson(json, favoritesType)
+        } catch (_: Exception) {
+            emptyList()
         }
     }
 }

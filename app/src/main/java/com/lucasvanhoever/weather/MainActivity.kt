@@ -1,9 +1,12 @@
 package com.lucasvanhoever.weather
 
+import android.Manifest
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -33,6 +36,10 @@ import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.Compress
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Thermostat
@@ -84,6 +91,7 @@ import com.lucasvanhoever.weather.data.model.HourlyForecast
 import com.lucasvanhoever.weather.data.model.LocationResult
 import com.lucasvanhoever.weather.data.model.NwsAlert
 import com.lucasvanhoever.weather.data.model.WeatherData
+import com.lucasvanhoever.weather.data.local.PreferencesStore
 import com.lucasvanhoever.weather.ui.learn.LearnScreen
 import com.lucasvanhoever.weather.ui.main.WeatherUiState
 import com.lucasvanhoever.weather.ui.main.WeatherViewModel
@@ -148,7 +156,16 @@ fun WeatherScreen(
     val selectedModel by viewModel.selectedModel.collectAsState()
     val advancedMode by viewModel.advancedMode.collectAsState()
     val alerts by viewModel.alerts.collectAsState()
+    val favorites by viewModel.favorites.collectAsState()
+    val isCurrentFavorite by viewModel.isCurrentFavorite.collectAsState()
     var debugMode by remember { mutableStateOf(false) }
+
+    // Permission launcher for coarse location
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) viewModel.useDeviceLocation()
+    }
 
     Column(
         modifier = modifier
@@ -175,6 +192,37 @@ fun WeatherScreen(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            IconButton(
+                onClick = {
+                    locationPermissionLauncher.launch(
+                        Manifest.permission.ACCESS_COARSE_LOCATION,
+                    )
+                },
+            ) {
+                Icon(
+                    Icons.Rounded.MyLocation,
+                    contentDescription = "Use my location",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            // Favorite toggle — only show when viewing a location
+            if (uiState is WeatherUiState.Success) {
+                IconButton(onClick = viewModel::toggleFavorite) {
+                    Icon(
+                        if (isCurrentFavorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                        contentDescription = if (isCurrentFavorite) "Remove from favorites" else "Add to favorites",
+                        tint = if (isCurrentFavorite) Color(0xFFFFD600) else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+
+        // Favorites bar — quick-switch between saved locations
+        if (favorites.isNotEmpty()) {
+            FavoritesBar(
+                favorites = favorites,
+                onSelect = viewModel::onFavoriteSelected,
+            )
         }
 
         if (isSearchActive && searchResults.isNotEmpty()) {
@@ -354,6 +402,49 @@ fun SearchResults(
                             color = MaterialTheme.colorScheme.outline,
                         )
                     }
+                }
+            }
+        }
+    }
+}
+
+// ─── Favorites Bar ────────────────────────────────────────────
+
+@Composable
+fun FavoritesBar(
+    favorites: List<PreferencesStore.SavedLocation>,
+    onSelect: (PreferencesStore.SavedLocation) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp)
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        favorites.forEach { fav ->
+            Surface(
+                onClick = { onSelect(fav) },
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                shape = RoundedCornerShape(20.dp),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        Icons.Rounded.Star,
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp),
+                        tint = Color(0xFFFFD600),
+                    )
+                    Text(
+                        text = fav.name.substringBefore(","),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
                 }
             }
         }

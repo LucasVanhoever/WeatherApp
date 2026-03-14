@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- **Approximate location detection** — "My Location" button uses coarse GPS (`ACCESS_COARSE_LOCATION`) to detect the device's city-level location and load weather automatically. Reverse-geocodes coordinates to a readable city name. No fine location requested.
+- **Favorite locations** — Star icon on the tab row saves the current location to a favorites list. Favorites appear as quick-switch chips below the search bar. Persisted in DataStore as JSON. Tap any chip to instantly swap locations.
 - **NWS Alerts panel** — Active weather alerts from the National Weather Service now appear between the detail grid and today's summary. Shows each alert's short title (e.g. "Tornado Warning") with a severity-colored dot. Panel scrolls when there are multiple alerts. Tap any alert to open a bottom sheet with the full headline, description, severity/urgency/certainty chips. Alerts fetch in parallel with weather data and gracefully degrade to empty for non-US locations.
 - **Debug mode: model comparison dialog** — When debug mode is active (bug icon at bottom of screen), tapping any hour in the day detail sheet opens a dialog showing every model's raw prediction for that hour (temp, wind, gusts, precip probability) plus the displayed value, alongside per-variable confidence scores and spreads.
 - `modelHourlyData` field on `WeatherData` — stores raw per-model hourly predictions so the debug dialog can display them without additional API calls.
