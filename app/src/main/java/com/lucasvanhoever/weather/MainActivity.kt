@@ -1,7 +1,9 @@
 package com.lucasvanhoever.weather
 
 import android.Manifest
+import android.os.Build
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -105,6 +107,17 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Request native refresh rate (120Hz, 90Hz, etc.)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.attributes = window.attributes.also {
+                it.layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            }
+        }
+        window.attributes = window.attributes.also {
+            it.preferredDisplayModeId = display?.supportedModes
+                ?.maxByOrNull { it.refreshRate }?.modeId ?: 0
+        }
         setContent {
             WeatherAppTheme {
                 WeatherApp()
